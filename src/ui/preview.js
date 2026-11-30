@@ -47,7 +47,8 @@ onPopoutChange((open) => previews.forEach((p) => p.setPopped(open)));
 const PREVIEW_STYLE = `
   [data-pick-hover]{outline:2px dashed #00917f;outline-offset:2px;cursor:pointer}
   [data-xray]{outline:1px dashed rgba(0,145,127,.7);outline-offset:-1px}
-  [data-xray-hover]{outline:2px solid #00917f !important;outline-offset:2px;background-color:rgba(0,145,127,.09)}
+  [data-xray-over]{outline:2px dashed #00917f !important;outline-offset:2px}
+  [data-xray-selected]{outline:3px solid #00917f !important;outline-offset:2px;background-color:rgba(0,145,127,.14)}
   .xray-chip{position:absolute;z-index:2147483647;min-width:20px;height:20px;padding:0 5px;border-radius:10px;border:2px solid #fff;background:#00917f;color:#fff;font:700 11px/16px sans-serif;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 `;
 
@@ -116,7 +117,7 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
   let xrayOn = false;
   let model = null;          // { partOf, labels } from the Explain panel, for the HTML currently shown
   let chips = [];            // [{ node, chip }]
-  let highlighted = null;    // element index outlined from the code side
+  let highlighted = { selected: null, over: null }; // element indexes outlined from the code side
   let pendingScroll = null;  // where the page was scrolled to before the last edit reloaded it
   let loading = false;       // a new page is on its way in (its scroll position is not worth saving)
 
@@ -170,14 +171,16 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
     placeChips();
   }
 
-  function highlight(index) {
-    highlighted = index;
+  // Two outlines: SELECTED (clicked: solid, tinted) and OVER (hovered: dashed, a preview of a click).
+  function highlight(selected, over = null) {
+    highlighted = { selected, over };
     const d = pageDoc(), root = pageRoot();
     if (!d) return;
-    d.querySelectorAll("[data-xray-hover]").forEach((n) => n.removeAttribute("data-xray-hover"));
-    if (index == null || !root) return;
-    const node = root.querySelectorAll("*")[index];
-    if (node) node.setAttribute("data-xray-hover", "");
+    d.querySelectorAll("[data-xray-selected], [data-xray-over]").forEach((n) => { n.removeAttribute("data-xray-selected"); n.removeAttribute("data-xray-over"); });
+    if (!root) return;
+    const nodes = root.querySelectorAll("*");
+    if (over != null && over !== selected && nodes[over]) nodes[over].setAttribute("data-xray-over", "");
+    if (selected != null && nodes[selected]) nodes[selected].setAttribute("data-xray-selected", "");
   }
 
   function setXray(on) {
@@ -203,7 +206,7 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
     style.textContent = PREVIEW_STYLE;
     doc.head.appendChild(style);
     renderXray();
-    highlight(highlighted); // a reload (every edit) must not lose the outline
+    highlight(highlighted.selected, highlighted.over); // a reload (every edit) must not lose the outlines
     const view = doc.defaultView;
     view.addEventListener("resize", placeChips);
     doc.addEventListener("transitionend", placeChips);
@@ -216,22 +219,14 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
       return n ? Number(n.getAttribute("data-xray") ?? n.dataset.xrayChip) : null;
     };
 
-    // X-ray hover follows real pointer movement only. When the layout moves under a pointer that is standing still
-    // (closing the larger explainer, switching tabs) the browser sends a hover too, and it must not change the part you chose.
-    let lastXrayTarget = null;
-    doc.addEventListener("mousemove", (e) => {
-      if (!xrayOn || !xray || (!e.movementX && !e.movementY) || e.target === lastXrayTarget) return;
-      lastXrayTarget = e.target;
-      xray.onHover(xrayIndex(e.target));
-    });
     doc.addEventListener("mouseover", (e) => {
-      if (xrayOn) return; // handled by the mousemove above
+      if (xrayOn) { if (xray) xray.onHover(xrayIndex(e.target)); return; }
       if (!resolve) return;
       const hit = resolve(e.target, root);
       clearHover();
       if (hit) { hovered = hit.element; hovered.setAttribute("data-pick-hover", ""); }
     });
-    doc.addEventListener("mouseleave", () => { clearHover(); lastXrayTarget = null; });
+    doc.addEventListener("mouseleave", () => { clearHover(); if (xrayOn && xray) xray.onHover(null); });
     doc.addEventListener("click", (e) => {
       // Links in the preview must not navigate it away; other behaviour (accordions...) is left alone.
       if (e.target.closest && e.target.closest("a[href]")) e.preventDefault();
