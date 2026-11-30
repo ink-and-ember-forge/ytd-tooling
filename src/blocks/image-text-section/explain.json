@@ -1,5 +1,5 @@
 {
-  "intro": "This is the code for your text and picture, exactly as you will paste it. Turn on X-ray over the preview to see which part is which.",
+  "intro": "This is the code for your text and picture, exactly as you will paste it. Click any part to read about it. The numbers match the numbers on the preview.",
   "parts": [
     {
       "selector": ".image-text-section",

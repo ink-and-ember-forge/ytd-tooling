@@ -71,6 +71,14 @@ Nothing is added to the generated HTML. Instead:
 2. `explain/engine.js` parses the same HTML and gives each element the first part from the block's `explain.json` whose selector matches (`partOf[N]`). Attribute notes come from the block's own list, then the shared `explain/glossary.json`.
 3. `explain-panel.js` renders the tokens as annotated code and `preview.js` draws the X-ray chips, both from that one model, and they pass hover/click events to each other by element number.
 
+How the Explain tab behaves, which matters when you change `explain-panel.js` or the X-ray in `preview.js`:
+
+- **The explainer lives in a lightbox, never in the side pane.** `createExplainPanel` builds its own `<dialog>` (id `explain-dialog-<block id>`, class `explain-dialog`) once and keeps the panel inside it. The Explain tab does not show the panel: choosing it opens the lightbox (`output-panel.js` calls `explainOpen`), and the tab body only says so, with a button to open it again. Code on the left, explanation on the right, each scrolling on its own.
+- **Click selects, hover previews.** Clicking a part in the code, a numbered chip in the preview, or an entry in the list of parts *selects* it: the card explains it, and it stays selected until another click, a second click on the same part, or "See all parts". Hovering only *previews* what a click would pick (a pale dashed outline in the code and the preview, and a hint above the code) and never changes the card, so the pointer can go to the card, scroll it and open its folds.
+- **Selected and hovered look different** in both places: selected is a strong fill with a solid underline (`is-range`, `is-tag`, `is-same` in the code; `data-xray-selected` in the preview); hovered is pale with a dashed underline (`is-over-range`, `is-over-tag`, `is-over-same`; `data-xray-over`). The selected part's number badge wears a ring and the card shows a "Selected" tag.
+- **The preview still matters.** X-ray (on while the Explain tab is the chosen tab) numbers the parts in the preview. Clicking a chip selects that part and opens the lightbox at it. Closing the lightbox leaves the selection outlined in the preview.
+- The explain dialog has its own class names (`explain-dialog-*`) on purpose: the guide, what's-new and feedback dialogs share `guide-*` classes, and tests and code look for "the" `.guide-dialog`.
+
 Only blocks with an `explain.json` have the tab (currently Accordion and Text around media). See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
 
 ## The words people read

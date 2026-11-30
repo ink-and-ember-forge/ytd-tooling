@@ -14,7 +14,8 @@
 }
 .guide-btn:hover { background: var(--accent); color: #fff; }
 
-.guide-dialog {
+.guide-dialog,
+.explain-dialog {
   /* The card fills the dialog, so only a click on the backdrop reaches the <dialog> itself. */
   padding: 0;
   border: none;
@@ -25,11 +26,12 @@
   overflow: visible;
   color: #1a1a1a;
 }
-.guide-dialog::backdrop { background: rgba(20, 28, 45, 0.55); }
-.guide-dialog[open] { animation: guide-in 0.15s ease-out; }
+.guide-dialog::backdrop, .explain-dialog::backdrop { background: rgba(20, 28, 45, 0.55); }
+.guide-dialog[open], .explain-dialog[open] { animation: guide-in 0.15s ease-out; }
 @keyframes guide-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
-.guide-card {
+.guide-card,
+.explain-dialog-card {
   display: flex;
   flex-direction: column;
   max-height: min(86vh, 900px);
@@ -39,7 +41,8 @@
   overflow: hidden;
 }
 
-.guide-head {
+.guide-head,
+.explain-dialog-head {
   flex: none;
   display: flex;
   align-items: center;
@@ -48,9 +51,10 @@
   padding: 0.9rem 1.25rem;
   border-bottom: 1px solid var(--line);
 }
-.guide-head h2 { margin: 0; font-size: 1.1rem; color: var(--accent); }
+.guide-head h2, .explain-dialog-head h2 { margin: 0; font-size: 1.1rem; color: var(--accent); }
 
-.guide-close {
+.guide-close,
+.explain-dialog-close {
   font-family: inherit;
   cursor: pointer;
   border: none;
@@ -61,7 +65,7 @@
   padding: 0.1rem 0.5rem;
   border-radius: 6px;
 }
-.guide-close:hover { background: var(--light-grey); color: #000; }
+.guide-close:hover, .explain-dialog-close:hover { background: var(--light-grey); color: #000; }
 
 .guide-body {
   overflow-y: auto;
@@ -98,11 +102,11 @@
 }
 
 @media (max-width: 600px) {
-  .guide-dialog { width: 96vw; max-height: 92vh; }
-  .guide-card { max-height: 92vh; }
+  .guide-dialog, .explain-dialog { width: 96vw; max-height: 92vh; }
+  .guide-card, .explain-dialog-card { max-height: 92vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .guide-dialog[open] { animation: none; }
+  .guide-dialog[open], .explain-dialog[open] { animation: none; }
 }
 
 /* ---- layered guides: "In 30 seconds", "See it on your own block", and "Deep dive" ---- */

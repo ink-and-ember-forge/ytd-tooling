@@ -855,48 +855,115 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("explain: X-ray is off until you ask for it", !(await xrayOn("#panel-accordion")));
   await page.click('#panel-accordion .output-tab:has-text("Explain")');
   await page.waitForTimeout(600);
-  ok("explain: opening the tab switches the X-ray on", await xrayOn("#panel-accordion"));
-  const codeText = await page.textContent("#panel-accordion .explain-code");
+  const D = "#explain-dialog-accordion";
+  const dialogOpen = (sel = D) => page.evaluate((s) => { const d = document.querySelector(s); return d.open && d.matches(":modal"); }, sel);
+  ok("explain: choosing the Explain tab opens the explanation in a lightbox, not in the side pane", (await dialogOpen()) && (await page.isVisible("#panel-accordion .explain-open")) && (await page.$$("#panel-accordion .explain-code")).length === 0);
+  ok("explain: opening it switches the X-ray on", await xrayOn("#panel-accordion"));
+  const codeText = await page.textContent(`${D} .explain-code`);
   ok("explain: it shows YOUR code (your names and titles)", codeText.includes("accordion-demo-group") && codeText.includes("Getting started") && codeText.includes("collapse-staying-safe"));
   const apv = page.frameLocator("#panel-accordion .live-preview");
   ok("explain: X-ray puts numbered chips on the preview", (await apv.locator(".xray-chip").count()) >= 5, String(await apv.locator(".xray-chip").count()));
-  ok("explain: code and X-ray use the same numbers", (await page.$$eval("#panel-accordion .explain-code .tk-badge", (b) => b.map((x) => x.textContent))).includes("4") && (await apv.locator(".xray-chip", { hasText: /^4$/ }).count()) >= 1);
+  ok("explain: code and X-ray use the same numbers", (await page.$$eval(`${D} .explain-code .tk-badge`, (b) => b.map((x) => x.textContent))).includes("4") && (await apv.locator(".xray-chip", { hasText: /^4$/ }).count()) >= 1);
+  const labelNow = () => page.evaluate((s) => { const l = document.querySelector(s + " .explain-label"); return l ? l.textContent : "(overview)"; }, D);
+  const count = (sel) => page.$$eval(`${D} ${sel}`, (e) => e.length);
 
-  // hover a line of code -> its element lights up in the preview, and the card explains it
-  await page.hover('#panel-accordion .explain-code .tk-tag[data-el="3"] >> nth=0');
-  ok("explain: hovering code outlines that element in the preview", (await apv.locator("button.accordion-button[data-xray-hover]").count()) === 1);
-  ok("explain: hovering code explains it in plain English", (await page.textContent("#panel-accordion .explain-label")) === "The title you click" && (await page.textContent("#panel-accordion .explain-what")).includes("real button"));
-  ok("explain: the card has layered detail (how it's built, developer detail)", (await page.$$("#panel-accordion .explain-more")).length === 2);
-
-  // hover something in the preview -> the code lights up and the card explains it
-  await apv.locator("h3.accordion-header").nth(1).hover({ position: { x: 300, y: 4 } }); // the heading's empty right side
-  await page.waitForTimeout(200);
-  ok("explain: hovering the preview explains that part", (await page.textContent("#panel-accordion .explain-label")) === "The heading");
-  ok("explain: hovering the preview highlights its code", (await page.$$("#panel-accordion .explain-code .is-tag")).length >= 2);
-  await apv.locator(".xray-chip", { hasText: /^4$/ }).nth(1).hover();   // a numbered chip is hoverable too
-  await page.waitForTimeout(200);
-  ok("explain: hovering a numbered chip explains that part", (await page.textContent("#panel-accordion .explain-label")) === "The title you click");
-
-  // hover an attribute: its note, and every identical value lights up (ids that must match)
-  await page.hover('#panel-accordion .explain-code .tk-val[data-attr="data-bs-target"] >> nth=0');
-  ok("explain: hovering an attribute explains it", (await page.textContent("#panel-accordion .explain-attr")).includes("must match") || (await page.textContent("#panel-accordion .explain-attr")).includes("match the panel"));
-  const same = await page.$$eval("#panel-accordion .explain-code .is-same", (s) => s.map((x) => x.textContent));
-  ok("explain: every copy of the same id/target lights up (3: target, controls, id)", same.length === 3, same.join(" | "));
-  ok("explain: and it says how many there are", (await page.textContent("#panel-accordion .explain-same")).includes("3 times"));
-
-  // click pins an explanation; Escape unpins
-  await page.click('#panel-accordion .explain-code .tk-tag[data-el="5"] >> nth=0');
-  await page.mouse.move(5, 300);
+  // HOVER only previews what a click would pick: a dashed outline in the code and the preview, and a hint
+  await page.hover(`${D} .explain-code .tk-tag[data-el="3"] >> nth=0`);
   await page.waitForTimeout(150);
-  ok("explain: clicking pins it, even when the pointer leaves", (await page.textContent("#panel-accordion .explain-label")) === "The hidden box" && (await page.isVisible("#panel-accordion .explain-unpin")));
+  ok("explain: hovering a part only previews it (dashed, in the code and the preview), and the explanation does not change",
+    (await count(".is-over-tag")) >= 2 && (await count(".is-tag")) === 0 && (await apv.locator("button.accordion-button[data-xray-over]").count()) === 1 && (await apv.locator("[data-xray-selected]").count()) === 0 && (await labelNow()) === "(overview)");
+  ok("explain: and the hint above the code says what a click would pick", /Click to read about .The title you click./.test(await page.textContent(`${D} .explain-hint`)));
+
+  // CLICK selects it, and the card explains it
+  await page.click(`${D} .explain-code .tk-tag[data-el="3"] >> nth=0`);
+  ok("explain: clicking a part explains it in plain English, and says it is selected", (await labelNow()) === "The title you click" && (await page.textContent(`${D} .explain-what`)).includes("real button") && /selected/i.test(await page.textContent(`${D} .explain-state`)));
+  ok("explain: the card has layered detail (how it's built, extra detail)", (await count(".explain-more")) === 2);
+  ok("explain: a selected part is outlined solidly in the code and the preview, and no longer shown as a hover",
+    (await count(".is-tag")) >= 2 && (await count(".is-over-tag")) === 0 && (await apv.locator("button.accordion-button[data-xray-selected]").count()) === 1 && (await apv.locator("[data-xray-over]").count()) === 0);
+
+  // hovering another part while one is selected keeps the selection, and the two look different
+  await page.hover(`${D} .explain-code .tk-tag[data-el="5"] >> nth=0`);
+  await page.waitForTimeout(150);
+  const look = await page.evaluate((s) => {
+    const sel = document.querySelector(s + " .is-tag"), over = document.querySelector(s + " .is-over-tag");
+    const st = (n) => ({ border: getComputedStyle(n).borderBottomStyle, bg: getComputedStyle(n).backgroundColor });
+    return { sel: st(sel), over: st(over) };
+  }, D);
+  ok("explain: hovering another part while one is selected previews it and keeps the selection", (await labelNow()) === "The title you click" && (await count(".is-tag")) >= 2 && (await count(".is-over-tag")) >= 2);
+  ok("explain: a hovered part and a selected part look different (pale and dashed against strong and solid)", look.over.border === "dashed" && look.sel.border === "solid" && look.over.bg !== look.sel.bg, JSON.stringify(look));
+
+  // moving to the explanation, over other lines of code, changes nothing: you can read it and open its folds
+  const cardBox = await (await page.$(`${D} .explain-card`)).boundingBox();
+  await page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2, { steps: 12 });
+  await page.waitForTimeout(300);
+  ok("explain: moving down to the explanation keeps the part you chose, whatever the pointer passes over", (await labelNow()) === "The title you click" && (await count(".is-tag")) >= 2);
+  const folds = () => page.$$eval(`${D} .explain-card details`, (d) => d.map((x) => x.open));
+  const foldsBefore = await folds();
+  await page.click(`${D} .explain-card summary >> nth=1`);
+  const foldsAfter = await folds();
+  ok("explain: its folds open and close while the part stays selected and highlighted", foldsAfter[1] === !foldsBefore[1] && (await labelNow()) === "The title you click" && (await count(".is-tag")) >= 2, JSON.stringify([foldsBefore, foldsAfter]));
+  await page.click(`${D} .explain-card summary >> nth=1`); // put it back
+
+  // clicking the selected part again lets go of it
+  await page.click(`${D} .explain-code .tk-tag[data-el="3"] >> nth=0`);
+  ok("explain: clicking the selected part again lets go of it", (await labelNow()) === "(overview)" && (await count(".is-tag")) === 0);
+
+  // an attribute: hover previews every identical copy; a click explains it
+  await page.hover(`${D} .explain-code .tk-val[data-attr="data-bs-target"] >> nth=0`);
+  await page.waitForTimeout(150);
+  ok("explain: hovering an attribute value previews every identical copy, without explaining it yet", (await count(".is-over-same")) === 3 && (await count(".explain-attr")) === 0);
+  await page.click(`${D} .explain-code .tk-val[data-attr="data-bs-target"] >> nth=0`);
+  const attrText = await page.textContent(`${D} .explain-attr`);
+  ok("explain: clicking an attribute explains it", attrText.includes("must match") || attrText.includes("match the box"), attrText.slice(0, 80));
+  const same = await page.$$eval(`${D} .explain-code .is-same`, (s) => s.map((x) => x.textContent));
+  ok("explain: every copy of the same name lights up (3: target, controls, id)", same.length === 3, same.join(" | "));
+  ok("explain: and it says how many there are", (await page.textContent(`${D} .explain-same`)).includes("3 times"));
+
+  // the list of parts
+  await page.click(`${D} .explain-unpin`);
+  ok("explain: 'See all parts' goes back to the overview", (await page.isVisible(`${D} .explain-legend`)) && !(await page.isVisible(`${D} .explain-unpin`)));
+  ok("explain: the overview lists every part, numbered", (await count(".legend-item")) === 7);
+  await page.hover(`${D} .legend-item >> nth=2`);
+  ok("explain: hovering a part in the list previews it in the code, without explaining it", (await count(".is-over-tag")) >= 2 && (await labelNow()) === "(overview)");
+  await page.click(`${D} .legend-item >> nth=2`);
+  ok("explain: clicking a part in the list selects it", (await labelNow()) === "The heading" && (await count(".is-tag")) >= 2);
+  await page.click(`${D} .explain-unpin`);
+
+  // the lightbox gives the code and the explanation room: side by side, each scrolling on its own
+  await page.click(`${D} .explain-code .tk-tag[data-el="5"] >> nth=0`);
+  const big = await page.evaluate((s) => {
+    const d = document.querySelector(s);
+    const code = d.querySelector(".explain-code").getBoundingClientRect(), card = d.querySelector(".explain-card").getBoundingClientRect();
+    const ov = (sel) => getComputedStyle(d.querySelector(sel)).overflowY;
+    return { title: d.querySelector("h2").textContent, sideBySide: card.left >= code.right - 2, cardH: Math.round(card.height), codeH: Math.round(code.height), codeOv: ov(".explain-code"), cardOv: ov(".explain-card"), vh: innerHeight };
+  }, D);
+  ok("explain: the lightbox shows the code and the explanation side by side, each scrolling on its own", /Accordion/.test(big.title) && big.sideBySide && /auto|scroll/.test(big.codeOv) && /auto|scroll/.test(big.cardOv) && big.cardH > 400 && big.codeH > 400, JSON.stringify(big));
+
+  // closing leaves the Explain tab with a button to open it again, and the part stays selected
   await page.keyboard.press("Escape");
-  ok("explain: Escape unpins and returns to the overview", (await page.isVisible("#panel-accordion .explain-legend")) && !(await page.isVisible("#panel-accordion .explain-unpin")));
-  ok("explain: the overview lists every part, numbered", (await page.$$("#panel-accordion .legend-item")).length === 7);
+  await page.waitForTimeout(300);
+  ok("explain: closing the lightbox leaves the tab with a button to open it again, and the part stays selected in the preview", !(await dialogOpen()) && (await page.isVisible("#panel-accordion .explain-open")) && (await apv.locator("[data-xray-selected]").count()) === 1);
+  await page.click("#panel-accordion .explain-open");
+  ok("explain: the button opens it again with the same part selected", (await dialogOpen()) && (await labelNow()) === "The hidden box");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+
+  // the preview: hovering previews that part in the code; clicking a numbered chip opens the explanation at that part
+  const headBox = await apv.locator("h3.accordion-header").nth(1).boundingBox();
+  await page.mouse.move(headBox.x + 250, headBox.y + 4);
+  await page.mouse.move(headBox.x + 300, headBox.y + 4, { steps: 4 });
+  await page.waitForTimeout(200);
+  ok("explain: hovering the preview previews that part in the code, without changing the explanation", (await count(".is-over-tag")) >= 2 && (await labelNow()) === "The hidden box");
+  await apv.locator(".xray-chip", { hasText: /^3$/ }).first().click();
+  await page.waitForTimeout(400);
+  ok("explain: clicking a numbered chip in the preview opens the explanation at that part", (await dialogOpen()) && (await labelNow()) === "The heading");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
 
   // it follows your edits
   await arows[0].fill("A brand new title");
   await page.waitForTimeout(600);
-  ok("explain: editing the form updates the explained code", (await page.textContent("#panel-accordion .explain-code")).includes("A brand new title"));
+  ok("explain: editing the form updates the explained code", (await page.textContent(`${D} .explain-code`)).includes("A brand new title"));
 
   // leaving the tab switches X-ray off (and click-to-edit comes back)
   await page.click('#panel-accordion .output-tab:has-text("HTML")');
@@ -909,7 +976,9 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("explain: the Extra detail opens to show the detail", await (async () => { await page.click(".guide-body details summary"); return (await page.textContent(".guide-body details")).includes("aria-expanded"); })());
   ok("explain: the How it works lightbox offers to explore on your block", await page.isVisible(".guide-explore"));
   await page.click(".guide-explore");
-  ok("explain: 'Explore it on my block' closes the lightbox and opens Explain with X-ray on", (await page.evaluate(() => !document.querySelector(".guide-dialog").open)) && (await xrayOn("#panel-accordion")) && (await page.$eval('#panel-accordion .output-tab:has-text("Explain")', (t) => t.getAttribute("aria-selected"))) === "true");
+  ok("explain: 'Explore it on my block' closes the guide and opens the explanation, with X-ray on", (await page.evaluate(() => !document.querySelector(".guide-dialog").open)) && (await dialogOpen()) && (await xrayOn("#panel-accordion")) && (await page.$eval('#panel-accordion .output-tab:has-text("Explain")', (t) => t.getAttribute("aria-selected"))) === "true");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
   await page.click('#tabbar .tab-btn:has-text("Buttons")');
   await page.click("#panel-buttons .guide-btn");
   ok("explain: blocks without Explain do not offer the button", !(await page.isVisible(".guide-explore")));
@@ -924,10 +993,14 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.waitForTimeout(600);
   await page.click('#panel-image-text-section .output-tab:has-text("Explain")');
   await page.waitForTimeout(400);
-  const legend = await page.$$eval("#panel-image-text-section .legend-label", (l) => l.map((x) => x.textContent));
-  ok("explain: Text around media explains its parts (wrapper, image, text, paragraph)", ["The wrapper", "The picture", "Your text", "A paragraph"].every((n) => legend.includes(n)), legend.join(" | "));
-  await page.hover('#panel-image-text-section .explain-code .tk-tag[data-el="1"] >> nth=0');
-  ok("explain: the image part teaches the float idea", (await page.textContent("#panel-image-text-section .explain-what")).includes("float"));
+  const D2 = "#explain-dialog-image-text-section";
+  const legend = await page.$$eval(`${D2} .legend-label`, (l) => l.map((x) => x.textContent));
+  ok("explain: Text around media explains its parts (wrapper, picture, text, paragraph)", ["The wrapper", "The picture", "Your text", "A paragraph"].every((n) => legend.includes(n)), legend.join(" | "));
+  await page.click(`${D2} .explain-code .tk-tag[data-el="1"] >> nth=0`);
+  await page.waitForTimeout(300);
+  ok("explain: the picture part teaches the float idea", (await page.textContent(`${D2} .explain-what`)).includes("float"));
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
   await page.click('#panel-image-text-section .output-tab:has-text("HTML")');
 
   // screenshots
@@ -1118,6 +1191,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const accordionTabs = await page.$$eval("#panel-accordion .output-tab", (t) => t.map((x) => x.textContent));
   for (const name of accordionTabs) {
     await page.click(`#panel-accordion .output-tab:text-is("${name}")`);
+    if (name === "Explain") { await page.keyboard.press("Escape"); await page.waitForTimeout(250); } // that tab opens the lightbox: close it to carry on
     const h = await headCopyOf("#panel-accordion");
     const expected = name === "Explain" ? null : name === "Contents list" ? "Copy contents list" : "Copy " + name;
     ok(`12b accordion ${name} tab: ${expected ? "header button reads " + expected : "no copy button"}`, expected ? h.shown && h.text === expected : !h.shown, JSON.stringify(h));

@@ -1,5 +1,5 @@
 {
-  "intro": "This is the code for your accordion, exactly as you will paste it. You will see the same text in several places. Hover over any value and every copy of it lights up.",
+  "intro": "This is the code for your accordion, exactly as you will paste it. You will see the same text in several places. Click any value and every copy of it lights up.",
   "parts": [
     {
       "selector": ".accordion",

@@ -1,9 +1,13 @@
 /* The Explain tab (annotated code + explanation card), the X-ray button, and the guide's
    "Explore it on my block" footer. See src/ui/explain-panel.js. */
 
-/* More room for the Explain tab: the code card takes most of the side pane while it is open. */
-.panel-side.is-explaining .preview-card { flex: 1 1 0; min-height: 200px; }
-.panel-side.is-explaining .output-card { flex: 2 1 0; }
+/* The bar above the code: what a click would do (the hint). */
+.explain-bar { flex: none; display: flex; align-items: center; gap: 0.75rem; }
+.explain-hint { margin: 0; font-size: 0.8rem; color: var(--dark-grey); min-height: 1.2em; }
+
+/* The Explain tab only says that the explanation opens in its own window. */
+.explain-placeholder { padding: 0.9rem 0.25rem; color: var(--dark-grey); font-size: 0.9rem; }
+.explain-placeholder p { margin: 0 0 0.6rem; max-width: 52ch; }
 
 .output-body--explain { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .explain-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -33,10 +37,14 @@
 .tk-val { color: #0b6b3a; }
 .tk-comment { color: #8a8a8a; font-style: italic; }
 
-/* the part the pointer is on: whole range softly, its tags strongly */
-.explain-code .is-range { background: rgba(0, 145, 127, 0.1); }
-.explain-code .is-tag { background: rgba(0, 145, 127, 0.3); border-radius: 3px; }
-/* identical values (ids that must match): bright, so they cannot be missed */
+/* SELECTED (clicked): the whole part softly, its tags in a strong fill with a solid underline */
+.explain-code .is-range { background: rgba(0, 145, 127, 0.14); }
+.explain-code .is-tag { background: rgba(0, 145, 127, 0.34); border-bottom: 2px solid var(--green); }
+/* HOVERED (a preview of what a click would pick): a pale fill with a dashed underline, so it can't be mistaken for the selection */
+.explain-code .is-over-range { background: rgba(0, 145, 127, 0.05); }
+.explain-code .is-over-tag { background: rgba(0, 145, 127, 0.08); border-bottom: 2px dashed var(--green); }
+/* identical values (names that must match): pale and dashed when hovered, bright and solid when selected */
+.explain-code .is-over-same { background: #fff3bf; outline: 1px dashed #c99700; border-radius: 3px; }
 .explain-code .is-same { background: #ffd54a; color: #000; outline: 1px solid #c99700; border-radius: 3px; }
 .explain-code .is-attr { text-decoration: underline wavy #8a4b00; text-underline-offset: 3px; }
 .explain-code .tk-attr:hover, .explain-code .tk-val:hover { text-decoration: underline; }
@@ -61,7 +69,7 @@
 /* ---- the explanation card ------------------------------------------------------ */
 .explain-card {
   flex: none;
-  max-height: 46%;
+  max-height: 55%;
   overflow-y: auto;
   padding: 0.65rem 0.8rem;
   background: #fff;
@@ -154,3 +162,35 @@
   background: var(--paper);
 }
 .guide-foot p { margin: 0; color: var(--dark-grey); font-size: 0.9rem; }
+
+/* ---- the larger view: code on the left, explanation on the right, each scrolling on its own ---------------- */
+.explain-dialog { width: min(96vw, 1240px); }
+.explain-dialog .explain-dialog-card { height: min(90vh, 860px); max-height: none; }
+.explain-dialog-body { flex: 1; min-height: 0; display: flex; padding: 0.9rem 1.25rem 1.1rem; }
+.explain-panel.is-large {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+}
+.explain-panel.is-large .explain-bar { grid-column: 1 / -1; }
+.explain-panel.is-large .explain-code { min-height: 0; font-size: 0.86rem; }
+.explain-panel.is-large .explain-card { max-height: none; min-height: 0; font-size: 0.95rem; }
+@media (max-width: 800px) {
+  .explain-panel.is-large { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* the number badge of the selected part wears a ring, and the card says it is the selection */
+.tk-badge.is-selected { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--green); }
+.explain-state {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--green);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+}

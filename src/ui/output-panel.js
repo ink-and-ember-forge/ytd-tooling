@@ -6,9 +6,10 @@ import { copyToClipboard } from "../lib/dom.js";
 import { toast } from "./toast.js";
 import { getPref, setPref } from "./storage.js";
 
-// `explainEl` (optional): the Explain panel's element; it becomes an "Explain" tab beside HTML.
+// `explainOpen` (optional): opens the explainer lightbox. It gives the block an "Explain" tab beside HTML.
+// Choosing the tab opens the lightbox; the tab itself just says so, with a button to open it again.
 // `onTab(key)` is told whenever a tab is selected ("html", "explain", "css"...).
-export function createOutputPanel(block, { explainEl, onTab } = {}) {
+export function createOutputPanel(block, { explainOpen, onTab } = {}) {
   const el = document.createElement("section");
   el.className = "output-card";
   el.setAttribute("aria-label", "Generated code");
@@ -16,7 +17,7 @@ export function createOutputPanel(block, { explainEl, onTab } = {}) {
   const outputs = [
     { key: "html", tab: "HTML", copy: "Copy HTML", heading: block.htmlOutputLabel || "Code for this block. Paste it into the main part of your page (.content-body)." },
   ];
-  if (explainEl) outputs.push({ key: "explain", tab: "Explain", custom: explainEl });
+  if (explainOpen) outputs.push({ key: "explain", tab: "Explain", opener: true });
   if (block.secondaryHTML) {
     outputs.push({ key: "secondary", tab: "Contents list", copy: "Copy contents list", heading: block.secondaryHTML.label });
   }
@@ -58,9 +59,15 @@ export function createOutputPanel(block, { explainEl, onTab } = {}) {
     const body = document.createElement("div");
     body.className = "output-body";
     body.id = `out-${block.id}-${o.key}`;
-    if (o.custom) {
+    if (o.opener) {
       body.classList.add("output-body--explain");
-      body.appendChild(o.custom);
+      body.innerHTML = `
+        <div class="explain-placeholder">
+          <p>The explanation opens in its own window, so the code and the notes have room side by side.</p>
+          <p>Click a numbered part of the preview to jump straight to it.</p>
+          <button type="button" class="primary-btn explain-open">Open the explanation</button>
+        </div>`;
+      body.querySelector(".explain-open").addEventListener("click", explainOpen);
       bodies.appendChild(body);
       tab._body = body;
       return;
@@ -86,6 +93,7 @@ export function createOutputPanel(block, { explainEl, onTab } = {}) {
     headCopy.hidden = !current.copy; // the Explain tab has nothing to copy
     if (current.copy) headCopy.dataset.copyLabel = headCopy.textContent = current.copy;
     if (onTab) onTab(t._key);
+    if (t._key === "explain" && explainOpen) explainOpen(); // choosing the Explain tab opens the explanation
   } });
   if (tabs.length === 1) tablist.hidden = true;
 
