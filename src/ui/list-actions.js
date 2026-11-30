@@ -79,7 +79,7 @@ const URLY = /url/;
 function summaryOf(card) {
   const controls = Array.from(card.querySelectorAll('input[type="text"], textarea'));
   const filled = controls.filter((c) => c.value.trim() !== "");
-  if (filled.length === 0) return { text: "Empty (left out of the output)", empty: true };
+  if (filled.length === 0) return { text: "Empty (left out of your code)", empty: true };
   const pick = filled.find((c) => NAMEY.test(c.className)) || filled.find((c) => !URLY.test(c.className)) || filled[0];
   const text = pick.value.trim().replace(/\s+/g, " ");
   return { text: text.length > 70 ? text.slice(0, 70) + "…" : text, empty: false };

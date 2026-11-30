@@ -1,8 +1,13 @@
-<p>The bit of writing that greets the reader right after the summary box — one editor, write it exactly like any other rich text field. The only special thing about this block is what happens automatically to whatever paragraph comes first.</p>
-<h4>Write normally — the sizing takes care of itself</h4>
-<p>You don't tell the tool which paragraph is the "opening" one, and there's no separate box for it. As you type, the tool looks at your finished content and finds the very first paragraph, wherever it is, and marks it:</p>
+<div class="guide-tldr">
+  <strong>In 30 seconds</strong>
+  <p>This is the opening text of your page. It goes under the "At a glance" box. Just type like normal. Your first paragraph automatically comes out bigger than the rest, so it stands out as the introduction.</p>
+</div>
+
+<h4>You don't have to do anything special</h4>
+<p>There is no separate box for the opening line. The builder finds your first paragraph and marks it:</p>
 <pre><code>&lt;p class="hero-text__intro"&gt;Your opening sentence.&lt;/p&gt;
 &lt;p&gt;Everything else, at normal size.&lt;/p&gt;</code></pre>
-<p>The size (1.25em, a quarter bigger than normal text) lives on that <code>hero-text__intro</code> class in the CSS, not on the text itself — so it's <strong>always</strong> applied to whatever the first paragraph turns out to be, structurally guaranteed, rather than depending on someone remembering to size it themselves every time they write one of these.</p>
+<p>The bigger size (a quarter bigger than normal) belongs to that mark in the style code, not to your words. So whichever paragraph comes first is always the big one.</p>
+
 <h4>Everything else</h4>
-<p>This is the exact same rich text editor used elsewhere in the tool (headings, bold, italic, lists, links) — full flexibility. The only thing that's different about the output is that one added class on the first paragraph.</p>
+<p>This is the same text editor as in the other blocks. You can use headings, bold, italics, lists and links. The only difference is the mark on the first paragraph.</p>

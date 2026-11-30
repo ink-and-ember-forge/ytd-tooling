@@ -40,6 +40,7 @@ The Build view is a **workbench** that fills the window under a one-row header: 
 
 | File | Job |
 |------|-----|
+| `feedback.js` | The always-visible **Suggest an improvement** button and its lightbox, which holds the ClickUp request form (fetched only when first opened). Change `FORM_URL` there to point at a different form. |
 | `block-panel.js` | One block's panel: form on the left; preview and code on the right. Updates as you type; autosaves; Reset with Undo. |
 | `fields.js` | Builds each field type and reads its value back (`buildField` / `collectValue`). |
 | `form-state.js` | Reads and restores a whole form **generically from the DOM**, so autosave, reset and undo work for any field type, including future ones. |
@@ -71,6 +72,20 @@ Nothing is added to the generated HTML. Instead:
 3. `explain-panel.js` renders the tokens as annotated code and `preview.js` draws the X-ray chips, both from that one model, and they pass hover/click events to each other by element number.
 
 Only blocks with an `explain.json` have the tab (currently Accordion and Text around media). See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
+
+## The words people read
+
+Every word the builder shows is written to [STYLEGUIDE.md](STYLEGUIDE.md) (plain language, for editors who are not developers). `test/styleguide.test.js` checks what a machine can. Where the words live:
+
+| What | Where |
+|------|-------|
+| Block name, description, field labels, help, placeholders, warnings, output headings | `src/blocks/<id>/index.js` |
+| Words inside the form widgets (button text, item labels) | `src/ui/fields.js` |
+| "How it works" pages | `src/blocks/<id>/how-it-works.html` |
+| Explain notes | `src/blocks/<id>/explain.json`, shared attribute notes in `src/explain/glossary.json` |
+| Tour steps | `src/ui/tours.js` |
+| Menus, confirmations, messages | `index.html`, `src/ui/topbar.js`, `src/ui/output-panel.js`, `src/ui/toast.js` |
+| What's changed and What's new | `changelog/changelog.json` (the words), `src/ui/plain-labels.js` (plain names for types, actions and scopes) |
 
 ## Version and changelog
 

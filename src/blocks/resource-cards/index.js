@@ -10,7 +10,7 @@ export default {
   tabLabel: "Resource cards",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["cards-grid"] },
-  description: "A grid of linked resource cards — image, title, type, and an optional duration/length. Generates just the card grid; wrap it in your own <section> with a heading, same as every other block.",
+  description: "A grid of cards, and each card links to a resource. A card has a picture, a title, a type (like Video or PDF) and, if you want, how long it takes. This makes the cards only. Put them inside a Section so they have a heading.",
   fields: [
     { type: "resource-card-items", id: "cards", label: "Cards", defaultCount: 2 }
   ],

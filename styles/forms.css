@@ -214,3 +214,12 @@ textarea {
 .table-grid-remove { border: 1px solid var(--tile-border-colour, #ccc); background: transparent; border-radius: 6px; width: 1.8rem; height: 1.8rem; cursor: pointer; line-height: 1; }
 .table-grid-remove:hover, .table-grid-remove:focus-visible { border-color: var(--green); color: var(--green); }
 .table-grid-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* ---- bigger targets: easier to hit with a finger or a shaky mouse ------------ */
+.item-up, .item-down, .item-dup, .bullet-up, .bullet-down, .item-remove, .item-toggle { min-height: 2rem; }
+.item-up, .item-down, .bullet-up, .bullet-down { min-width: 2rem; }
+.panel-form input[type="checkbox"] { width: 1.15rem !important; height: 1.15rem; flex: none; accent-color: var(--accent); } /* beats the inline width:auto */
+@media (pointer: coarse) {
+  .item-up, .item-down, .item-dup, .bullet-up, .bullet-down, .item-remove, .item-toggle { min-height: 2.75rem; }
+  .item-up, .item-down, .bullet-up, .bullet-down { min-width: 2.75rem; }
+}

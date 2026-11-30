@@ -10,7 +10,7 @@ export default {
   tabLabel: "Navigation cards",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["nav-cards-grid"] },
-  description: "A row of cards, two styles available: icon + description + button (only the button is clickable, unlike resource-cards), or numbered heading + plain icon with no button at all. Choose the style once — it applies to every card in the row.",
+  description: "A row of cards that send people to other pages. Pick one of two styles for the whole row. Style one has an icon, a few words and a button, and only the button can be clicked. Style two has a numbered heading and an icon, with no button, and the whole card can be clicked.",
   fields: [
     { type: "nav-card-items", id: "cardsData", label: "Cards", defaultCount: 3 }
   ],
@@ -19,12 +19,12 @@ export default {
     if (style === "numbered") {
       const usable = cards.filter(c => c.heading.trim().length > 0).length;
       return usable === 0
-        ? ["Numbered style needs a heading on at least one card, so nothing was generated. Headings are separate from the standard style's description and button label."]
+        ? ["Nothing to generate yet. Give at least one card a heading. Cards without a heading are left out."]
         : [];
     }
     const usable = cards.filter(c => c.buttonLabel.trim().length > 0).length;
     return usable === 0
-      ? ["Standard style needs a button label on at least one card, so nothing was generated. Button labels are separate from the numbered style's headings."]
+      ? ["Nothing to generate yet. Give at least one card some button text. Cards without button text are left out."]
       : [];
   },
   generateHTML: (values) => {

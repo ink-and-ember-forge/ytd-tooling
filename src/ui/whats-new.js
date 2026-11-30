@@ -3,6 +3,7 @@
 import { makeEl } from "../lib/dom.js";
 import { CHANGELOG, BUILDER_VERSION } from "../changelog/index.js";
 import { releasesSince } from "../changelog/since.js";
+import { PLAIN_TYPE, PLAIN_TYPE_HELP, plainDate } from "./plain-labels.js";
 
 const MAX_RELEASES = 4; // a long absence would otherwise be a wall of text; the rest is one click away
 
@@ -33,24 +34,26 @@ export function showWhatsNew({ lastSeenVersion, lastVisit, onClose, onSeeAll }) 
   body.tabIndex = -1;
   const when = lastVisit && formatDate(lastVisit);
   body.appendChild(makeEl("p", "whatsnew-lead",
-    (when ? "You last opened the builder on " + when + ", on version " : "You were last on version ") +
-    lastSeenVersion + ". It is now version " + BUILDER_VERSION + "."));
+    (when ? "You last used the builder on " + when + ", on version " : "You were last on version ") +
+    lastSeenVersion + ". It is now on version " + BUILDER_VERSION + ". Here is what has changed."));
 
   releases.slice(0, MAX_RELEASES).forEach((rel) => {
     const section = makeEl("section", "whatsnew-release");
-    section.appendChild(makeEl("h3", "", "Version " + rel.version + " · " + rel.date));
+    section.appendChild(makeEl("h3", "", "Version " + rel.version + " · " + plainDate(rel.date)));
     if (!rel.origin) section.appendChild(makeEl("p", "whatsnew-summary", rel.summary));
     const list = makeEl("ul", "whatsnew-changes");
     rel.changes.forEach((c) => {
       const li = makeEl("li");
-      li.append(makeEl("span", "change-type change-type--" + c.type, c.type), " ", c.summary);
+      const pill = makeEl("span", "change-type change-type--" + c.type, PLAIN_TYPE[c.type] || c.type);
+      if (PLAIN_TYPE_HELP[c.type]) pill.title = PLAIN_TYPE_HELP[c.type];
+      li.append(pill, " ", c.summary);
       list.appendChild(li);
     });
     section.appendChild(list);
     body.appendChild(section);
   });
   const older = releases.length - MAX_RELEASES;
-  if (older > 0) body.appendChild(makeEl("p", "whatsnew-more", older + " older release" + (older > 1 ? "s" : "") + " are in What's changed."));
+  if (older > 0) body.appendChild(makeEl("p", "whatsnew-more", older + " older update" + (older > 1 ? "s are" : " is") + " in What's changed."));
 
   const foot = makeEl("footer", "guide-foot whatsnew-foot");
   const all = makeEl("button", "guide-btn", "See the full history");

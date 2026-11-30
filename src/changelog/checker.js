@@ -2,9 +2,14 @@
 import { compareVersions } from "../lib/versions.js";
 
 // Checks the changelog data against the schema rules.
+// The allowed values (changelog/SCHEMA.md). Exported so the plain-language labels for them (src/ui/plain-labels.js)
+// can be checked against the same lists: a new type needs a plain label (docs/STYLEGUIDE.md).
+export const CHANGE_TYPES = ["additive", "visual", "behaviour", "fix", "breaking", "tool-only"];
+export const CHANGE_ACTIONS = ["none", "copy", "hand-edit", "rebuild"];
+
 export function validateChangelog(cl) {
-  const TYPES = ["additive", "visual", "behaviour", "fix", "breaking", "tool-only"];
-  const ACTIONS = ["none", "copy", "hand-edit", "rebuild"];
+  const TYPES = CHANGE_TYPES;
+  const ACTIONS = CHANGE_ACTIONS;
   const errors = [];
   const ids = new Set();
   cl.releases.forEach(rel => {

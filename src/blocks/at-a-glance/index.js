@@ -9,7 +9,7 @@ export default {
   tabLabel: "At a glance",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { ids: ["at-a-glance"] },
-  description: "A short bulleted summary box that sits above the table of contents on the page.",
+  description: "A short box of bullet points at the top of the page, above the contents list. It gives readers the main points at a glance.",
   fields: [
     { type: "bullet-list", id: "bullets", label: "Bullet points", defaultCount: 2 }
   ],

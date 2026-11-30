@@ -10,10 +10,10 @@ export default {
   tabLabel: "Text around media",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["image-text-section"] },
-  description: "Text that wraps around a small image or video and flows underneath it once it passes the media's height. Use it when the writing is the main thing and the media is a supporting extra. The media is optional. If you want a clean side-by-side split instead, use Equal columns or Media beside text.",
+  description: "Text that flows around a small picture or video, like a photo in a newspaper. Use it when the words matter most and the picture is a bonus. The picture or video is optional. For text and a picture side by side, use Equal columns or Media beside text instead.",
   fields: [
-    { type: "media-picker", id: "media", label: "Media", allowSize: true },
-    { type: "rich-text", id: "content", label: "Content", placeholder: "Write the content that sits alongside the image or video..." }
+    { type: "media-picker", id: "media", label: "Picture or video", allowSize: true },
+    { type: "rich-text", id: "content", label: "Your text", placeholder: "Type your text here. It will flow around the picture or video." }
   ],
   generateHTML: (values) => {
     const media = values.media;

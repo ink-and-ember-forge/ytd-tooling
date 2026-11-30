@@ -18,6 +18,7 @@
 <link href="styles/validate.css" rel="stylesheet" />
 <link href="styles/tour.css" rel="stylesheet" />
 <link href="styles/toast.css" rel="stylesheet" />
+<link href="styles/feedback.css" rel="stylesheet" />
 
 </head>
 <body>
@@ -26,7 +27,7 @@
 
 <header class="topbar" id="topbar">
   <div class="topbar-row">
-    <button type="button" class="rail-toggle" id="rail-toggle" aria-controls="tabbar" aria-pressed="true" title="Show or hide the block list">☰ Blocks</button>
+    <button type="button" class="rail-toggle" id="rail-toggle" aria-controls="tabbar" aria-pressed="true" title="Show or hide the list of blocks">☰ Blocks</button>
     <h1>Gwella Page Builder</h1>
     <nav class="modes" id="modes" role="tablist" aria-label="Builder sections">
       <button type="button" class="mode-btn" data-view="build">Build blocks</button>
@@ -42,11 +43,11 @@
       <details class="menu" id="menu-base">
         <summary>Base code</summary>
         <div class="menu-panel">
-          <p class="menu-note">Base HTML, CSS and JS are pasted into a new thinqi page once each. The JS handles navbar-height sync, the back-to-top button and tooltips.</p>
-          <label class="toc-toggle"><input type="checkbox" id="include-toc-toggle" checked /> Include the table of contents</label>
-          <button type="button" class="menu-item" id="download-html-btn">⬇ Base HTML</button>
-          <button type="button" class="menu-item" id="download-css-btn">⬇ Base CSS</button>
-          <button type="button" class="menu-item" id="download-js-btn">⬇ Base JS</button>
+          <p class="menu-note">Do this once for each new thinqi page. Download the three pieces below and paste each one into the page. They set up the page's layout and style, the back-to-top button and the tooltips.</p>
+          <label class="toc-toggle"><input type="checkbox" id="include-toc-toggle" checked /> Include the contents list</label>
+          <button type="button" class="menu-item" id="download-html-btn">⬇ Download base HTML</button>
+          <button type="button" class="menu-item" id="download-css-btn">⬇ Download base CSS</button>
+          <button type="button" class="menu-item" id="download-js-btn">⬇ Download base JS</button>
         </div>
       </details>
       <details class="menu" id="menu-project">
@@ -61,7 +62,7 @@
         </div>
       </details>
       <button type="button" class="tour-btn" id="tour-btn" aria-label="Take a tour of this page" title="Take a tour of this page">?</button>
-      <button type="button" class="download-btn" id="open-template-btn">Open template ↗</button>
+      <a class="download-btn" id="open-template-btn" href="template/" target="_blank" rel="noopener">Open template ↗</a>
     </div>
   </div>
 </header>

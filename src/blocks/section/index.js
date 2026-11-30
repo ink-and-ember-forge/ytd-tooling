@@ -7,13 +7,16 @@ export default {
   // How the block appears in the builder's tab bar (display only).
   group: "Structure",
   tabLabel: "Section",
-  description: "Start here for every new bit of content — wraps it in a properly-idd <section> with its heading, and generates the matching table-of-contents entry at the same time, so those two ids can never drift apart.",
+  description: "Start here for every new part of your page. It makes a section with a title, and a matching link for the contents list at the top of the page. The two always match, so the link always goes to the right place.",
   fields: [
     { type: "text", id: "title", label: "Section title", placeholder: "e.g. Putting into practice" },
     { type: "checkbox", id: "tightHeading", label: "This section comes directly below the page title",
-      help: "Tick this for the first section on a page that has no At a glance box. It closes the large gap between the page title and this heading." }
+      help: "Tick this if this is the first section and there is no “At a glance” box above it. It removes the big gap under the page title." }
   ],
-  htmlOutputLabel: "HTML for this section — paste into .content-body, then paste other blocks' content where marked",
+  warnings: (values) => (values.title || "").trim()
+    ? []
+    : ["Give your section a title. Until you do, the code uses a placeholder name, and the contents list entry will have no words."],
+  htmlOutputLabel: "Code for this section. Paste it into the main part of your page (.content-body). Then paste your other blocks where it says “Content goes here”.",
   generateHTML: (values) => {
     const title = values.title.trim();
     const headingClass = values.tightHeading ? ' class="tight-heading"' : "";
@@ -25,7 +28,7 @@ export default {
 </section>`;
   },
   secondaryHTML: {
-    label: "Table of contents entry — paste inside &lt;nav id=\"table-of-contents\"&gt;",
+    label: "Contents list entry. Paste it inside the <nav id=\"table-of-contents\"> part of your page (the contents list at the top).",
     generate: (values) => {
       const title = values.title.trim();
       return `<li><a href="#${slugify(title)}" class="toc-link">${escapeHTML(title)}</a></li>`;

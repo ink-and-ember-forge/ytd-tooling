@@ -9,7 +9,7 @@ import { createPreview } from "./preview.js";
 import { createOutputPanel } from "./output-panel.js";
 import { validateForm } from "./validation.js";
 import { snapshotForm, restoreForm } from "./form-state.js";
-import { getBlockState, setBlockState, clearBlockState, debounce } from "./storage.js";
+import { getBlockState, setBlockState, clearBlockState, debounce, registerFlush } from "./storage.js";
 import { toast } from "./toast.js";
 import { initSplitter } from "./splitter.js";
 import { openOnly } from "./list-actions.js";
@@ -29,6 +29,7 @@ export function buildBlockPanel(block) {
         <p class="panel-desc"></p>
       </div>
       <div class="panel-actions">
+        <button type="button" class="jump-preview-btn">↑ Jump to preview</button>
         <button type="button" class="guide-btn" hidden>ⓘ How it works</button>
         <button type="button" class="reset-btn">Reset this block</button>
       </div>
@@ -43,8 +44,21 @@ export function buildBlockPanel(block) {
   panel.querySelector(".panel-title").textContent = block.tabLabel || block.label;
   const desc = panel.querySelector(".panel-desc");
   desc.textContent = block.description || "";
-  desc.title = "Click to show or hide the full description";
-  desc.addEventListener("click", () => desc.classList.toggle("is-open"));
+  // The description is cut short to two lines. A real button (not a click on the text) opens it,
+  // so it works with the keyboard and screen readers, and is only shown when there is more to read.
+  const descToggle = document.createElement("button");
+  descToggle.type = "button";
+  descToggle.className = "desc-toggle";
+  descToggle.setAttribute("aria-expanded", "false");
+  descToggle.textContent = "Show more";
+  desc.after(descToggle);
+  descToggle.addEventListener("click", () => {
+    const open = desc.classList.toggle("is-open");
+    descToggle.setAttribute("aria-expanded", String(open));
+    descToggle.textContent = open ? "Show less" : "Show more";
+  });
+  const checkDesc = () => { descToggle.hidden = !desc.classList.contains("is-open") && desc.scrollHeight <= desc.clientHeight + 1; };
+  new ResizeObserver(checkDesc).observe(desc);
   const formCol = panel.querySelector(".panel-form");
   const sideCol = panel.querySelector(".panel-side");
   initSplitter(panel.querySelector(".panel-split"), panel.querySelector(".panel-grid"));
@@ -72,6 +86,7 @@ export function buildBlockPanel(block) {
     },
   });
   sideCol.append(preview.el, output.el);
+  panel.querySelector(".jump-preview-btn").addEventListener("click", () => sideCol.scrollIntoView({ behavior: "smooth", block: "start" }));
 
   const fieldEls = block.fields.map((field) => {
     const el = buildField(field);
@@ -97,6 +112,7 @@ export function buildBlockPanel(block) {
   };
 
   const save = debounce(() => setBlockState(block.id, snapshotForm(fieldEls)), 400);
+  registerFlush(save.flush); // the last edit is saved even if the tab is closed straight away
   const showPreview = debounce((html, model) => preview.setDoc(html, model), 120);
 
   function refresh() {
@@ -113,8 +129,10 @@ export function buildBlockPanel(block) {
       const model = explainPanel ? explainPanel.update(html) : null;
       showPreview(buildPreviewDoc(block, html, block.css, block.js, getTheme(), BASE_CSS), model);
     } catch (err) {
-      // A field mid-edit (e.g. an incomplete media URL) shouldn't break the
-      // tool; the next keystroke will try again. The last good output stays.
+      // A field mid-edit (e.g. an incomplete media URL) shouldn't break the tool, and the next keystroke
+      // will try again. But the code on screen is now out of date, so say so (and log it for developers).
+      console.error("Block " + block.id + " could not build its code:", err);
+      output.showProblem();
     }
   }
 
@@ -131,7 +149,10 @@ export function buildBlockPanel(block) {
   });
 
   // Load saved state, then render once.
-  restoreForm(fieldEls, getBlockState(block.id));
+  const saved = getBlockState(block.id);
+  if (saved && !restoreForm(fieldEls, saved)) {
+    toast("Your saved work for " + (block.tabLabel || block.label) + " couldn't be put back, because the builder has changed since you saved it. Your old work is kept until you type something new.", { actionLabel: "OK", onAction: () => {}, timeout: 15000 });
+  }
   openFirstItems();
   restoring = false;
   refresh();

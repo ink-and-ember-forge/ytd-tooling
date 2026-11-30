@@ -1,5 +1,6 @@
 // A change from the changelog, as a card. Used by the Changelog tab and the Upgrade report.
 import { makeEl, copyToClipboard } from "../lib/dom.js";
+import { PLAIN_TYPE, PLAIN_TYPE_HELP, plainScope } from "./plain-labels.js";
 
 export const ACTION_LABELS = {
   copy: "Copy the new code in",
@@ -18,19 +19,31 @@ export function copyTargetFor(scope) {
 // `replacement` is optional: { label, text } adds a button that copies the new code.
 // `checkable` adds a "Done" tick box (the upgrade checklist); `onToggle` hears about it.
 // `compact` shows just the summary (no scope tags or copy instructions), for changes already done for the author.
-export function changeCard(change, label, replacement, { checkable = false, onToggle, compact = false } = {}) {
+// `plain` is for editors: plain-language labels, no change id, and "Affects" in place of the technical scope.
+export function changeCard(change, label, replacement, { checkable = false, onToggle, compact = false, plain = false } = {}) {
   const card = makeEl("div", "change-card");
   const head = makeEl("div", "change-card-head");
-  head.appendChild(makeEl("span", "change-id", change.id));
-  head.appendChild(makeEl("span", "change-type change-type--" + change.type, change.type));
+  if (!plain) head.appendChild(makeEl("span", "change-id", change.id));
+  const typePill = makeEl("span", "change-type change-type--" + change.type, plain ? PLAIN_TYPE[change.type] || change.type : change.type);
+  if (plain && PLAIN_TYPE_HELP[change.type]) typePill.title = PLAIN_TYPE_HELP[change.type];
+  head.appendChild(typePill);
   if (label) head.appendChild(makeEl("span", "change-type change-type--action", label));
   card.appendChild(head);
   card.appendChild(makeEl("p", "change-summary", change.summary));
   if (!compact) {
-    const meta = [change.scope];
-    if (change.blocks && change.blocks.length) meta.push("blocks: " + change.blocks.join(", "));
-    card.appendChild(makeEl("p", "change-meta", meta.join(" · ")));
-    if (change.notes) card.appendChild(makeEl("p", "change-notes", change.notes));
+    if (plain) {
+      card.appendChild(makeEl("p", "change-meta", "Affects: " + plainScope(change.scope)));
+      if (change.notes) {
+        const notes = makeEl("p", "change-notes");
+        notes.append(makeEl("strong", "", "For your page: "), change.notes);
+        card.appendChild(notes);
+      }
+    } else {
+      const meta = [change.scope];
+      if (change.blocks && change.blocks.length) meta.push("blocks: " + change.blocks.join(", "));
+      card.appendChild(makeEl("p", "change-meta", meta.join(" · ")));
+      if (change.notes) card.appendChild(makeEl("p", "change-notes", change.notes));
+    }
   }
   if (replacement) {
     const btn = makeEl("button", "copy-btn copy-btn--inline", replacement.label);

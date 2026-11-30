@@ -10,7 +10,7 @@ export default {
   tabLabel: "Buttons",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["buttons"] },
-  description: "A row of call-to-action buttons (e.g. 'Sign the pledge'). Wraps as needed on smaller screens.",
+  description: "A row of buttons that take people somewhere, like “Sign the pledge”. If there isn’t room, the buttons drop onto the next line.",
   fields: [
     { type: "button-items", id: "buttons", label: "Buttons", defaultCount: 1 }
   ],

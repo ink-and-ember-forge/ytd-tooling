@@ -10,9 +10,9 @@ export default {
   tabLabel: "Intro text",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["hero-text"] },
-  description: "Sits just below at-a-glance and just above the first section — one rich text editor, same as elsewhere. The first paragraph you write is automatically rendered larger (1.25em); everything after it is normal size. No separate field for the opening line — the tool finds it for you.",
+  description: "The first words your readers see. It goes under the “At a glance” box and above the first section. Just type like normal: your first paragraph automatically comes out bigger than the rest.",
   fields: [
-    { type: "rich-text", id: "content", label: "Content", placeholder: "Write freely — the first paragraph is automatically styled larger..." }
+    { type: "rich-text", id: "content", label: "Your text", placeholder: "Start typing. Your first paragraph will come out bigger than the rest." }
   ],
   generateHTML: (values) => {
     const html = markFirstParagraphLarge(values.content, "hero-text__intro");

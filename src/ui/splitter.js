@@ -22,6 +22,15 @@ export function restoreSplitWidth() {
 export function initSplitter(handle, grid) {
   const total = () => grid.getBoundingClientRect().width;
   const current = () => handle.nextElementSibling.getBoundingClientRect().width;
+  // The value is the preview's width in pixels. The range and the current value are kept up to date as the pane is resized.
+  const describe = () => {
+    const t = total();
+    if (!t) return; // hidden panel: measure again when it is shown
+    handle.setAttribute("aria-valuemin", String(MIN));
+    handle.setAttribute("aria-valuemax", String(Math.max(MIN, Math.round(t - MIN))));
+    handle.setAttribute("aria-valuenow", String(Math.round(current())));
+  };
+  new ResizeObserver(describe).observe(grid);
 
   function set(width, save = true) {
     const w = clamp(width, total());

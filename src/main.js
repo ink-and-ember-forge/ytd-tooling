@@ -9,7 +9,7 @@ import { initThemeToggle } from "./ui/theme.js";
 import { initTopbar } from "./ui/topbar.js";
 import { initTabs } from "./ui/tabs.js";
 import { initLayout, initMenus } from "./ui/layout.js";
-import { getPref, setPref } from "./ui/storage.js";
+import { getPref, setPref, flushAll, takePendingUndo, undoLastReplace } from "./ui/storage.js";
 import { restoreSplitWidth } from "./ui/splitter.js";
 import { broadcastActive } from "./ui/preview.js";
 import { startTour } from "./ui/tour.js";
@@ -17,6 +17,7 @@ import { buildTours } from "./ui/tours.js";
 import { showWhatsNew } from "./ui/whats-new.js";
 import { recordVisit, markVersionSeen, tourOffered, markTourOffered } from "./ui/visits.js";
 import { toast } from "./ui/toast.js";
+import { initFeedback } from "./ui/feedback.js";
 import { initDeveloperMode, turnOffDeveloperMode } from "./ui/developer.js";
 import { compareVersions } from "./lib/versions.js";
 import { BUILDER_VERSION } from "./changelog/index.js";
@@ -50,7 +51,7 @@ groups.forEach(([name, blocks]) => {
     tab.type = "button";
     tab.className = "tab-btn";
     tab.textContent = block.tabLabel || block.label;
-    tab.title = (block.description || "").split(/(?<=\.)\s/)[0];
+    tab.title = (block.description || "").split(/(?<=[a-z)”’]{2}[.!?])\s+(?=[A-Z])/)[0]; // first sentence; "e.g." is not the end of one
     tab.dataset.block = block.id;
     tab._panel = panel;
     group.appendChild(tab);
@@ -126,6 +127,15 @@ initThemeToggle();
 initTopbar();
 initMenus();
 initLayout();
+initFeedback(); // the "Suggest an improvement" button: on every screen and every view
+
+// ---- save the last edit if the tab is closed or hidden, and offer Undo after Load project / Reset everything ------
+window.addEventListener("pagehide", flushAll);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); });
+const undoMessage = takePendingUndo();
+if (undoMessage) {
+  toast(undoMessage, { actionLabel: "Undo", onAction: () => { if (undoLastReplace()) location.reload(); } });
+}
 
 // ---- coming back: tell people what changed since they were last here ----------------------
 // A first visit has no "since": offer the tour instead (a toast, not a lightbox, so nothing is in the way).

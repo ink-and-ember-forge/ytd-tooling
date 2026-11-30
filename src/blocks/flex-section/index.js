@@ -10,10 +10,10 @@ export default {
   tabLabel: "Equal columns",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["flex-section"] },
-  description: "Text on the left, media on the right, in two equal-width columns that are vertically centred, for a balanced, symmetrical look. The text is always on the left (it can't be flipped) and the media is required. To put the media on the left, or to line it up with the top of the text, use Media beside text instead.",
+  description: "Text on the left and a picture or video on the right, in two columns of the same size. The text is always on the left, and you must add a picture or video. Want the picture on the left, or lined up with the top of the text? Use Media beside text instead.",
   fields: [
-    { type: "rich-text", id: "content", label: "Left column — content", placeholder: "Write the content for this side..." },
-    { type: "media-picker", id: "media", label: "Right column", allowNone: false, allowOther: true }
+    { type: "rich-text", id: "content", label: "Left column (your text)", placeholder: "Type the text for the left side here." },
+    { type: "media-picker", id: "media", label: "Right column (picture or video)", allowNone: false, allowOther: true }
   ],
   generateHTML: (values) => {
     const mediaHTML = mediaInner(values.media);

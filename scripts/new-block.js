@@ -21,11 +21,15 @@ import { escapeHTML } from "../../lib/html.js";
 export default {
   id: "${id}",
   label: ${JSON.stringify(label)},
-  description: "One or two sentences for the block's tab: what it is for and when to use it.",
+  // Words people read follow docs/STYLEGUIDE.md. The FIRST sentence of the description is the tab's tooltip:
+  // make it work alone, keep it short, no "e.g.". Say what the block is, when to use it, and what it can't do.
+  description: "Say in one short sentence what this block is. Then say when to use it, in plain words.",
+  tabLabel: ${JSON.stringify(label)}, // the name on the tab: what an editor would say out loud (add it to the block names table in docs/STYLEGUIDE.md)
   // Field types: text, bullet-list, select, media-picker, rich-text, button-items, nav-card-items,
   // resource-card-items, icon-toggle-items, item-list (see src/ui/fields.js).
   fields: [
-    { type: "text", id: "title", label: "Title", placeholder: "e.g. A title" }
+    // Short label; put any explanation in "help". The placeholder is an example, not an instruction.
+    { type: "text", id: "title", label: "Title", placeholder: "e.g. A title", help: "One short sentence: what this box does, and what to do if you're not sure." }
   ],
   generateHTML: (values) => {
     return \`<div class="${root_class}">
@@ -41,7 +45,19 @@ writeFileSync(dir + "block.css", `  .${root_class} {
     /* Block CSS is nested inside #page-container in the assembled template. */
   }
 `);
-writeFileSync(dir + "how-it-works.html", `<p>Plain-English explanation for the "How it works" box under this block's tab.</p>
+writeFileSync(dir + "how-it-works.html", `<!-- Write to docs/STYLEGUIDE.md: short sentences, plain words, a picture in the reader's head. -->
+<div class="guide-tldr">
+  <strong>In 30 seconds</strong>
+  <p>Two or three sentences: what this block makes, and what it is like (a chest of drawers, a newspaper, an open book).</p>
+</div>
+
+<h4>A plain heading</h4>
+<p>Say what happens, then show the real code, then say what the code means in plain words.</p>
+
+<details>
+  <summary>Extra detail: the code</summary>
+  <p>Anything technical goes in here. Nobody has to read it to use the block.</p>
+</details>
 `);
 
 // register
@@ -51,4 +67,4 @@ const name = id.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 s = s.replace(/\nexport const BLOCK_LIST = \[/, `\nimport ${name} from "./${id}/index.js";\n\nexport const BLOCK_LIST = [`);
 s = s.replace(/\n\];/, `\n  ${name},\n];`);
 writeFileSync(reg, s);
-console.log(`Created src/blocks/${id}/ and registered it.\nNext: add fixtures in test/fixtures.js, an example in template/index.html, run npm run build && npm run snapshot:update.`);
+console.log(`Created src/blocks/${id}/ and registered it.\nNext: write all the text to docs/STYLEGUIDE.md and add the block to its block names table, add fixtures in test/fixtures.js, an example in template/index.html, run npm run build && npm run snapshot:update && npm test.`);

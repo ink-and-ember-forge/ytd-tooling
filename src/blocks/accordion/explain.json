@@ -1,60 +1,60 @@
 {
-  "intro": "This is the code for your accordion, exactly as it will be pasted. Notice that the same text appears in several places: hover any value and every copy lights up.",
+  "intro": "This is the code for your accordion, exactly as you will paste it. You will see the same text in several places. Hover over any value and every copy of it lights up.",
   "parts": [
     {
       "selector": ".accordion",
       "label": "The whole accordion",
-      "what": "The outer box that holds every item. It gets a name (its `id`) so the items can say “we belong to this group”.",
-      "how": "Bootstrap's accordion script uses that shared name to make “only one open at a time” work: when one panel opens, it closes the other panels that name the same group.",
-      "deep": "The group's `id` is repeated as `data-bs-parent=\"#…\"` on every panel. Remove it from a panel and that panel opens and closes on its own, ignoring the others."
+      "what": "The big box that holds every item. It has a name (its `id`), so each item can say “I belong to this group”.",
+      "how": "Bootstrap's accordion code uses that shared name to make “only one open at a time” work. When one box opens, it closes the other boxes that share the same group name.",
+      "deep": "The group's `id` is repeated as `data-bs-parent=\"#…\"` on every box. Take it off one box and that box opens and closes on its own, ignoring the others."
     },
     {
       "selector": ".accordion-item",
       "label": "One item",
-      "what": "One title together with its hidden panel, kept as a pair.",
-      "how": "Adding or removing an item in the builder adds or removes a whole pair, with the names inside it kept in step for you.",
-      "deep": "`accordion-item` is a Bootstrap class. Our CSS removes its default border so the items look like plain links with an arrow."
+      "what": "One title and its hidden box, kept together as a pair.",
+      "how": "When you add or remove an item in the builder, you add or remove a whole pair. The names inside stay matched for you.",
+      "deep": "`accordion-item` is a Bootstrap class. Our style code removes its default border, so the items look like plain links with an arrow."
     },
     {
       "selector": ".accordion-header",
       "label": "The heading",
-      "what": "Wraps the title in a real heading (`h3` unless you chose another level), so screen readers can jump from title to title.",
-      "how": "The heading has its own `id`. The panel points back to it (`aria-labelledby`), so a screen reader announces the panel together with its title.",
-      "deep": "Using a real heading element rather than styled text keeps the page's structure correct for assistive technology."
+      "what": "Wraps your title in a real heading (an `h3`, unless you chose another level). Screen readers can then jump from title to title.",
+      "how": "The heading has a name of its own (an `id`). The box points back to it with `aria-labelledby`. So a screen reader says the title when it reads out the box.",
+      "deep": "A real heading tag, instead of big bold text, keeps the page in the right order for people who use assistive technology."
     },
     {
       "selector": ".accordion-button",
       "label": "The title you click",
-      "what": "A real button, so it works with a mouse and with the keyboard (Tab to reach it, Enter or Space to open it).",
-      "how": "Three attributes make it work. `data-bs-toggle` says “I open and close something”. `data-bs-target` says which panel, by its `id`. `aria-expanded` tells screen readers whether it is open right now.",
-      "deep": "Bootstrap flips `aria-expanded` and the `collapsed` class each time it is clicked. The `collapsed` class is why the arrow points right when closed; our CSS rotates it when the class is removed."
+      "what": "A real button. It works with a mouse and with the keyboard: Tab to reach it, then Enter or Space to open it.",
+      "how": "Three settings make it work. `data-bs-toggle` means “I open and close something”. `data-bs-target` says which box, by its name. `aria-expanded` tells screen readers whether the box is open right now.",
+      "deep": "Each click, Bootstrap switches `aria-expanded` and the `collapsed` class. The `collapsed` class is why the arrow points right when the box is closed. Our style code turns the arrow when the class is taken off."
     },
     {
       "selector": ".accordion-button-text",
       "label": "The title text",
-      "what": "Your title. It sits in its own `span` so our CSS can underline it, and remove the underline on hover."
+      "what": "Your title. It sits in its own wrapper (a `span`) so our style code can underline it, and take the underline away when you hover."
     },
     {
       "selector": ".accordion-collapse",
-      "label": "The hidden panel",
-      "what": "The part that opens and closes. It stays hidden until its button is clicked.",
-      "how": "It has an `id`, and its button's `data-bs-target` has the same text. That match is how a click finds its panel. If they differ by even one letter, clicking does nothing and there is no error message.",
-      "deep": "The `collapse` class hides it and Bootstrap adds `show` while it is open. `data-bs-parent` names the accordion, so opening this one closes the others."
+      "label": "The hidden box",
+      "what": "The part that opens and closes. It stays hidden until you click its button.",
+      "how": "It has a name (an `id`), and its button's `data-bs-target` says the same name. That match is how a click finds its box. If the names differ by even one letter, clicking does nothing, and nothing tells you why.",
+      "deep": "The `collapse` class hides the box. Bootstrap adds `show` while it is open. `data-bs-parent` names the accordion, so opening this box closes the others."
     },
     {
       "selector": ".accordion-body",
       "label": "Where your content goes",
-      "what": "An empty slot. Build another block on its own tab, then paste its HTML in place of the comment.",
-      "how": "Anything works in here: text, a list, buttons, even another block.",
-      "deep": "`<!-- Content goes here -->` is only a placeholder comment. Delete it when you paste your content."
+      "what": "An empty space for your words. Build another block on its own tab, then paste its code in place of the note.",
+      "how": "Anything fits in here: text, a list, buttons, even another block.",
+      "deep": "`<!-- Content goes here -->` is only a note to you. Delete it when you paste your content in."
     }
   ],
   "attributes": {
-    "data-bs-target": "Names the panel this button opens. The `#` means “the element with this id”. It has to match the panel's `id` exactly: one wrong letter and the button silently does nothing.",
-    "data-bs-parent": "Names the accordion this panel belongs to, so that opening this panel closes the others.",
-    "data-bs-toggle": "Tells Bootstrap's script “this button opens and closes something”. `collapse` is the kind of opening.",
-    "aria-expanded": "Tells screen readers whether the panel is open. Bootstrap changes it for you each click.",
-    "aria-controls": "Tells screen readers which panel this button controls.",
-    "aria-labelledby": "Tells screen readers that this panel is described by its heading."
+    "data-bs-target": "Says which box this button opens. The `#` means “the part of the page with this name”. The name must match the box's `id` exactly. One wrong letter and the button quietly does nothing.",
+    "data-bs-parent": "Says which accordion this box belongs to, so that opening this box closes the others.",
+    "data-bs-toggle": "Tells Bootstrap's code “this button opens and closes something”. `collapse` is the kind of opening.",
+    "aria-expanded": "Tells screen readers whether the box is open. Bootstrap changes it for you on each click.",
+    "aria-controls": "Tells screen readers which box this button controls.",
+    "aria-labelledby": "Tells screen readers that this box is described by its heading."
   }
 }

@@ -3,32 +3,36 @@
 import { linkIsExternal } from "../lib/links.js";
 import { toast } from "./toast.js";
 
-const QuillLink = Quill.import("formats/link");
-class TargetLink extends QuillLink {
-  static create(value) {
-    const href = typeof value === "string" ? value : (value && value.href) || "";
-    const node = super.create(href);
-    if (value && typeof value === "object" && value.target === "_blank") {
-      node.setAttribute("target", "_blank");
-      if (linkIsExternal(href)) {
-        node.setAttribute("rel", "noopener noreferrer");
+// If the editor library didn't load (blocked network), the rest of the builder still works: fields.js
+// swaps in a plain text box. So nothing here may touch Quill until we know it is there.
+if (typeof Quill !== "undefined") {
+  const QuillLink = Quill.import("formats/link");
+  class TargetLink extends QuillLink {
+    static create(value) {
+      const href = typeof value === "string" ? value : (value && value.href) || "";
+      const node = super.create(href);
+      if (value && typeof value === "object" && value.target === "_blank") {
+        node.setAttribute("target", "_blank");
+        if (linkIsExternal(href)) {
+          node.setAttribute("rel", "noopener noreferrer");
+        } else {
+          node.removeAttribute("rel");
+        }
       } else {
+        node.removeAttribute("target");
         node.removeAttribute("rel");
       }
-    } else {
-      node.removeAttribute("target");
-      node.removeAttribute("rel");
+      return node;
     }
-    return node;
+    static formats(node) {
+      return {
+        href: node.getAttribute("href"),
+        target: node.getAttribute("target") === "_blank" ? "_blank" : false
+      };
+    }
   }
-  static formats(node) {
-    return {
-      href: node.getAttribute("href"),
-      target: node.getAttribute("target") === "_blank" ? "_blank" : false
-    };
-  }
+  Quill.register(TargetLink, true);
 }
-Quill.register(TargetLink, true);
 
 /* Shared link-insertion dialog — one instance reused by every rich
    text editor on the page. */
@@ -36,7 +40,7 @@ const linkDialogOverlay = document.createElement("div");
 linkDialogOverlay.className = "link-dialog-overlay";
 linkDialogOverlay.innerHTML = `
   <div class="link-dialog">
-    <label>Link URL</label>
+    <label>Web address to link to (URL)</label>
     <input type="text" class="link-dialog-url" placeholder="https://..." />
     <label class="link-dialog-checkbox-label">
       <input type="checkbox" class="link-dialog-newtab" />

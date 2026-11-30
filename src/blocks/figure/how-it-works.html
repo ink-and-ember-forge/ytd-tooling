@@ -1,14 +1,23 @@
-<div class="guide-tldr"><strong>In 30 seconds:</strong> one image at the full width of the content column, with an optional caption underneath. Use it for charts, diagrams and tables that have to be read.</div>
-<h4>Why not Text around media?</h4>
-<p>That block floats its picture small (about 275px) beside the text, which makes a chart unreadable. This one is a block of its own: the image is as wide as the column and as tall as it needs to be.</p>
+<div class="guide-tldr">
+  <strong>In 30 seconds</strong>
+  <p>One big picture that fills the width of the page, with a caption under it if you want one. Use it for charts and diagrams that people need to be able to read.</p>
+</div>
+
+<h4>Why not "Text around media"?</h4>
+<p>That block makes the picture small (about 275 pixels wide) and puts it next to your text. A small chart is too tiny to read. This block gives the picture its own space, as wide as the page.</p>
+
 <h4>Alt text</h4>
-<p>A figure carries information, so its alt text should say what it shows (for a chart, the main point). The tab warns you if it is empty. If a picture is only decoration, use Text around media instead and leave its alt blank.</p>
+<p>Alt text is a short description of the picture, for people who can't see it. Screen readers read it out. A figure holds information, so say what it shows. For a chart, say the main point. The builder warns you if you leave it empty.</p>
+<p>If a picture is only decoration, use Text around media instead, and leave its alt text blank.</p>
+
 <h4>Caption</h4>
-<p>Optional. It is a real <code>&lt;figcaption&gt;</code>, so assistive technology connects it to the image.</p>
-<details><summary>Deep dive: the code</summary>
-<pre><code>&lt;figure class="figure-block"&gt;
+<p>Optional. It goes under the picture, and screen readers link it to the picture.</p>
+
+<details>
+  <summary>Extra detail: the code</summary>
+  <pre><code>&lt;figure class="figure-block"&gt;
   &lt;img src="…" alt="…" /&gt;
   &lt;figcaption&gt;…&lt;/figcaption&gt;
 &lt;/figure&gt;</code></pre>
-<p>The class is <code>figure-block</code> rather than <code>figure</code>, which Bootstrap already uses.</p>
+  <p>The class is called <code>figure-block</code>, not <code>figure</code>, because Bootstrap already uses the name <code>figure</code> for something else.</p>
 </details>

@@ -3,21 +3,21 @@
     {
       "version": "3.6.0",
       "date": "2026-11-27",
-      "summary": "Tables get a default look (themed header, light or striped rows) and a new Table block with an editable grid that scrolls sideways on a phone.",
+      "summary": "New Table block. Plain tables also get a tidy default look, and a wide table now scrolls sideways on a phone instead of stretching the page.",
       "changes": [
         {
           "id": "CHG-3.6.0-01",
           "type": "additive",
           "scope": "base-css",
           "blocks": [],
-          "summary": "A plain <table> in the content column is themed: a header row in the primary colour, thin dividers between rows, a bold caption. Add class=\"table--striped\" for striped rows (every other row tinted with the theme's pale colour).",
+          "summary": "Any table in your page now gets a tidy look: a coloured heading row, thin lines between rows and a bold caption. You can ask for striped rows instead.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Pages are unaffected unless they contain a table, which then picks up the look when the base CSS is replaced. Tables that already carry Bootstrap's table classes get both."
+          "notes": "Pages without a table look the same. A page with a table picks up the new look when you replace the base CSS. For striped rows, add class=\"table--striped\" to the table. Tables that already use Bootstrap's table classes get both looks."
         },
         {
           "id": "CHG-3.6.0-02",
@@ -26,21 +26,21 @@
           "blocks": [
             "table"
           ],
-          "summary": "New Table block: type the table into an editable grid (add or remove rows and columns), choose light or striped rows, header row and header column, and a caption. It is wrapped in a focusable, named box (class table-scroll) that scrolls sideways on a phone.",
+          "summary": "New Table block. Type your table into a grid, add or remove rows and columns, and choose plain or striped rows. You can mark the first row or column as headings and add a caption. On a phone, a wide table scrolls sideways in its own box.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Pages are unaffected. Replace the base CSS for the table look, and add the Table block's CSS (the scrolling box) to use the block. A table that is not made by the block can be wrapped by hand: <div class=\"table-scroll\" role=\"region\" aria-label=\"...\" tabindex=\"0\">."
+          "notes": "Existing pages look the same. To use the block, replace the base CSS (for the table look) and add the Table block's CSS (for the scrolling box). To make a table you already have scroll sideways, wrap it by hand in <div class=\"table-scroll\" role=\"region\" aria-label=\"...\" tabindex=\"0\">."
         },
         {
           "id": "CHG-3.6.0-03",
           "type": "fix",
           "scope": "base-css",
           "blocks": [],
-          "summary": "The content column and content body can shrink below their widest unbreakable content (min-width: 0), so a wide table or a very long address no longer widens the whole page; a scrolling box inside them does its job.",
+          "summary": "A very wide table or a very long web address no longer stretches the whole page. It now scrolls inside its own box, or spills over in place.",
           "detect": {
             "patterns": [
               "content-column"
@@ -53,7 +53,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. Only pages with content wider than the column change: it now overflows (or scrolls, inside a table box) instead of pushing the grid wider."
+          "notes": "Replace the base CSS. Only pages with content wider than the page column look different."
         }
       ],
       "deprecations": []
@@ -61,14 +61,14 @@
     {
       "version": "3.5.1",
       "date": "2026-11-26",
-      "summary": "Keyboard and motion fixes: a visible focus ring on icon tiles and clickable cards, icon tiles that announce open/closed and open with Space, no motion for people who ask for less, and Accordion ids that cannot clash between two accordions. No change to how a page looks.",
+      "summary": "Keyboard and accessibility fixes. Icon panels and clickable cards show a clear outline when you reach them with the keyboard. People who ask their device for less movement get none. Two accordions on one page can no longer get mixed up. Nothing looks different.",
       "changes": [
         {
           "id": "CHG-3.5.1-01",
           "type": "fix",
           "scope": "base-css",
           "blocks": [],
-          "summary": "People whose system asks for reduced motion get none: no smooth scrolling, and no card lift or arrow turn (transitions and animations are off inside #page-container). The back-to-top button and icon tiles scroll instantly for them.",
+          "summary": "People who have asked their device for less movement now get none: no smooth scrolling, no lifting cards and no turning arrows. The back-to-top button and Icon panels jump instead of scrolling.",
           "detect": {
             "patterns": [
               "scroll-behavior"
@@ -81,7 +81,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the base JS. Nothing changes for anyone who has not asked for reduced motion."
+          "notes": "Replace the base CSS and the base JS. Nothing changes for anyone who hasn't asked for less movement."
         },
         {
           "id": "CHG-3.5.1-02",
@@ -90,7 +90,7 @@
           "blocks": [
             "icon-toggle"
           ],
-          "summary": "Icon toggle tiles show a focus ring when reached with the keyboard (a div has none of its own), announce themselves as buttons that are expanded or collapsed (role=button, aria-expanded, aria-controls), and open with Space as well as Enter.",
+          "summary": "Icon panels show a clear outline when you reach them with the keyboard. They also tell screen readers whether they are open or closed, and they open with the Space key as well as Enter.",
           "detect": {
             "patterns": [
               "data-icon-trigger"
@@ -103,7 +103,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the Icon toggle block's CSS and JS. The tile markup gains role=\"button\" aria-expanded=\"false\" aria-controls=\"<panel id>\"; rebuild the block or add them by hand. Pages with the old markup still work and get the focus ring and Space key; they just don't announce open or closed."
+          "notes": "Replace the Icon panels block's CSS and JS. The code for each icon gains role=\"button\" aria-expanded=\"false\" aria-controls=\"<panel name>\". Rebuild the block, or add those three by hand. Pages with the old code still work and get the outline and the Space key. They just don't say open or closed to screen readers."
         },
         {
           "id": "CHG-3.5.1-03",
@@ -112,7 +112,7 @@
           "blocks": [
             "nav-cards"
           ],
-          "summary": "A numbered nav card (a whole-card link) shows a focus ring around the card when reached with the keyboard.",
+          "summary": "A numbered Navigation card (where the whole card is a link) shows a clear outline when you reach it with the keyboard.",
           "detect": {
             "patterns": [
               "nav-cards-grid--numbered"
@@ -125,7 +125,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the Nav cards block's CSS (inside #page-container)."
+          "notes": "Replace the Navigation cards block's CSS (inside #page-container)."
         },
         {
           "id": "CHG-3.5.1-04",
@@ -134,7 +134,7 @@
           "blocks": [
             "resource-cards"
           ],
-          "summary": "A resource card (a whole-card link) shows a focus ring around the card when reached with the keyboard.",
+          "summary": "A Resource card shows a clear outline when you reach it with the keyboard.",
           "detect": {
             "patterns": [
               "cards-grid"
@@ -156,14 +156,14 @@
           "blocks": [
             "accordion"
           ],
-          "summary": "Accordion item ids start with the accordion's own id (accordion-<group>-heading-<title>), so two accordions on one page with an item of the same name no longer share ids (the second used to toggle the first).",
+          "summary": "Two accordions on one page can no longer get mixed up. Before, if both had an item with the same title, clicking the second one opened the first.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Only matters for pages with two accordions that share an item title. Rebuild the second one in the builder, or rename its ids by hand (the heading id, the panel id, and the three attributes that point at them: data-bs-target, aria-controls, aria-labelledby). The stored baselines hold no block HTML, so the checker cannot flag it."
+          "notes": "This only matters for pages with two accordions that share an item title. Rebuild the second accordion in the builder. Or rename its names by hand: the heading's id, the box's id, and the three settings that point at them (data-bs-target, aria-controls and aria-labelledby). The upgrade checker can't spot this one, because it doesn't see block code."
         }
       ],
       "deprecations": []
@@ -171,7 +171,7 @@
     {
       "version": "3.5.0",
       "date": "2026-11-25",
-      "summary": "New Figure block (a full-width image with a caption), a file type and size line for Resource cards and download links, a heading level for the Accordion, and Equal columns that take buttons in the right column.",
+      "summary": "New Figure block for a big picture with a caption. Resource cards can show the file type and size. The Accordion lets you choose its heading level. Equal columns can hold buttons on the right.",
       "changes": [
         {
           "id": "CHG-3.5.0-01",
@@ -180,14 +180,14 @@
           "blocks": [
             "figure"
           ],
-          "summary": "New Figure block: one image at the full width of the content column, with an optional caption (<figure class=\"figure-block\">). For charts and diagrams that Text around media would float at 275px.",
+          "summary": "New Figure block: one big picture that fills the width of the page, with an optional caption. Use it for charts and diagrams that would be too small in Text around media.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Pages are unaffected. Use it for an informative image that must be readable; it warns when the alt text is empty."
+          "notes": "Existing pages look the same. The block warns you if the alt text is empty."
         },
         {
           "id": "CHG-3.5.0-02",
@@ -196,14 +196,14 @@
           "blocks": [
             "resource-cards"
           ],
-          "summary": "Resource cards get an optional 'File type and size' field, written as <span class=\"file-size\">(PDF, 21.5MB)</span> directly under the title link. The new .file-size style in the base CSS (quiet text colour, normal weight, never underlined) also works after any download link in your own HTML.",
+          "summary": "Resource cards have a new, optional “File type and size” line, such as “(PDF, 21.5MB)”, shown under the title. The same quiet style also works after any download link you write yourself.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Pages are unaffected. The base CSS gains a .file-size rule; copy the base CSS to use the class in your own HTML. Rich text cannot add the span yet: write it in the HTML."
+          "notes": "Existing pages look the same. To use the style in your own HTML, copy the new base CSS, which adds a .file-size rule. The text editor can't add it yet, so write <span class=\"file-size\">(PDF, 21.5MB)</span> in the HTML."
         },
         {
           "id": "CHG-3.5.0-03",
@@ -212,14 +212,14 @@
           "blocks": [
             "accordion"
           ],
-          "summary": "The Accordion has a heading-level option (h3 by default, or h4 or h5), so its headers sit one level below the heading above them instead of always being h3.",
+          "summary": "The Accordion lets you choose its heading level (h3, h4 or h5), so its titles sit one level below the heading above them.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Default output is unchanged. Choose h4 for an accordion under an h3. Only headings are offered: a non-heading tag would drop the items out of the page outline."
+          "notes": "The default is still h3, so nothing changes unless you choose another level. Choose h4 for an accordion under an h3 heading. Only headings are offered, because anything else would break the page's outline."
         },
         {
           "id": "CHG-3.5.0-04",
@@ -228,7 +228,7 @@
           "blocks": [
             "flex-section"
           ],
-          "summary": "Equal columns can hold the Buttons block in the right column ('Another content block'): the buttons column is a fixed 280px so buttons match across groups, starts level with the text (no top margin), and on phones comes after the text rather than before it.",
+          "summary": "Equal columns can now hold buttons in the right column (choose “Another block”). The buttons column has a fixed width, so buttons match from group to group. It lines up with the top of the text. On a phone it comes after the text, not before.",
           "detect": {
             "patterns": [
               "video-content"
@@ -241,7 +241,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the Equal columns block's CSS (inside #page-container). Only columns whose right-hand side holds .buttons look different; images and videos are unchanged."
+          "notes": "Replace the Equal columns block's CSS (inside #page-container). Only columns with buttons on the right look different. Pictures and videos are unchanged."
         },
         {
           "id": "CHG-3.5.0-05",
@@ -250,14 +250,14 @@
           "blocks": [
             "icon-toggle"
           ],
-          "summary": "Older Icon toggle markup (a plain <div id=\"data-icons-grid\"> and tiles with onclick=\"openAccordion(...)\" but no classes) is upgraded by the tool: it adds the data-icons-grid and data-icon-trigger classes the current CSS styles.",
+          "summary": "The builder now brings older Icon panels code up to date for you. It adds the two style names that the current CSS looks for.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "The migration and upgrade tools do this automatically and list it. By hand: add class=\"data-icons-grid\" to the grid and class=\"data-icon-trigger\" to each tile. Panel ids (info-gov-content) can stay as they are."
+          "notes": "The migration and upgrade tools do this for you and list it. By hand: add class=\"data-icons-grid\" to the grid and class=\"data-icon-trigger\" to each icon. The panel names (such as info-gov-content) can stay as they are."
         }
       ],
       "deprecations": []
@@ -265,14 +265,14 @@
     {
       "version": "3.4.1",
       "date": "2026-11-25",
-      "summary": "Accessibility and structure fixes found migrating real pages: no <main> inside the platform's own <main>, headings in a valid order, new-tab links say so to assistive technology, and nav-card buttons line up. No change to how a page looks.",
+      "summary": "Accessibility and structure fixes found while moving real pages over. Headings now come in the right order. Links that open in a new tab say so to screen readers. Navigation card buttons line up. Nothing looks different.",
       "changes": [
         {
           "id": "CHG-3.4.1-01",
           "type": "fix",
           "scope": "base-html",
           "blocks": [],
-          "summary": "The page's grid is a <div class=\"main-grid standard-container\">, not a <main>. The platform's own shell already has a <main>, and two are invalid (audit NESTED-MAIN).",
+          "summary": "The page no longer has one main area inside another. A page may only have one, and the platform already has its own.",
           "detect": {
             "patterns": [
               "main-grid"
@@ -285,14 +285,14 @@
           },
           "action": "hand-edit",
           "page_rebuild": false,
-          "notes": "On the page's HTML, change <main class=\"main-grid standard-container\"> to <div class=\"main-grid standard-container\"> and its closing </main> to </div>. The CSS styles it by class, so nothing looks different."
+          "notes": "On the page's HTML, change <main class=\"main-grid standard-container\"> to <div class=\"main-grid standard-container\"> and change the closing </main> to </div>. Nothing looks different."
         },
         {
           "id": "CHG-3.4.1-02",
           "type": "fix",
           "scope": "base-html",
           "blocks": [],
-          "summary": "The table of contents label is a <p id=\"table-of-contents-heading\"> and the <nav> is named by it (aria-labelledby), instead of an <h3> that comes before the page's <h1> in the document (audit HEADING-BEFORE-H1).",
+          "summary": "The contents list label is now an ordinary line of text, not a heading. Before, it came before the page's main title, which put the headings in the wrong order.",
           "detect": {
             "patterns": [
               "table-of-contents-heading"
@@ -305,7 +305,7 @@
           },
           "action": "hand-edit",
           "page_rebuild": false,
-          "notes": "On the page's HTML, change <h3 id=\"table-of-contents-heading\">…</h3> to <p id=\"table-of-contents-heading\">…</p> and add aria-labelledby=\"table-of-contents-heading\" to <nav id=\"table-of-contents\">. The CSS styles it by id, so nothing looks different."
+          "notes": "On the page's HTML, change <h3 id=\"table-of-contents-heading\">…</h3> to <p id=\"table-of-contents-heading\">…</p>. Then add aria-labelledby=\"table-of-contents-heading\" to <nav id=\"table-of-contents\">. Nothing looks different."
         },
         {
           "id": "CHG-3.4.1-03",
@@ -314,14 +314,14 @@
           "blocks": [
             "at-a-glance"
           ],
-          "summary": "The At a glance heading is an <h2>, not an <h3>: it follows the page's <h1> directly, so an <h3> skipped a level (audit HEADING-SKIP).",
+          "summary": "The “At a glance” heading is now an h2, not an h3. It comes straight after the page's main title, so an h3 skipped a level.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "On the page's HTML, change <h3 id=\"at-a-glance-heading\">…</h3> to <h2 id=\"at-a-glance-heading\">…</h2>. The block's CSS styles it by id (size, weight, colour and margin are all set there), so nothing looks different. It has no page-level signature the upgrade checker can test (the stored baselines hold CSS and JS, not block HTML), so the checker does not report it; copy it from the notes."
+          "notes": "On the page's HTML, change <h3 id=\"at-a-glance-heading\">…</h3> to <h2 id=\"at-a-glance-heading\">…</h2>. Nothing looks different, because the block's style code sets the size, weight, colour and spacing. The upgrade checker can't spot this one, because it doesn't see block code, so copy the change from here."
         },
         {
           "id": "CHG-3.4.1-04",
@@ -330,7 +330,7 @@
           "blocks": [
             "nav-cards"
           ],
-          "summary": "Standard nav cards are equal-height columns with the button at the bottom; where the browser supports subgrid the cards in a row also share their icon, description and button rows, so the buttons start at the same height and are equally tall when a label wraps.",
+          "summary": "Navigation cards (the standard style) are now the same height, with the button at the bottom. In browsers that support it, the icons, descriptions and buttons also line up across a row, even when one button's text wraps onto two lines.",
           "detect": {
             "patterns": [
               "nav-card__button"
@@ -343,7 +343,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the Nav cards block's CSS (inside #page-container). Adds display: flex; flex-direction: column to .nav-card and margin-top: auto to .nav-card__button (the fallback), and a @supports (grid-template-rows: subgrid) rule for standard cards. Phones (one column) are unchanged."
+          "notes": "Replace the Navigation cards block's CSS (inside #page-container). Phones, which show one card per row, are unchanged."
         },
         {
           "id": "CHG-3.4.1-05",
@@ -352,14 +352,14 @@
           "blocks": [
             "nav-cards"
           ],
-          "summary": "A Nav card that opens in a new tab says so to assistive technology: the button has aria-label=\"<label> (opens in a new tab)\" (standard style) and the numbered card's link has it too. The decorative inline-icon class is no longer written.",
+          "summary": "A Navigation card that opens in a new tab now says so to screen readers. The decorative icon also no longer gets a style name that nothing used.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Only needed for cards with 'opens in a new tab' ticked. Rebuild the block in the builder, or add the aria-label by hand. Nothing a reader sees changes. The stored baselines hold no block HTML, so the checker cannot flag it; it is listed here for people reading the notes."
+          "notes": "Only matters for cards with “Open in a new tab” ticked. Rebuild the block in the builder, or add aria-label=\"<button text> (opens in a new tab)\" by hand. Nothing looks different. The upgrade checker can't spot this one, because it doesn't see block code."
         },
         {
           "id": "CHG-3.4.1-06",
@@ -368,14 +368,14 @@
           "blocks": [
             "resource-cards"
           ],
-          "summary": "A Resource card that opens in a new tab has aria-label=\"<title> (opens in a new tab)\" on its link, as the Buttons block already did.",
+          "summary": "A Resource card that opens in a new tab now says so to screen readers, as Buttons already did.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Only needed for cards with 'opens in a new tab' ticked. Rebuild the block, or add the aria-label by hand. Nothing a reader sees changes. The stored baselines hold CSS and JS, not block HTML, so the upgrade checker cannot flag it; it is listed here for people reading the release notes."
+          "notes": "Only matters for cards with “Open in a new tab” ticked. Rebuild the block, or add aria-label=\"<title> (opens in a new tab)\" to the card's link by hand. Nothing looks different. The upgrade checker can't spot this one, because it doesn't see block code."
         },
         {
           "id": "CHG-3.4.1-07",
@@ -387,28 +387,28 @@
             "image-text-section",
             "flex-section"
           ],
-          "summary": "Links in rich text that open in a new tab carry a visually hidden \" (opens in a new tab)\" (Bootstrap's .visually-hidden) before the icon, and the icon is hidden from assistive technology. What a reader sees is unchanged. The decorative inline-icon class (which no CSS styled) is no longer written on these icons, nor on the Buttons block's.",
+          "summary": "Links in your text that open in a new tab now say “(opens in a new tab)” to screen readers, and the arrow icon is hidden from them. Nothing looks different.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Rebuild the block, or add <span class=\"visually-hidden\"> (opens in a new tab)</span> inside each target=\"_blank\" link by hand. Pages that still carry the inline-icon class are unaffected: no CSS defines it. The stored baselines hold CSS and JS, not block HTML, so the upgrade checker cannot flag it; it is listed here for people reading the release notes."
+          "notes": "Rebuild the block, or add <span class=\"visually-hidden\"> (opens in a new tab)</span> inside each link that has target=\"_blank\". Pages that still have the old style name on the icon are fine, because no style code uses it. The upgrade checker can't spot this one, because it doesn't see block code."
         },
         {
           "id": "CHG-3.4.1-08",
           "type": "behaviour",
           "scope": "base-html",
           "blocks": [],
-          "summary": "The date line in the base HTML is <p class=\"timestamp\">Webpage last updated on <span class=\"timestamp__date\">[27th November 2025]</span>.</p>: one line with the date in its own element and no <sup> (the house style is 27th November 2025). Nothing is styled by the new class.",
+          "summary": "The “Webpage last updated” line is now one line, with the date in its own wrapper and no raised “th”. House style is “27th November 2025”.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
           "page_rebuild": false,
-          "notes": "Pages with a real date need no change. If a page's date reads 27<sup>th</sup> November 2025, remove the <sup> and its tags by hand; the migration tool does this for pages it migrates."
+          "notes": "Pages with a real date need no change. If a page's date reads 27<sup>th</sup> November 2025, remove the <sup> and </sup> tags by hand. The migration tool does this for pages it migrates."
         }
       ],
       "deprecations": []
@@ -416,14 +416,14 @@
     {
       "version": "3.4.0",
       "date": "2026-11-13",
-      "summary": "The greys are named for what they are used for (--divider-colour, --secondary-text-colour, --hover-background, --tile-border-colour). --dark-grey, --light-grey and --mid-grey still work, as aliases, until 3.6.0. No visual change.",
+      "summary": "The greys in the base styles now have names that say what they are for. The old names keep working until version 3.6.0. Nothing looks different.",
       "changes": [
         {
           "id": "CHG-3.4.0-01",
           "type": "additive",
           "scope": "base-css",
           "blocks": [],
-          "summary": "New tokens --divider-colour, --secondary-text-colour, --hover-background and --tile-border-colour, which the base CSS now uses for the breadcrumb divider, the breadcrumb's current page, the timestamp and the contents hover. --dark-grey, --light-grey and --mid-grey are kept as aliases of them. The colours are unchanged.",
+          "summary": "The greys in the base styles now have names that say what they are for. The old names still work for now. No colour has changed.",
           "detect": {
             "patterns": [
               "--heading-3"
@@ -436,7 +436,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.4.0-02",
@@ -445,7 +445,7 @@
           "blocks": [
             "icon-toggle"
           ],
-          "summary": "The Icon toggle tile border uses var(--tile-border-colour).",
+          "summary": "Icon panel tile borders now use the new colour names. They look the same.",
           "detect": {
             "patterns": [
               "data-icon-card"
@@ -458,7 +458,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new names, so mixing old and new would leave some colours missing."
         }
       ],
       "deprecations": [
@@ -482,14 +482,14 @@
     {
       "version": "3.3.2",
       "date": "2026-11-13",
-      "summary": "Neutral colours are tokens named for what they are used for (--page-background, --text-on-primary, --subheading-colour, --card-text-colour, --focus-ring-colour, --panel-background, --shadow-colour, --floating-button-background), instead of hard-coded values. No visual change, except that nav-card headings are black instead of #1a1a1a.",
+      "summary": "The neutral colours (page background, text on coloured buttons, shadows and so on) now have names that say what they are for. Nothing looks different, except that Navigation card headings are now black instead of a very dark grey.",
       "changes": [
         {
           "id": "CHG-3.3.2-01",
           "type": "behaviour",
           "scope": "base-css",
           "blocks": [],
-          "summary": "The base CSS defines the usage-named neutral colour tokens, and uses them for the page background, the contents heading text, the content-column sub-headings and the back-to-top button. The colours are unchanged.",
+          "summary": "The base styles now have named colours for the page background, the contents heading, sub-headings and the back-to-top button. The colours themselves are the same.",
           "detect": {
             "patterns": [
               "--heading-3"
@@ -502,7 +502,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.3.2-02",
@@ -511,7 +511,7 @@
           "blocks": [
             "accordion"
           ],
-          "summary": "The accordion focus ring uses var(--focus-ring-colour).",
+          "summary": "The Accordion's keyboard outline now uses a named colour. It looks the same.",
           "detect": {
             "patterns": [
               "accordion-button"
@@ -524,7 +524,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.3.2-03",
@@ -533,7 +533,7 @@
           "blocks": [
             "at-a-glance"
           ],
-          "summary": "The At a glance panel background uses var(--panel-background).",
+          "summary": "The At a glance box background now uses a named colour. It looks the same.",
           "detect": {
             "patterns": [
               "at-a-glance"
@@ -546,7 +546,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.3.2-04",
@@ -555,7 +555,7 @@
           "blocks": [
             "buttons"
           ],
-          "summary": "Button text uses var(--text-on-primary).",
+          "summary": "Button text now uses a named colour. It looks the same.",
           "detect": {
             "patterns": [
               "\\.buttons"
@@ -568,7 +568,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.3.2-05",
@@ -577,7 +577,7 @@
           "blocks": [
             "icon-toggle"
           ],
-          "summary": "Icon toggle tile shadows use var(--shadow-colour). The shadows look the same.",
+          "summary": "Icon panel shadows now use a named colour. They look the same.",
           "detect": {
             "patterns": [
               "data-icon-card"
@@ -590,7 +590,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.3.2-06",
@@ -599,7 +599,7 @@
           "blocks": [
             "nav-cards"
           ],
-          "summary": "Nav card text, button text and shadow use var(--card-text-colour), var(--text-on-primary) and var(--shadow-colour). The headings of numbered cards were #1a1a1a and are now black, like the card text.",
+          "summary": "Navigation card text, button text and shadows now use named colours. The headings on numbered cards were a very dark grey and are now black, like the rest of the card text.",
           "detect": {
             "patterns": [
               "nav-card"
@@ -612,7 +612,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         },
         {
           "id": "CHG-3.3.2-07",
@@ -621,7 +621,7 @@
           "blocks": [
             "resource-cards"
           ],
-          "summary": "Resource card shadows use var(--shadow-colour). The hover shadow was a different near-black (26, 26, 26) and is now the same shadow colour as the others: a difference nobody can see.",
+          "summary": "Resource card shadows now use one shared shadow colour. One hover shadow was a slightly different dark grey, and nobody could tell the difference.",
           "detect": {
             "patterns": [
               "\\.cards-grid"
@@ -634,7 +634,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS and the CSS of every block on the page together: the blocks now read the new tokens, so mixing versions would leave those colours undefined."
+          "notes": "Replace the base CSS and the CSS of every block on the page together. The blocks now use the new colour names, so mixing old and new would leave some colours missing."
         }
       ],
       "deprecations": []
@@ -642,7 +642,7 @@
     {
       "version": "3.3.1",
       "date": "2026-11-13",
-      "summary": "Icon toggle tiles show the pointer cursor on the tile itself.",
+      "summary": "Icon panel tiles now show the hand cursor on the tile itself.",
       "changes": [
         {
           "id": "CHG-3.3.1-01",
@@ -651,7 +651,7 @@
           "blocks": [
             "icon-toggle"
           ],
-          "summary": "The Icon toggle tile (.data-icon-card) sets the pointer cursor itself. Before, only its wrapper (.data-icon-trigger) did, so tiles built with older markup, which has no trigger class, did not look clickable.",
+          "summary": "Icon panel tiles show the hand cursor on the tile itself. Before, only the outer wrapper did, so tiles built with older code didn't look clickable.",
           "detect": {
             "patterns": [
               "data-icon-card"
@@ -664,7 +664,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the Icon toggle block's CSS (inside #page-container). Pages built with the current markup look the same either way, because the cursor was already inherited from the wrapper."
+          "notes": "Replace the Icon panels block's CSS (inside #page-container). Pages built with the current code look the same either way, because the cursor was already passed down from the wrapper."
         }
       ],
       "deprecations": []
@@ -672,7 +672,7 @@
     {
       "version": "3.3.0",
       "date": "2026-11-13",
-      "summary": "Section block gets a \"directly below the page title\" option (the tight-heading class), and the At a glance heading keeps its theme colour.",
+      "summary": "New Section option: “This section comes directly below the page title”. The At a glance heading also keeps its theme colour.",
       "changes": [
         {
           "id": "CHG-3.3.0-01",
@@ -681,13 +681,13 @@
           "blocks": [
             "section"
           ],
-          "summary": "New Section option: \"This section comes directly below the page title\". When ticked the heading gets class=\"tight-heading\", which closes the gap under the H1.",
+          "summary": "New Section option: “This section comes directly below the page title”. Tick it and the gap under the page title closes up.",
           "detect": {
             "patterns": []
           },
           "action": "none",
           "page_rebuild": false,
-          "notes": "Off by default, so existing sections are unchanged. The class needs base CSS 3.2.0 or later. To use it on an existing page, replace the base CSS, then add class=\"tight-heading\" to the H2 by hand or rebuild the section."
+          "notes": "It is off by default, so existing sections don't change. It needs base CSS 3.2.0 or later. To use it on an existing page, replace the base CSS, then add class=\"tight-heading\" to the h2 by hand, or rebuild the section."
         },
         {
           "id": "CHG-3.3.0-02",
@@ -696,7 +696,7 @@
           "blocks": [
             "at-a-glance"
           ],
-          "summary": "The At a glance heading sets its own theme colour. In 3.2.0 the content-column H3 became black, which also turned this heading black.",
+          "summary": "The At a glance heading keeps its theme colour. In 3.2.0, sub-headings turned black, and this heading turned black with them by mistake.",
           "detect": {
             "patterns": [
               "at-a-glance-heading"
@@ -709,7 +709,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the At a glance block's CSS (inside #page-container) together with the base CSS. Pages still on a base before 3.2.0 are themed already; this keeps them themed once they take the new base."
+          "notes": "Replace the At a glance block's CSS (inside #page-container) together with the base CSS. Pages still on a base older than 3.2.0 are already coloured. This keeps them coloured when they take the new base."
         }
       ],
       "deprecations": []
@@ -717,14 +717,14 @@
     {
       "version": "3.2.0",
       "date": "2026-11-13",
-      "summary": "Base CSS refinements (numbered lists, sub-heading colour, wider contents column, bordered contents items, a tight-heading class) and a visible keyboard focus ring on the Accordion.",
+      "summary": "Base style refinements: numbered lists, sub-heading colour, a wider contents column, outlined contents entries and a way to close the gap under the page title. The Accordion also shows a clear keyboard outline.",
       "changes": [
         {
           "id": "CHG-3.2.0-01",
           "type": "visual",
           "scope": "base-css",
           "blocks": [],
-          "summary": "Numbered lists get the same vertical spacing as paragraphs and bullet lists, and their numbers are bold.",
+          "summary": "Numbered lists now have the same spacing as paragraphs and bullet lists, and their numbers are bold.",
           "detect": {
             "patterns": [
               "list-style-type:\\s*decimal"
@@ -737,14 +737,14 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. Adds margin-block: 1em on ol and a bold ::marker on ol > li. The breadcrumb list is unaffected: it resets its own margin and has no markers."
+          "notes": "Replace the base CSS. The breadcrumb list isn't affected."
         },
         {
           "id": "CHG-3.2.0-02",
           "type": "visual",
           "scope": "base-css",
           "blocks": [],
-          "summary": "Sub-headings (H3) in the content column are black instead of the theme colour.",
+          "summary": "Sub-headings (h3) in the main part of the page are now black instead of the theme colour.",
           "detect": {
             "patterns": [
               "--heading-3"
@@ -757,27 +757,27 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. Only the plain .content-column h3 changes. Image and text sections and accordion buttons set their own colour and are unchanged."
+          "notes": "Replace the base CSS. Only plain sub-headings change. Text around media and Accordion buttons set their own colour and don't change."
         },
         {
           "id": "CHG-3.2.0-03",
           "type": "additive",
           "scope": "base-css",
           "blocks": [],
-          "summary": "New .tight-heading class: put it on an H2 that sits directly below the page title (H1) to close the gap between them.",
+          "summary": "You can now close the big gap between the page title and the first section heading. The new Section option does this for you.",
           "detect": {
             "patterns": []
           },
           "action": "none",
           "page_rebuild": false,
-          "notes": "Pages without it are unaffected. To use it on an existing page, replace the base CSS first, then add class=\"tight-heading\" to the H2 (h2.tight-heading). The base H1 margin is deliberately unchanged, so pages with an At a glance box keep their spacing."
+          "notes": "Pages without it don't change. To use it on an existing page, replace the base CSS first. Then add class=\"tight-heading\" to the h2. The gap under the page title is deliberately left alone, so pages with an At a glance box keep their spacing."
         },
         {
           "id": "CHG-3.2.0-04",
           "type": "visual",
           "scope": "base-css",
           "blocks": [],
-          "summary": "The contents column is a little wider (1.3fr to 3fr instead of 1fr to 3fr), so long contents labels wrap less.",
+          "summary": "The contents column is a little wider, so long contents entries wrap less.",
           "detect": {
             "patterns": [
               "\\.main-grid"
@@ -790,14 +790,14 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. Pages built without a contents list are unaffected (they only have the single-column rule, so they are not flagged)."
+          "notes": "Replace the base CSS. Pages built without a contents list don't change."
         },
         {
           "id": "CHG-3.2.0-05",
           "type": "visual",
           "scope": "base-css",
           "blocks": [],
-          "summary": "Contents items get a 1px border in the theme colour.",
+          "summary": "Contents entries now have a thin outline in the theme colour.",
           "detect": {
             "patterns": [
               "#table-of-contents"
@@ -810,7 +810,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. The background stays on var(--secondary-colour) so both themes keep their own tint."
+          "notes": "Replace the base CSS. The background keeps the theme's own tint, so both themes still look right."
         },
         {
           "id": "CHG-3.2.0-06",
@@ -819,7 +819,7 @@
           "blocks": [
             "accordion"
           ],
-          "summary": "Accordion buttons show a visible black focus ring for keyboard users. The block removed Bootstrap's own focus shadow, which left nothing visible.",
+          "summary": "Accordion buttons now show a clear black outline when you reach them with the keyboard. Before, the outline had been removed and nothing showed.",
           "detect": {
             "patterns": [
               "accordion-button"
@@ -832,7 +832,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the Accordion block's CSS (inside #page-container). Pages are only affected if they use the Accordion."
+          "notes": "Replace the Accordion block's CSS (inside #page-container). Only pages that use an Accordion are affected."
         }
       ],
       "deprecations": []
@@ -840,14 +840,14 @@
     {
       "version": "3.1.1",
       "date": "2026-11-12",
-      "summary": "Patch: the page container background is set explicitly to white, so the supplier's grey default no longer shows.",
+      "summary": "The page background is now set to white, so the supplier's new grey no longer shows through.",
       "changes": [
         {
           "id": "CHG-3.1.1-01",
           "type": "fix",
           "scope": "base-css",
           "blocks": [],
-          "summary": "The #page-container background is set to white. The supplier's default page background changed to grey, so pages built on the base CSS showed grey.",
+          "summary": "The page background is set to white. The platform's supplier changed its default page background to grey, so pages built on the base CSS started to look grey.",
           "detect": {
             "patterns": [
               "id=\"page-container\""
@@ -860,7 +860,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. In the #page-container block, background-color must be white !important. Pages on 3.1.0 have it as transparent, which is the line to change."
+          "notes": "Replace the base CSS. In the #page-container part, background-color must be white !important. Pages on 3.1.0 have it as transparent, and that is the line to change."
         }
       ],
       "deprecations": []
@@ -868,7 +868,7 @@
     {
       "version": "3.1.0",
       "date": "2026-11-05",
-      "summary": "First set of updates on version 3.0.0: colour tokens, theme toggle, two-column block, mobile layout fixes, ordered list numbering, link rel handling, back-to-top icon, nav card and upgrade tooling.",
+      "summary": "The first set of updates on version 3.0.0. New colour names, a theme switch and the Media beside text block. Phone layout fixes, numbered lists, safer links and a new back-to-top icon. Tidier Navigation cards, and the upgrade tools.",
       "changes": [
         {
           "id": "CHG-3.1.0-01",
@@ -877,7 +877,7 @@
           "blocks": [
             "*"
           ],
-          "summary": "Colour tokens renamed to the template's names: --navy, --green and --burgundy become --primary-colour; --tertiary-colour becomes --secondary-colour. The old --secondary-colour (navy) is removed, so the name --secondary-colour now means a different colour.",
+          "summary": "The colours in the base code were renamed to match the template. Three old names became one (--primary-colour), and --secondary-colour now means a different colour.",
           "detect": {
             "patterns": [
               "--primary-colour",
@@ -886,7 +886,7 @@
             ]
           },
           "action": "copy",
-          "notes": "Pages are self-consistent with their own pasted CSS, so they only break if base CSS and block CSS are mixed from different versions. Replace the base CSS and the CSS of every block on the page together. No deprecation aliases existed for this change, so it cannot be done gradually. Note that --secondary-colour changed meaning. It is not a detection pattern, because new pages use it too: check pages that set it by hand.",
+          "notes": "Pages work on their own pasted code, so they only break if base code and block code come from different versions. Replace the base CSS and the CSS of every block on the page together. There were no old-name aliases, so it can't be done a bit at a time. Check any page that sets --secondary-colour by hand, because its meaning changed.",
           "outdated": {
             "present": [
               "var\\(--(navy|green|burgundy|tertiary-colour)\\)"
@@ -900,14 +900,14 @@
           "blocks": [
             "*"
           ],
-          "summary": "Ordered lists show their numbers again. The platform strips them from <ol> elements, so the base CSS now restores decimal numbering.",
+          "summary": "Numbered lists show their numbers again. The platform hides them, so the base CSS now puts them back.",
           "detect": {
             "patterns": [
               "<ol"
             ]
           },
           "action": "copy",
-          "notes": "Only pages with ordered lists are affected.",
+          "notes": "Only pages with numbered lists are affected.",
           "outdated": {
             "missing": [
               "list-style-type:\\s*decimal"
@@ -921,12 +921,12 @@
           "blocks": [
             "*"
           ],
-          "summary": "Double quotes in headings, labels, URLs and alt text are now escaped. Previously they broke the generated attributes.",
+          "summary": "Double quote marks in headings, labels, web addresses and alt text are now handled properly. Before, they broke the code the builder made.",
           "detect": {
             "patterns": []
           },
           "action": "hand-edit",
-          "notes": "Only pages containing a double quote in an attribute value are affected. Replace each such quote with &quot;. Most pages have none.",
+          "notes": "Only pages with a double quote mark inside one of those are affected. Replace each one with &quot;. Most pages have none.",
           "outdated": {}
         },
         {
@@ -939,12 +939,12 @@
             "buttons",
             "rich-text"
           ],
-          "summary": "rel=\"noopener noreferrer\" is now added only to external links opening in a new tab. Internal links keep target=\"_blank\" alone.",
+          "summary": "Links that open in a new tab now get a safety setting only if they go to another website. Links within our own sites open in a new tab without it.",
           "detect": {
             "patterns": []
           },
           "action": "none",
-          "notes": "Older pages still carry rel on internal links. That is harmless, so no page change is needed.",
+          "notes": "Older pages still have the safety setting on links within our own sites. That is harmless, so no change is needed.",
           "outdated": {}
         },
         {
@@ -952,7 +952,7 @@
           "type": "visual",
           "scope": "base-html",
           "blocks": [],
-          "summary": "The back-to-top button uses the Font Awesome circle-chevron-up icon, coloured with the primary colour, instead of an image.",
+          "summary": "The back-to-top button now uses a circle-with-arrow icon in the page's main colour, instead of a picture.",
           "detect": {
             "patterns": [
               "fa-circle-chevron-up",
@@ -960,7 +960,7 @@
             ]
           },
           "action": "copy",
-          "notes": "Requires Font Awesome 7, which the base HTML already loads.",
+          "notes": "Needs Font Awesome 7, which the base HTML already loads.",
           "outdated": {
             "present": [
               "28516050-c6f7-4b2f-80ac-8bf8b962427a"
@@ -974,7 +974,7 @@
           "blocks": [
             "flex-section"
           ],
-          "summary": "Flexible content: images are vertically centred on desktop, and on mobile they stack image-first, at 3:2, full width and centred.",
+          "summary": "Equal columns: on a computer, the picture or video is now centred up and down. On a phone, the picture comes first, fills the width and is centred in a 3-to-2 shape.",
           "detect": {
             "patterns": [
               "class=\"flex-section\""
@@ -995,7 +995,7 @@
           "blocks": [
             "image-text-section"
           ],
-          "summary": "Image-text: on mobile, 3:2 images are full width, centred and show the top of the image.",
+          "summary": "Text around media: on a phone, 3-to-2 pictures now fill the width, are centred, and show the top of the picture.",
           "detect": {
             "patterns": [
               "class=\"image-text-section\""
@@ -1016,14 +1016,14 @@
           "blocks": [
             "two-column"
           ],
-          "summary": "New two-column layout block, with media on the left by default and a flip option.",
+          "summary": "New Media beside text block, with the picture on the left by default and an option to switch sides.",
           "detect": {
             "patterns": [
               "class=\"two-column"
             ]
           },
           "action": "none",
-          "notes": "Existing pages are unaffected. Pages can adopt the block when they are next edited.",
+          "notes": "Existing pages don't change. Pages can start using the block when they are next edited.",
           "outdated": {}
         },
         {
@@ -1033,7 +1033,7 @@
           "blocks": [
             "buttons"
           ],
-          "summary": "Buttons: fixed 250px width by default, centred and wrapping. Inside a two-column or flexible-content block they are full width and stacked.",
+          "summary": "Buttons are now 250 pixels wide by default, centred, and drop onto a new line when there is no room. Inside Media beside text or Equal columns they stretch to full width and stack.",
           "detect": {
             "patterns": [
               "class=\"buttons\""
@@ -1054,12 +1054,12 @@
           "blocks": [
             "nav-cards"
           ],
-          "summary": "Nav cards: link URL and new-tab settings are shared between the two styles. Generate warns when a style has no usable cards.",
+          "summary": "Navigation cards: the web address and the new-tab setting are now shared between the two styles. The builder warns you when a style has no usable cards.",
           "detect": {
             "patterns": []
           },
           "action": "none",
-          "notes": "Form change only. Output is unchanged.",
+          "notes": "Form change only. The code it makes is unchanged.",
           "outdated": {}
         },
         {
@@ -1067,13 +1067,13 @@
           "type": "additive",
           "scope": "base-html",
           "blocks": [],
-          "summary": "Base HTML, CSS and JS carry a version header, and the page container carries data-base-version.",
+          "summary": "The base HTML, CSS and JS now carry a version number, and so does the page container.",
           "detect": {
             "patterns": []
           },
           "outdated": {},
           "action": "none",
-          "notes": "Pages without the marker are checked against the version chosen in the upgrade tab."
+          "notes": "Pages without the version number are checked against the version you choose in the Upgrade tool."
         }
       ],
       "deprecations": []
@@ -1082,7 +1082,7 @@
       "version": "3.0.0",
       "date": "2026-11-05",
       "origin": true,
-      "summary": "ORIGIN. The information-hub template page (leadershipportal.thinqi-uat.co.uk/templates/information-hub) as received. Its code is stored unmodified in baseline/3.0.0/. Every later change is recorded against this point.",
+      "summary": "The starting point: the information-hub template page, exactly as we received it. Its code is stored unchanged in baseline/3.0.0/. Every later change is measured from here.",
       "changes": [],
       "deprecations": []
     }
