@@ -1,6 +1,7 @@
 // "What's changed" view: release notes for editors.
 import { makeEl } from "../lib/dom.js";
-import { changeCard, ACTION_LABELS } from "./change-card.js";
+import { changeCard } from "./change-card.js";
+import { PLAIN_ACTION, plainDate } from "./plain-labels.js";
 import { CHANGELOG, BUILDER_VERSION } from "../changelog/index.js";
 import { validateChangelog } from "../changelog/checker.js";
 
@@ -9,13 +10,13 @@ export function buildChangelogPanel() {
   panel.id = "view-changelog";
   panel.appendChild(makeEl("h2", "view-title", "What's changed"));
   panel.appendChild(makeEl("p", "panel-desc",
-    "Release notes for the page builder, newest first. The current version is " + BUILDER_VERSION + "."));
+    "Every update to the page builder, newest first. You are on version " + BUILDER_VERSION + ". Each update says what is new or different, and what (if anything) you need to do."));
   CHANGELOG.releases.forEach(rel => {
     const section = makeEl("section", "release");
-    section.appendChild(makeEl("h3", "release-title", "Version " + rel.version + " · " + rel.date));
+    section.appendChild(makeEl("h3", "release-title", "Version " + rel.version + " · " + plainDate(rel.date)));
     if (!rel.origin) section.appendChild(makeEl("p", "release-summary", rel.summary));
     rel.changes.forEach(c => {
-      section.appendChild(changeCard(c, c.action === "none" ? null : ACTION_LABELS[c.action]));
+      section.appendChild(changeCard(c, c.action === "none" ? null : PLAIN_ACTION[c.action], null, { plain: true }));
     });
     panel.appendChild(section);
   });
@@ -23,7 +24,7 @@ export function buildChangelogPanel() {
   // and `npm test`); editors only need to hear if the data is somehow broken.
   const errors = validateChangelog(CHANGELOG);
   if (errors.length) {
-    panel.appendChild(makeEl("p", "changelog-check changelog-check--fail", "Changelog data problem: " + errors.join("; ")));
+    panel.appendChild(makeEl("p", "changelog-check changelog-check--fail", "Something is wrong with the list of updates, so it may be incomplete. Please tell the people who look after the builder. Details: " + errors.join("; ")));
   }
   return panel;
 }

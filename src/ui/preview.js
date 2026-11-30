@@ -117,6 +117,8 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
   let model = null;          // { partOf, labels } from the Explain panel, for the HTML currently shown
   let chips = [];            // [{ node, chip }]
   let highlighted = null;    // element index outlined from the code side
+  let pendingScroll = null;  // where the page was scrolled to before the last edit reloaded it
+  let loading = false;       // a new page is on its way in (its scroll position is not worth saving)
 
   const pageDoc = () => frame.contentDocument;
   const pageRoot = () => { const d = pageDoc(); return d && d.getElementById("page-container"); };
@@ -192,9 +194,11 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
 
   // ---- inside the preview page: click-to-edit and X-ray interaction ---------------
   frame.addEventListener("load", () => {
+    loading = false;
     const doc = pageDoc();
     if (!doc) return;
     const root = pageRoot();
+    if (pendingScroll) { doc.defaultView.scrollTo(pendingScroll.x, pendingScroll.y); pendingScroll = null; } // every edit reloads the page: stay where you were
     const style = doc.createElement("style");
     style.textContent = PREVIEW_STYLE;
     doc.head.appendChild(style);
@@ -245,6 +249,10 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
     setDoc(html, newModel) {
       api.doc = html;
       model = newModel || null;
+      if (!loading && frame.contentWindow) {
+        try { pendingScroll = { x: frame.contentWindow.scrollX, y: frame.contentWindow.scrollY }; } catch (e) { pendingScroll = null; }
+      }
+      loading = true;
       frame.srcdoc = html;
       if (isPoppedOut() && api.isVisible()) postDoc(html, title);
     },

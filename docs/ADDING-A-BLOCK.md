@@ -8,7 +8,7 @@
 2. Set `group` (Structure, Content, Interactive or Links) and a plain-English `tabLabel`: they decide where the block appears in the tab bar. Write `fields` and `generateHTML` in `index.js`. Reuse helpers from `src/lib/` (`escapeHTML`, `slugify`, `uniqueSlug`, `indentLines`, `newTabAttrs`, `mediaInner`...). Always escape user text.
 3. Write `block.css`, indented as nested rules (it is placed inside `#page-container`). Use the theme variables (`--primary-colour`, `--secondary-colour`...).
 4. If it needs script, add `block.js` and uncomment the `js:` line in `index.js`. It is appended to the base script, so keep functions global and idempotent.
-5. Write `how-it-works.html`: plain-English HTML shown in the "ⓘ How it works" lightbox from the panel header. Layer it: a `<div class="guide-tldr">` "In 30 seconds" summary first, a `<div class="guide-try">` pointing at the Explain tab (if the block has one), short `<h4>` sections, then the developer detail inside a `<details><summary>Deep dive: …</summary>` fold. Use `<pre><code>` (with `&lt;` for angle brackets) for examples.
+5. Write `how-it-works.html`: plain-English HTML shown in the "ⓘ How it works" lightbox from the panel header. Layer it: a `<div class="guide-tldr">` "In 30 seconds" summary first, a `<div class="guide-try">` pointing at the Explain tab (if the block has one), short `<h4>` sections, then the technical detail inside a `<details><summary>Extra detail: …</summary>` fold. Use `<pre><code>` (with `&lt;` for angle brackets) for examples. Write all of it to [STYLEGUIDE.md](STYLEGUIDE.md): short sentences, a picture in the reader's head, no code word without a plain sentence beside it.
 6. **Teach the code (recommended): add `explain.json`** and load it in `index.js` (`explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json"))`). It turns on the **Explain** tab (the block's own generated code, annotated) and the **X-ray** on the preview. See [Writing an explain.json](#writing-an-explainjson) below.
 7. Add fixtures to `test/fixtures.js`: several variants covering each branch of `generateHTML` (empty values, optional parts, special characters).
 8. Add an example section to `template/index.html` (and a table-of-contents entry). Paste the builder's output, so the template shows exactly what the tool produces. A test fails if a block has no example.
@@ -18,7 +18,18 @@
    npm run snapshot:update
    npm test
    ```
-10. A new block is a release: see [RELEASING.md](RELEASING.md) (an `additive` change with action `none`).
+10. A new block is a release: see [RELEASING.md](RELEASING.md) (an `additive` change with action `none`). Write the changelog entry to the style guide too.
+
+## The words
+
+Everything a person reads follows [STYLEGUIDE.md](STYLEGUIDE.md). For a new block:
+
+- **Name it for the tab.** Use a `tabLabel` an editor would say out loud, and add the block to the block names table in the style guide (`test/styleguide.test.js` fails until you do).
+- **Description:** the first sentence is the tab's tooltip, so it must make sense alone, stay under about 100 characters and not contain "e.g.". Put any important limit near the front.
+- **Fields:** short labels; explanations go in `help` (any field except a checkbox can also carry `help`; checkboxes have it too). Placeholders are examples, not instructions.
+- **Warnings** (`warnings(values)`): start "Nothing to generate yet." when the block can't make anything, then say what to do.
+- **Never use another block's code name in prose.** Say "Text around media", not `image-text-section`.
+- Run `npm test`. The style test names the exact text and rule that failed.
 
 ## Writing an explain.json
 
@@ -41,10 +52,10 @@ The Explain tab shows the block's real generated code. Hover a line and it light
 ```
 
 - A **part** is a CSS `selector` matched against the block's *generated* HTML. Each element gets the **first** part that matches, so list specific selectors before general ones (`a i` before `a`).
-- Layers: `what` is always shown; `how` ("How it's built") and `deep` ("Developer detail") sit in folds. Write `what` for a complete beginner.
+- Layers: `what` is always shown; `how` ("How it's built") and `deep` ("Extra detail for developers") sit in folds. Write `what` for a complete beginner, in the plain style of [STYLEGUIDE.md](STYLEGUIDE.md).
 - Attributes: common ones (`class`, `id`, `href`, `src`, `alt`, `aria-*`, `data-bs-*`...) are already explained in `src/explain/glossary.json`. Add to your own `attributes` only for ones specific to your block, or to override the glossary.
 - **Tests keep it honest** (`test/explain.test.js`): every element your block can output must belong to a part, no selector may be stale, and every attribute needs a note. If you change a block's HTML and a test complains, update the `explain.json`.
-- Not yet covered by the tests: the wording. Read it aloud as a beginner would.
+- The wording is partly checked by `test/styleguide.test.js` (banned words, code names, sentence length). The rest is for you: read it aloud as a beginner would.
 
 ## Colours
 

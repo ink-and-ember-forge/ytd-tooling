@@ -6,6 +6,16 @@
    Pasted as-is, that wouldn't render correctly outside the editor.
    This rebuilds genuine <ul>/<ol> elements and strips every
    Quill-specific attribute/class before anything reaches the output. */
+// For the plain text box that stands in for the editor when it can't load: a blank line starts a new paragraph.
+export function textToParagraphs(text) {
+  return String(text || "")
+    .split(/\n\s*\n/)
+    .map((p) => p.trim().replace(/\s*\n\s*/g, " "))
+    .filter(Boolean)
+    .map((p) => "<p>" + p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</p>")
+    .join("\n");
+}
+
 export function cleanQuillHTML(html) {
   const doc = new DOMParser().parseFromString(`<div id="__root">${html}</div>`, "text/html");
   const root = doc.getElementById("__root");

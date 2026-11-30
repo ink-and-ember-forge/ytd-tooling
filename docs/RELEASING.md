@@ -21,9 +21,20 @@ Any change to base or block HTML/CSS/JS that could reach a published page is a r
    ```
 4. Commit everything together: sources, changelog, `template/`, `baseline/`, snapshots.
 
+## Writing the changelog entry
+
+Editors read the "What's changed" list, so write each entry for them, following the "What's changed entries" rules in [STYLEGUIDE.md](STYLEGUIDE.md):
+
+- `summary`: what is different for the reader of the page or the editor using the builder, in plain words. No tag names, CSS property names or `class="…"`.
+- `notes`: what to do, as short steps. Exact code goes here.
+- The release `summary` is one sentence per main change.
+- A new change `type` or `action` also needs a plain label in `src/ui/plain-labels.js` (a test checks).
+
+`npm test` runs `test/styleguide.test.js`, which checks these rules.
+
 ## Tool-only changes
 
-Changes to the builder interface (`src/ui/`, `styles/`) that do not alter generated output need no release. If you want it in the changelog anyway, add a `tool-only` change with action `none` (this does bump the version).
+Changes to the builder interface (`src/ui/`, `styles/`) that do not alter generated output need no release. That includes rewording: labels, descriptions, help, warnings, guides, tours and Explain notes. Reword to [STYLEGUIDE.md](STYLEGUIDE.md), run `npm run snapshot:update`, and check the diff shows only words (the snapshots record those texts but never the generated HTML, CSS or JS). If you want it in the changelog anyway, add a `tool-only` change with action `none` (this does bump the version).
 
 ## What "frozen" means
 

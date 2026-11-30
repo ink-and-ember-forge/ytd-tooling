@@ -11,7 +11,7 @@ The changelog is data. Release notes, the upgrade report and the
 |------------|--------|-------|
 | `version`  | string | Semver, e.g. `3.0.0`. The major number moves only for a page rebuild (see Versioning). Matches the base version marker. |
 | `date`     | string | ISO date of release. |
-| `summary`  | string | One sentence for the release notes header. |
+| `summary`  | string | One sentence per main change, for the release notes header. Plain language for editors: see "What's changed entries" in `docs/STYLEGUIDE.md`. |
 | `changes`  | array  | One or more change entries (below). |
 | `deprecations` | array | Optional. Names kept working for one version, then removed. |
 
@@ -23,12 +23,12 @@ The changelog is data. Release notes, the upgrade report and the
 | `type`     | enum   | See types below. |
 | `scope`    | string | `base-css`, `base-js`, `base-html`, `block:<id>`, or `tool`. |
 | `blocks`   | array  | Block ids affected. Empty for base or tool-only changes. |
-| `summary`  | string | Plain English, written for the team. |
+| `summary`  | string | Plain language for editors, following `docs/STYLEGUIDE.md`: what is different for the reader of the page or the editor using the builder. No tag names, CSS property names or `class="…"`: put those in `notes`. |
 | `detect`   | object | `patterns`: regular expressions that find the feature on a page (whether current or outdated). Empty for changes with no page-level signature. |
 | `outdated` | object | `present`: regular expressions that match only the OUTDATED form. `missing`: regular expressions that should appear on a current page; if the feature is on the page and none match, the page is outdated. A page is outdated if any `present` pattern matches, or any `missing` check fails. Required for `copy`, `hand-edit` and `rebuild` changes that have `detect` patterns. |
 | `action`   | enum   | What a page needs. See actions below. |
 | `page_rebuild` | boolean | `true` only if a page cannot be upgraded piece by piece and must be rebuilt from scratch in the tool. Requires `action: rebuild`. Default `false`. |
-| `notes`    | string | Optional. Anything a reviewer must know. |
+| `notes`    | string | Optional. What to do, as short steps, and anything a reviewer must know. Exact code (tags, attributes) belongs here. Same style guide. |
 
 ### Types
 

@@ -469,14 +469,14 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("9c checks: nothing lost, and the class that was never styled is said to be exactly that", await (async () => { const c = await page.textContent("#view-upgrade .upgrade-checks"); return c.includes("Every class in your HTML has styling") && c.includes(".number-text") && c.includes("nothing was lost") && !c.includes("stretched-link"); })());
 
   await page.click("#view-upgrade .upgrade-preview summary");
-  const frame2 = async () => { const el = await page.waitForSelector("#view-upgrade .upgrade-stage .upgrade-frame"); return el.contentFrame(); };
+  const frame2 = async () => { const el = await page.waitForSelector("#view-upgrade .upgrade-stage .upgrade-frame"); const f = await el.contentFrame(); await f.waitForSelector(".accordion-text strong", { state: "attached", timeout: 15000 }).catch(() => {}); return f; }; // wait for the page inside the frame, or the probe reads an empty document
   const probe = (frame) => frame.evaluate(() => {
     const cs = (sel) => { const e = document.querySelector(sel); return e ? getComputedStyle(e) : null; };
     return {
-      strong: cs(".accordion-text strong").fontWeight, h4: cs("h4.number-text").fontWeight, h1Margin: cs("#header-h1").marginBottom,
-      h5: cs("section#culture > h5").color, glanceHeading: cs("#at-a-glance-heading").color,
-      h3: cs("section#culture > h3").color, tocItemBorder: cs("#table-of-contents li").borderTopWidth,
-      card: { radius: cs(".resource-card").borderTopLeftRadius, grid: cs(".resource-card-grid").display }, icon: cs(".inline-icon").width,
+      strong: cs(".accordion-text strong")?.fontWeight, h4: cs("h4.number-text")?.fontWeight, h1Margin: cs("#header-h1")?.marginBottom,
+      h5: cs("section#culture > h5")?.color, glanceHeading: cs("#at-a-glance-heading")?.color,
+      h3: cs("section#culture > h3")?.color, tocItemBorder: cs("#table-of-contents li")?.borderTopWidth,
+      card: { radius: cs(".resource-card")?.borderTopLeftRadius, grid: cs(".resource-card-grid")?.display }, icon: cs(".inline-icon")?.width,
     };
   });
   await page.click('#view-upgrade .upgrade-seg-btn:has-text("Before")');
@@ -815,7 +815,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("guide: a How it works button sits in the panel header", await page.isVisible("#panel-accordion .panel-head .guide-btn"));
   await page.click("#panel-accordion .guide-btn");
   ok("guide: opens as a modal dialog", await page.evaluate(() => { const d = document.querySelector(".guide-dialog"); return !!d && d.open && d.matches(":modal"); }));
-  ok("guide: shows this block's explanation under its name", (await page.textContent(".guide-dialog")).includes("filing cabinet") && (await page.textContent("#guide-title")).includes("Accordion"), await page.textContent("#guide-title"));
+  ok("guide: shows this block's explanation under its name", (await page.textContent(".guide-dialog")).includes("chest of drawers") && (await page.textContent("#guide-title")).includes("Accordion"), await page.textContent("#guide-title"));
   ok("guide: keyboard focus moves inside the dialog", await page.evaluate(() => !!document.activeElement.closest(".guide-dialog")));
   await page.keyboard.press("Escape");
   ok("guide: Escape closes it", await page.evaluate(() => !document.querySelector(".guide-dialog").open));
@@ -828,7 +828,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("guide: clicking outside closes it", await page.evaluate(() => !document.querySelector(".guide-dialog").open));
   await page.click('#tabbar .tab-btn:has-text("Navigation cards")');
   await page.click("#panel-nav-cards .guide-btn");
-  const gbox = await page.evaluate(() => { const b = document.querySelector(".guide-body"); const c = document.querySelector(".guide-card").getBoundingClientRect(); return { text: b.textContent.includes("Two styles live in this one block"), scrolls: b.scrollHeight > b.clientHeight, cardH: c.height, vh: innerHeight }; });
+  const gbox = await page.evaluate(() => { const b = document.querySelector(".guide-body"); const c = document.querySelector(".guide-card").getBoundingClientRect(); return { text: b.textContent.includes("There are two styles"), scrolls: b.scrollHeight > b.clientHeight, cardH: c.height, vh: innerHeight }; });
   ok("guide: each block shows its own explanation", gbox.text);
   ok("guide: long explanations scroll inside the dialog and never outgrow the window", gbox.scrolls && gbox.cardH <= gbox.vh * 0.9, JSON.stringify(gbox));
   await page.keyboard.press("Escape");
@@ -888,7 +888,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.click('#panel-accordion .explain-code .tk-tag[data-el="5"] >> nth=0');
   await page.mouse.move(5, 300);
   await page.waitForTimeout(150);
-  ok("explain: clicking pins it, even when the pointer leaves", (await page.textContent("#panel-accordion .explain-label")) === "The hidden panel" && (await page.isVisible("#panel-accordion .explain-unpin")));
+  ok("explain: clicking pins it, even when the pointer leaves", (await page.textContent("#panel-accordion .explain-label")) === "The hidden box" && (await page.isVisible("#panel-accordion .explain-unpin")));
   await page.keyboard.press("Escape");
   ok("explain: Escape unpins and returns to the overview", (await page.isVisible("#panel-accordion .explain-legend")) && !(await page.isVisible("#panel-accordion .explain-unpin")));
   ok("explain: the overview lists every part, numbered", (await page.$$("#panel-accordion .legend-item")).length === 7);
@@ -905,8 +905,8 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
 
   // the lightbox leads into it
   await page.click("#panel-accordion .guide-btn");
-  ok("explain: the guide is layered: a 30-second summary, a pointer to Explain, and a Deep dive fold", (await page.isVisible(".guide-tldr")) && (await page.isVisible(".guide-try")) && (await page.textContent(".guide-body details summary")).includes("Deep dive") && !(await page.$eval(".guide-body details", (d) => d.open)));
-  ok("explain: the Deep dive opens to show the detail", await (async () => { await page.click(".guide-body details summary"); return (await page.textContent(".guide-body details")).includes("aria-expanded"); })());
+  ok("explain: the guide is layered: a 30-second summary, a pointer to Explain, and a Deep dive fold", (await page.isVisible(".guide-tldr")) && (await page.isVisible(".guide-try")) && (await page.textContent(".guide-body details summary")).includes("Extra detail") && !(await page.$eval(".guide-body details", (d) => d.open)));
+  ok("explain: the Extra detail opens to show the detail", await (async () => { await page.click(".guide-body details summary"); return (await page.textContent(".guide-body details")).includes("aria-expanded"); })());
   ok("explain: the How it works lightbox offers to explore on your block", await page.isVisible(".guide-explore"));
   await page.click(".guide-explore");
   ok("explain: 'Explore it on my block' closes the lightbox and opens Explain with X-ray on", (await page.evaluate(() => !document.querySelector(".guide-dialog").open)) && (await xrayOn("#panel-accordion")) && (await page.$eval('#panel-accordion .output-tab:has-text("Explain")', (t) => t.getAttribute("aria-selected"))) === "true");
@@ -925,7 +925,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.click('#panel-image-text-section .output-tab:has-text("Explain")');
   await page.waitForTimeout(400);
   const legend = await page.$$eval("#panel-image-text-section .legend-label", (l) => l.map((x) => x.textContent));
-  ok("explain: Text around media explains its parts (wrapper, image, text, paragraph)", ["The wrapper", "The image", "Your text", "A paragraph"].every((n) => legend.includes(n)), legend.join(" | "));
+  ok("explain: Text around media explains its parts (wrapper, image, text, paragraph)", ["The wrapper", "The picture", "Your text", "A paragraph"].every((n) => legend.includes(n)), legend.join(" | "));
   await page.hover('#panel-image-text-section .explain-code .tk-tag[data-el="1"] >> nth=0');
   ok("explain: the image part teaches the float idea", (await page.textContent("#panel-image-text-section .explain-what")).includes("float"));
   await page.click('#panel-image-text-section .output-tab:has-text("HTML")');
@@ -1048,6 +1048,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
 
   const VISIT = "gwella-builder:visit";
   const current = JSON.parse(fs.readFileSync(path.join(ROOT, "changelog", "changelog.json"), "utf8")).releases[0].version;
+  const CURRENT_VERSION = current;
   const fresh = async (seed, query) => {
     const c = await browser.newContext({ viewport: { width: 1400, height: 900 } });
     await stubCdn(c);
@@ -1084,7 +1085,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   // returning after an update: the lightbox lists what is new, and only once
   v = await fresh({ lastSeenVersion: "3.3.2", lastVisit: "2026-11-01T09:00:00Z", tours: { build: true } });
   const wn = await v.p.textContent("dialog.whatsnew-dialog[open]").catch(() => "");
-  ok("12 returning after an update: the lightbox lists the newer release, not the old ones", /Version 3\.4\.0/.test(wn) && !/Version 3\.3\.2/.test(wn) && /3\.3\.2/.test(wn));
+  ok("12 returning after an update: the lightbox lists the newer release, not the old ones", new RegExp("Version " + CURRENT_VERSION.replace(/\./g, "\\.")).test(wn) && !/Version 3\.3\.2/.test(wn) && /3\.3\.2/.test(wn));
   ok("12 the lightbox is not marked seen until it is closed", (await stored(v.p)).lastSeenVersion === "3.3.2");
   await v.p.click(".whatsnew-dialog .primary-btn");
   await v.p.waitForFunction(([k, cur]) => JSON.parse(localStorage.getItem(k)).lastSeenVersion === cur, [VISIT, current]).catch(() => {}); // the dialog's close event is asynchronous
@@ -1149,6 +1150,183 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await v.p.goto(BASE + "/index.html?dev=off", { waitUntil: "networkidle" });
   ok("13 ?dev=off also turns it off", (await modesOf(v.p)).length === 2);
   await v.c.close();
+
+
+  // 14. robustness and plain-language checks (builder UI; see docs/STYLEGUIDE.md for the wording rules)
+  const SEED = { lastSeenVersion: "999.0.0", tours: { build: true } };
+  const titleBox = '#panel-section .text-field-input';
+  const storedTitle = (p) => p.evaluate(() => { const d = JSON.parse(localStorage.getItem("gwella-builder:v1") || "{}"); const s = d.blocks && d.blocks.section; return s && s.fields && s.fields.title ? s.fields.title.c[0].v : null; });
+  {
+    let w = await fresh(SEED);
+    // the last edit is saved even if the tab goes away before the usual short delay
+    await w.p.fill(titleBox, "Saved on the way out");
+    await w.p.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    ok("14 the last edit is saved when the page is hidden, without waiting", (await storedTitle(w.p)) === "Saved on the way out");
+    ok("14 saved state is keyed by field id", await w.p.evaluate(() => { const s = JSON.parse(localStorage.getItem("gwella-builder:v1")).blocks.section; return s.v === 2 && !Array.isArray(s.fields) && "title" in s.fields; }));
+    // empty title: a warning, in plain words
+    await w.p.fill(titleBox, "");
+    ok("14 a Section with no title warns, and says what to do", /Give your section a title/.test(await w.p.textContent("#panel-section .output-warning")));
+    await w.p.fill(titleBox, "Kept title");
+    await w.p.waitForTimeout(600);
+
+    // Load project: asks first, and can be undone
+    await w.p.click("#menu-project summary");
+    const [dl] = await Promise.all([w.p.waitForEvent("download"), w.p.click("#save-project-btn")]);
+    const projectFile = path.join(OUT, "e2e-project.json");
+    await dl.saveAs(projectFile);
+    await w.p.fill(titleBox, "Newer work");
+    await w.p.waitForTimeout(600);
+    let asked = null;
+    w.p.once("dialog", (d) => { asked = d.message(); d.dismiss(); });
+    await w.p.setInputFiles("#load-project-input", projectFile);
+    await w.p.waitForTimeout(500);
+    ok("14 Load project asks first, naming the file, and Cancel leaves your work alone", /Replace your current work/.test(asked || "") && (await storedTitle(w.p)) === "Newer work");
+    w.p.once("dialog", (d) => d.accept());
+    await Promise.all([w.p.waitForNavigation({ waitUntil: "networkidle" }).catch(() => {}), w.p.setInputFiles("#load-project-input", projectFile)]);
+    await w.p.waitForSelector(".toast");
+    ok("14 after loading, the file's work is in place and the toast offers Undo", (await w.p.inputValue(titleBox)) === "Kept title" && /Loaded/.test(await w.p.textContent(".toast")) && (await w.p.$(".toast .toast-action")) !== null);
+    await Promise.all([w.p.waitForNavigation({ waitUntil: "networkidle" }).catch(() => {}), w.p.click(".toast .toast-action")]);
+    ok("14 Undo brings back the work that was replaced", (await w.p.inputValue(titleBox)) === "Newer work");
+
+    // Reset everything: asks first, and can be undone
+    await w.p.click("#menu-project summary");
+    w.p.once("dialog", (d) => { asked = d.message(); d.accept(); });
+    await Promise.all([w.p.waitForNavigation({ waitUntil: "networkidle" }).catch(() => {}), w.p.click("#reset-all-btn")]);
+    await w.p.waitForSelector(".toast");
+    ok("14 Reset everything says what it will do, empties the form, and offers Undo", /empties every block/.test(asked) && (await w.p.inputValue(titleBox)) === "" && /Everything cleared/.test(await w.p.textContent(".toast")));
+    await Promise.all([w.p.waitForNavigation({ waitUntil: "networkidle" }).catch(() => {}), w.p.click(".toast .toast-action")]);
+    ok("14 Undo after Reset everything restores the work", (await w.p.inputValue(titleBox)) === "Newer work");
+    await w.c.close();
+  }
+  {
+    // a block that fails says so, instead of leaving old code on screen looking right
+    const w = await fresh(SEED);
+    const logged = [];
+    w.p.on("console", (m) => { if (m.type() === "error") logged.push(m.text()); });
+    await w.p.fill(titleBox, "Works");
+    await w.p.evaluate(async () => { const m = await import("/src/blocks/index.js"); const b = m.BLOCK_LIST.find((x) => x.id === "section"); window.__good = b.generateHTML; b.generateHTML = () => { throw new Error("boom"); }; });
+    await w.p.fill(titleBox, "Works again?");
+    ok("14 when a block can't build its code, a notice says the code is out of date (and it is logged)", /out of date/.test(await w.p.textContent("#panel-section .output-warning")) && logged.some((l) => /could not build/.test(l)));
+    await w.p.evaluate(async () => { const m = await import("/src/blocks/index.js"); m.BLOCK_LIST.find((x) => x.id === "section").generateHTML = window.__good; });
+    await w.p.fill(titleBox, "Fixed");
+    ok("14 and the notice goes away once it works again", !/out of date/.test(await w.p.textContent("#panel-section .output-warning")));
+    await w.c.close();
+  }
+  {
+    // old saved work that can't be matched safely is not forced into the wrong boxes, and the person is told
+    const w = await fresh(SEED);
+    await w.p.evaluate(() => localStorage.setItem("gwella-builder:v1", JSON.stringify({ blocks: { section: { v: 1, fields: [{ c: [{ v: "Wrong box" }] }] } }, prefs: {} })));
+    await w.p.reload({ waitUntil: "networkidle" });
+    ok("14 old saved work that no longer fits is left out, with a message", (await w.p.inputValue(titleBox)) === "" && /couldn't be put back/.test(await w.p.textContent(".toast")));
+    await w.c.close();
+  }
+  {
+    // the text editor library didn't load: a plain box stands in, and a blank line starts a new paragraph
+    const c = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    await stubCdn(c);
+    await c.route(/quill\.js/, (r) => r.fulfill({ body: "", contentType: "text/javascript" }));
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
+    const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (no editor): " + e.message));
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.click('#tabbar .tab-btn:has-text("Intro text")');
+    ok("14 without the text editor, a plain box with an explanation stands in", await p.isVisible("#panel-hero-text .rich-fallback") && /couldn't load/.test(await p.textContent("#panel-hero-text .field-help")));
+    await p.fill("#panel-hero-text .rich-fallback", "First paragraph\n\nSecond <b>one</b>");
+    await p.waitForTimeout(300);
+    const heroOut = await p.inputValue("#panel-hero-text .output-body textarea");
+    ok("14 and what you type becomes paragraphs, with its text made safe", heroOut.includes('<p class="hero-text__intro">First paragraph</p>') && heroOut.includes("<p>Second &lt;b&gt;one&lt;/b&gt;</p>"), heroOut.replace(/\n/g, "|"));
+    await c.close();
+  }
+  {
+    const w = await fresh(SEED);
+    // the preview stays where it was scrolled to while you type
+    await w.p.click('#tabbar .tab-btn:has-text("Accordion")');
+    for (let i = 0; i < 25; i++) await w.p.locator("#panel-accordion .bullet-add, #panel-accordion .item-add").first().click();
+    const rows = w.p.locator("#panel-accordion .bullet-row input");
+    for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).fill("Item " + (i + 1)); // empty items are left out of the code
+    await w.p.waitForTimeout(800);
+    const frameOf = async () => (await w.p.$("#panel-accordion iframe.live-preview")).contentFrame();
+    let f = await frameOf();
+    await f.evaluate(() => window.scrollTo(0, 99999));
+    const y0 = await f.evaluate(() => window.scrollY);
+    await w.p.locator("#panel-accordion .bullet-row input").first().fill("A new first title");
+    await w.p.waitForTimeout(800);
+    f = await frameOf();
+    const y1 = await f.evaluate(() => window.scrollY);
+    ok("14 the preview keeps its scroll position while you type", y0 > 100 && Math.abs(y1 - y0) < 40, `before ${y0}, after ${y1}`);
+    // the long description opens with a real button, from the keyboard
+    const toggle = "#panel-accordion .desc-toggle";
+    ok("14 a long description has a Show more button, closed to begin with", (await w.p.isVisible(toggle)) && (await w.p.getAttribute(toggle, "aria-expanded")) === "false" && /Show more/.test(await w.p.textContent(toggle)));
+    await w.p.focus(toggle);
+    await w.p.keyboard.press("Enter");
+    ok("14 and the keyboard opens it", (await w.p.getAttribute(toggle, "aria-expanded")) === "true" && (await w.p.$eval("#panel-accordion .panel-desc", (e) => e.classList.contains("is-open"))) && /Show less/.test(await w.p.textContent(toggle)));
+    // splitter: range and value for assistive technology
+    const split = await w.p.$eval("#panel-accordion .panel-split", (e) => ({ min: e.getAttribute("aria-valuemin"), max: e.getAttribute("aria-valuemax"), now: e.getAttribute("aria-valuenow") }));
+    ok("14 the divider tells assistive technology its range and value", split.min && split.max && split.now && Number(split.now) >= Number(split.min), JSON.stringify(split));
+    // the template link is a real link
+    ok("14 Open template is a real link that opens a new tab", await w.p.$eval("#open-template-btn", (e) => e.tagName === "A" && /template\/$/.test(e.getAttribute("href")) && e.target === "_blank"));
+    // an Undo message can be closed, and has a close button
+    await w.p.locator("#panel-accordion .bullet-remove").first().click();
+    ok("14 a message with Undo also has a close button", (await w.p.$(".toast .toast-close")) !== null);
+    await w.p.click(".toast .toast-close");
+    ok("14 and it closes", (await w.p.$(".toast")) === null);
+    ok("14 the Jump to preview button is hidden on a wide window", !(await w.p.isVisible("#panel-accordion .jump-preview-btn")));
+    await w.c.close();
+  }
+  {
+    // narrow window: the header scrolls away, and a button jumps back up to the preview
+    const c = await browser.newContext({ viewport: { width: 900, height: 800 } });
+    await stubCdn(c);
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
+    const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (narrow): " + e.message));
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    ok("14 on a narrow window the header is not pinned to the top", (await p.$eval("#topbar", (e) => getComputedStyle(e).position)) === "static");
+    ok("14 and a Jump to preview button shows", await p.isVisible("#panel-section .jump-preview-btn"));
+    await c.close();
+  }
+  {
+    // the "Contents list" tab and the narrow-screen preview note read as plain words
+    const w = await fresh(SEED);
+    await w.p.click('#panel-section .output-tab:has-text("Contents list")');
+    const heading = await w.p.textContent("#panel-section .output-body:not([hidden]) .output-heading");
+    ok("14 the Section contents tab heading shows real brackets, not &lt;", heading.includes('<nav id="table-of-contents">') && !heading.includes("&lt;"), heading);
+    ok("14 tab tooltips are whole sentences (nothing cut off at 'e.g.')", await w.p.$$eval("#tabbar .tab-btn", (b) => b.every((x) => x.title && !/\be\.g\.?$/.test(x.title) && /[.!?”)]$/.test(x.title))));
+    await w.c.close();
+  }
+
+
+  // 15. "Suggest an improvement": on every screen and view, and the ClickUp form is only fetched when someone opens it
+  for (const [vw, vh] of [[1400, 900], [390, 800]]) {
+    const requested = [];
+    const c = await browser.newContext({ viewport: { width: vw, height: vh } });
+    await stubCdn(c);
+    await c.route(/clickup\.com/, (r) => { requested.push(r.request().url()); r.fulfill({ body: "", contentType: r.request().url().endsWith(".js") ? "text/javascript" : "text/html" }); });
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })]);
+    const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (feedback " + vw + "): " + e.message));
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    const BTN = ".feedback-btn";
+    const onScreen = () => p.$eval(BTN, (b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; });
+    ok(`15 ${vw}px: the Suggest an improvement button is on screen`, await onScreen());
+    ok(`15 ${vw}px: its name says what it does, even when only the icon shows`, /Suggest an improvement/.test(await p.$eval(BTN, (b) => b.textContent)) && (await p.$eval(BTN, (b) => getComputedStyle(b).position)) === "fixed");
+    ok(`15 ${vw}px: nothing has been requested from ClickUp before it is opened`, requested.length === 0, requested.join(","));
+    await p.click('.mode-btn[data-view="changelog"]');
+    ok(`15 ${vw}px: it is still there in the What's changed view`, await onScreen());
+    await p.click('.mode-btn[data-view="build"]');
+    await p.evaluate(() => window.scrollTo(0, 400));
+    ok(`15 ${vw}px: and still on screen after the page is scrolled`, await onScreen());
+    await p.click(BTN);
+    ok(`15 ${vw}px: clicking it opens the request form in a lightbox`, await p.evaluate(() => { const d = document.querySelector(".feedback-dialog"); return !!d && d.open && d.matches(":modal"); }) && /Suggest an improvement/.test(await p.textContent("#feedback-title")));
+    const form = await p.$eval(".feedback-dialog iframe", (f) => ({ src: f.getAttribute("src"), cls: f.className, title: f.title }));
+    ok(`15 ${vw}px: the form is the ClickUp request form, with a title for screen readers`, form.src === "https://forms.clickup.com/9006099314/f/8ccwavj-28792/14NCJ4PI5TK5Z4OR1N" && /clickup-embed/.test(form.cls) && form.title === "Improvement request form", JSON.stringify(form));
+    ok(`15 ${vw}px: ClickUp's script is added once, and there is a new-tab link as a fallback`, (await p.$$('script[src*="forms-embed"]')).length === 1 && (await p.getAttribute(".feedback-fallback a", "target")) === "_blank");
+    await p.keyboard.press("Escape");
+    ok(`15 ${vw}px: Escape closes it`, await p.evaluate(() => !document.querySelector(".feedback-dialog").open));
+    await p.click(BTN);
+    ok(`15 ${vw}px: opening it again keeps the one form (nothing added twice)`, (await p.$$(".feedback-dialog iframe")).length === 1 && (await p.$$('script[src*="forms-embed"]')).length === 1);
+    await c.close();
+  }
 
   ok("no page errors", errors.length === 0, errors.join("; "));
   await browser.close();

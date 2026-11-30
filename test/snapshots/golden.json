@@ -35,17 +35,17 @@
         "basic": {
           "html": "<section id=\"putting-into-practice\">\n  <h2>Putting into practice</h2>\n\n  <!-- Content goes here -->\n\n</section>",
           "secondary": "<li><a href=\"#putting-into-practice\" class=\"toc-link\">Putting into practice</a></li>",
-          "warnings": null
+          "warnings": []
         },
         "special": {
           "html": "<section id=\"q-a-what-s-new\">\n  <h2>Q&amp;A: What&#39;s &lt;new&gt;?</h2>\n\n  <!-- Content goes here -->\n\n</section>",
           "secondary": "<li><a href=\"#q-a-what-s-new\" class=\"toc-link\">Q&amp;A: What&#39;s &lt;new&gt;?</a></li>",
-          "warnings": null
+          "warnings": []
         },
         "tight-heading": {
           "html": "<section id=\"putting-into-practice\">\n  <h2 class=\"tight-heading\">Putting into practice</h2>\n\n  <!-- Content goes here -->\n\n</section>",
           "secondary": "<li><a href=\"#putting-into-practice\" class=\"toc-link\">Putting into practice</a></li>",
-          "warnings": null
+          "warnings": []
         }
       }
     },
@@ -255,7 +255,7 @@
       ],
       "css": "  .accordion {\n    margin-block: 1rem 1.5rem;\n\n    .accordion-header {\n      margin: 0;\n    }\n\n    .accordion-item {\n      border: none !important;\n    }\n\n    .accordion-button {\n      color: var(--primary-colour) !important;\n      background-color: transparent !important;\n      padding: 0.5rem 0 !important;\n      box-shadow: none !important;\n      font-weight: 600;\n\n      .accordion-button-text {\n        text-decoration: underline;\n      }\n\n      &:hover .accordion-button-text {\n        text-decoration: none;\n      }\n\n      /* The block removes Bootstrap's focus shadow, so keyboard focus needs its own ring. */\n      &:focus-visible {\n        outline: 3px solid var(--focus-ring-colour);\n        outline-offset: 4px;\n        position: relative;\n        z-index: 2;\n      }\n\n      &::after {\n        display: none;\n      }\n\n      &::before {\n        content: \"▸\";\n        scale: 2;\n        margin-right: 8px;\n        transition: transform 0.2s ease-in-out;\n        color: var(--primary-colour);\n      }\n\n      &:not(.collapsed) {\n        background-color: transparent !important;\n        color: var(--primary-colour) !important;\n        box-shadow: none !important;\n\n        &::before {\n          transform: rotate(90deg);\n        }\n      }\n    }\n\n    .accordion-body {\n      padding: 1rem 0;\n    }\n  }",
       "js": null,
-      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>An accordion is a list of titles. Click a title and a box opens underneath it with more information. Click another title and the first box closes.</p> <p>This block makes the titles and the opening and closing. You add the words inside each box yourself.</p> </div> <div class=\"guide-try\"> <strong>See it on your own accordion.</strong> Open the <em>Explain</em> tab beside the preview, then hover over <code>data-bs-target</code> in the code. The matching names light up. </div> <h4>How it works</h4> <p>Think of a chest of drawers. Each drawer has a label on the front. Click the label and the drawer slides open. Open a different drawer and the first one slides shut.</p> <p>Each title and its box share a secret name. That is how the title knows which box to open. In the code it looks like this:</p> <pre><code>&lt;button data-bs-target=\"#accordion-digital-literacy-collapse-digital-literacy\" ...&gt;Digital literacy&lt;/button&gt; &lt;div id=\"accordion-digital-literacy-collapse-digital-literacy\" ...&gt;(your content goes here)&lt;/div&gt;</code></pre> <p>The builder makes both names from the same words, so they always match. You can't mistype them.</p> <h4>Why matching names matter</h4> <p>If the two names are different, even by one letter, clicking the title does nothing. There is no warning. This is the most common way a hand-written accordion breaks. The builder writes both names for you, so it can't happen here.</p> <h4>Only one box open at a time</h4> <p>Every box also carries the name of its accordion. That tells the page: \"when this box opens, close the others in the same accordion.\"</p> <h4>The \"Group name\" box</h4> <p>This is optional. It just gives your accordion a name that is easy to read in the code. It doesn't change how the accordion looks or works. If you're not sure, leave it blank.</p> <details> <summary>Extra detail: what happens when you click a title</summary> <ol> <li>You click the title.</li> <li>The page looks for the box with the matching name.</li> <li>It opens that box and turns the little arrow.</li> <li>It tells screen readers that the box is now open.</li> <li>It closes any other box in the same accordion.</li> </ol> <p>Opening and closing is done by Bootstrap, which is already part of every page. Our own code only decides how it looks: the arrow, the underline and the lack of borders.</p> </details>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>An accordion is a list of titles. Click a title and a box opens underneath it with more information. Click another title and the first box closes.</p> <p>This block makes the titles and the opening and closing. You add the words inside each box yourself.</p> </div> <div class=\"guide-try\"> <strong>See it on your own accordion.</strong> Open the <em>Explain</em> tab beside the preview, then hover over <code>data-bs-target</code> in the code. The matching names light up. </div> <h4>How it works</h4> <p>Think of a chest of drawers. Each drawer has a label on the front. Click the label and the drawer slides open. Open a different drawer and the first one slides shut.</p> <p>Each title and its box share a secret name. That is how the title knows which box to open. In the code it looks like this:</p> <pre><code>&lt;button data-bs-target=\"#accordion-digital-literacy-collapse-digital-literacy\" ...&gt;Digital literacy&lt;/button&gt; &lt;div id=\"accordion-digital-literacy-collapse-digital-literacy\" ...&gt;(your content goes here)&lt;/div&gt;</code></pre> <p>The builder makes both names from the same words, so they always match. You can't mistype them.</p> <h4>Why matching names matter</h4> <p>If the two names are different, even by one letter, clicking the title does nothing. There is no warning. This is the most common way a hand-written accordion breaks. The builder writes both names for you, so it can't happen here.</p> <h4>Only one box open at a time</h4> <p>Every box also carries the name of its accordion. That tells the page: \"when this box opens, close the others in the same accordion.\"</p> <h4>The \"Group name\" box</h4> <p>This is optional. It just gives your accordion a name that is easy to read in the code. It doesn't change how the accordion looks or works. If you're not sure, leave it blank.</p> <details> <summary>Extra detail: what happens when you click a title</summary> <ol> <li>You click the title.</li> <li>The page looks for the box with the matching name.</li> <li>It opens that box and turns the little arrow.</li> <li>It tells screen readers that the box is now open (it changes <code>aria-expanded</code> to “true”).</li> <li>It closes any other box in the same accordion.</li> </ol> <p>Opening and closing is done by Bootstrap, which is already part of every page. Our own code only decides how it looks: the arrow, the underline and the lack of borders.</p> </details>",
       "variants": {
         "named": {
           "html": "<div class=\"accordion\" id=\"accordion-digital-literacy-resources\">\n  <div class=\"accordion-item\">\n    <h3 class=\"accordion-header\" id=\"accordion-digital-literacy-resources-heading-topic-one\">\n      <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#accordion-digital-literacy-resources-collapse-topic-one\" aria-expanded=\"false\" aria-controls=\"accordion-digital-literacy-resources-collapse-topic-one\">\n        <span class=\"accordion-button-text\">Topic one</span>\n      </button>\n    </h3>\n    <div id=\"accordion-digital-literacy-resources-collapse-topic-one\" class=\"accordion-collapse collapse\" aria-labelledby=\"accordion-digital-literacy-resources-heading-topic-one\" data-bs-parent=\"#accordion-digital-literacy-resources\">\n      <div class=\"accordion-body\">\n        <!-- Content goes here -->\n      </div>\n    </div>\n  </div>\n  <div class=\"accordion-item\">\n    <h3 class=\"accordion-header\" id=\"accordion-digital-literacy-resources-heading-idea-two\">\n      <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#accordion-digital-literacy-resources-collapse-idea-two\" aria-expanded=\"false\" aria-controls=\"accordion-digital-literacy-resources-collapse-idea-two\">\n        <span class=\"accordion-button-text\">Idea two</span>\n      </button>\n    </h3>\n    <div id=\"accordion-digital-literacy-resources-collapse-idea-two\" class=\"accordion-collapse collapse\" aria-labelledby=\"accordion-digital-literacy-resources-heading-idea-two\" data-bs-parent=\"#accordion-digital-literacy-resources\">\n      <div class=\"accordion-body\">\n        <!-- Content goes here -->\n      </div>\n    </div>\n  </div>\n  <div class=\"accordion-item\">\n    <h3 class=\"accordion-header\" id=\"accordion-digital-literacy-resources-heading-topic-one-2\">\n      <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#accordion-digital-literacy-resources-collapse-topic-one-2\" aria-expanded=\"false\" aria-controls=\"accordion-digital-literacy-resources-collapse-topic-one-2\">\n        <span class=\"accordion-button-text\">Topic one</span>\n      </button>\n    </h3>\n    <div id=\"accordion-digital-literacy-resources-collapse-topic-one-2\" class=\"accordion-collapse collapse\" aria-labelledby=\"accordion-digital-literacy-resources-heading-topic-one-2\" data-bs-parent=\"#accordion-digital-literacy-resources\">\n      <div class=\"accordion-body\">\n        <!-- Content goes here -->\n      </div>\n    </div>\n  </div>\n</div>",
@@ -480,7 +480,7 @@
         {
           "type": "text",
           "id": "imageUrl",
-          "label": "Image web address (URL)",
+          "label": "Picture web address (URL)",
           "placeholder": "https://..."
         },
         {
@@ -522,7 +522,7 @@
           "html": "",
           "secondary": null,
           "warnings": [
-            "Nothing to generate yet. Add an image web address."
+            "Nothing to generate yet. Add a picture web address."
           ]
         }
       }
@@ -559,13 +559,15 @@
         {
           "type": "checkbox",
           "id": "headerRow",
-          "label": "The first row is a heading row (it holds the column titles)",
+          "label": "The first row is a heading row",
+          "help": "It holds the column titles.",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "headerCol",
-          "label": "The first column is a heading column (each row starts with a label)",
+          "label": "The first column is a heading column",
+          "help": "Tick this if each row starts with a label, like a name or a year.",
           "default": false
         },
         {

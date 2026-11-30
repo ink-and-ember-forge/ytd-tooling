@@ -3,7 +3,7 @@
 // generateHTML() receives. To add a field type, handle it in BOTH functions
 // and list it in docs/ADDING-A-BLOCK.md.
 import { openLinkDialog } from "./link-dialog.js";
-import { cleanQuillHTML } from "../lib/richtext.js";
+import { cleanQuillHTML, textToParagraphs } from "../lib/richtext.js";
 import { initList, wireItem } from "./list-actions.js";
 import { associateLabels, uniqueId } from "./a11y.js";
 
@@ -210,7 +210,7 @@ export function buildField(field) {
     const imageGroup = document.createElement("div");
     imageGroup.className = "subfield media-image-group";
     imageGroup.innerHTML = `
-      <label>Image web address (URL)</label>
+      <label>Picture web address (URL)</label>
       <input type="text" class="media-image-url" placeholder="https://..." />
       <label style="margin-top:0.6rem;">Alt text (describe the picture)</label>
       <input type="text" class="media-image-alt" placeholder="Leave blank if it’s just decoration" />
@@ -225,8 +225,8 @@ export function buildField(field) {
     const videoGroup = document.createElement("div");
     videoGroup.className = "subfield media-video-group";
     videoGroup.innerHTML = `
-      <label>YouTube web address (URL) or video ID</label>
-      <input type="text" class="media-video-url" placeholder="https://youtube.com/watch?v=... or the video ID" />`;
+      <label>YouTube web address (URL), or the video's code</label>
+      <input type="text" class="media-video-url" placeholder="https://youtube.com/watch?v=... or just the letters after v=" />`;
     wrap.appendChild(videoGroup);
 
     function updateVisibility() {
@@ -235,6 +235,19 @@ export function buildField(field) {
     }
     select.addEventListener("change", updateVisibility);
     updateVisibility();
+  }
+
+  else if (field.type === "rich-text" && typeof Quill === "undefined") {
+    // The text editor comes from the internet. If it didn't load (blocked network, offline), people can still
+    // type into a plain box, and a blank line starts a new paragraph.
+    const note = document.createElement("p");
+    note.className = "field-help";
+    note.textContent = "The text editor couldn't load, so this is a plain box. Leave a blank line between paragraphs. Bold, lists and links aren't available until the editor loads. Reload the page to try again.";
+    const box = document.createElement("textarea");
+    box.className = "rich-fallback";
+    box.rows = 8;
+    box.placeholder = field.placeholder || "";
+    wrap.append(note, box);
   }
 
   else if (field.type === "rich-text") {
@@ -372,8 +385,9 @@ export function buildField(field) {
           <span class="item-card-title">Card</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Icon image web address (URL). Use a PNG with a see-through background.</label>
+        <label>Icon picture web address (URL)</label>
         <input type="text" class="navcard-icon-url" placeholder="https://..." />
+        <p class="field-help">Use a PNG picture with a see-through background. In style one the icon sits on a coloured circle, so a white icon works best.</p>
         <label style="margin-top:0.6rem;">Alt text (describe the icon)</label>
         <input type="text" class="navcard-icon-alt" placeholder="Usually blank, because the words already say it" />
         <div class="navcard-standard-fields">
@@ -386,8 +400,9 @@ export function buildField(field) {
           <label style="margin-top:0.6rem;">Heading</label>
           <textarea class="navcard-heading" rows="2" placeholder="e.g. Agree direction and ensure alignment and commitment"></textarea>
         </div>
-        <label style="margin-top:0.6rem;">Web address to link to (URL). In style one it goes on the button. In style two it goes on the whole card.</label>
+        <label style="margin-top:0.6rem;">Web address to link to (URL)</label>
         <input type="text" class="navcard-url" placeholder="https://..." />
+        <p class="field-help">In style one the address goes on the button. In style two it goes on the whole card.</p>
         <label style="margin-top:0.8rem; display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
           <input type="checkbox" class="navcard-new-tab" style="width:auto;" />
           Open in a new tab
@@ -424,7 +439,7 @@ export function buildField(field) {
           <span class="item-card-title">Card</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Image web address (URL)</label>
+        <label>Picture web address (URL)</label>
         <input type="text" class="card-image-url" placeholder="https://..." />
         <label style="margin-top:0.6rem;">Alt text (describe the picture)</label>
         <input type="text" class="card-image-alt" placeholder="Leave blank if it’s just decoration" />
@@ -439,9 +454,9 @@ export function buildField(field) {
         <label style="margin-top:0.6rem;">Type (for example Video or PDF)</label>
         <input type="text" class="card-type" placeholder="e.g. Video, Publication, Course" />
         <label style="margin-top:0.6rem;">File type and size (optional)</label>
-        <input type="text" class="card-file-info" placeholder="e.g. PDF, 21.5MB — leave blank to omit" />
+        <input type="text" class="card-file-info" placeholder="e.g. PDF, 21.5MB (leave blank to leave it out)" />
         <label style="margin-top:0.6rem;">How long it takes (optional)</label>
-        <input type="text" class="card-duration" placeholder="e.g. 36 Minutes, Long Read — leave blank to omit" />`;
+        <input type="text" class="card-duration" placeholder="e.g. 36 Minutes, Long Read (leave blank to leave it out)" />`;
       itemsContainer.appendChild(card);
       wireItem(itemsContainer, card);
     }
@@ -470,7 +485,7 @@ export function buildField(field) {
           <span class="item-card-title">Item</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Icon image web address (URL)</label>
+        <label>Icon picture web address (URL)</label>
         <input type="text" class="icon-url" placeholder="https://..." />
         <label style="margin-top:0.6rem;">Alt text (describe the icon)</label>
         <input type="text" class="icon-alt" placeholder="Leave blank if it’s just decoration" />
@@ -519,7 +534,7 @@ export function buildField(field) {
         </div>
         <label>Heading</label>
         <input type="text" class="item-heading" placeholder="Heading text (number is added automatically)" />
-        <label style="margin-top:0.6rem;">Content — one line per ${itemsContainer.dataset.formatHint || "list item / paragraph"}</label>
+        <label style="margin-top:0.6rem;">Content (one line for each point)</label>
         <textarea class="item-content-textarea" rows="3" placeholder="One line per point"></textarea>`;
       itemsContainer.appendChild(card);
       wireItem(itemsContainer, card);
@@ -577,6 +592,7 @@ export function collectValue(wrap, field) {
     };
   }
   if (field.type === "rich-text") {
+    if (!wrap._quillInstance) return textToParagraphs(wrap.querySelector(".rich-fallback").value); // the editor didn't load
     return cleanQuillHTML(wrap._quillInstance.root.innerHTML);
   }
   if (field.type === "button-items") {

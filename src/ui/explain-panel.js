@@ -21,14 +21,14 @@ function richText(text) {
   return frag;
 }
 
-const DEFAULT_INTRO = "This is the code for your block, exactly as it will be pasted. Hover any part of it to see what it does.";
+const DEFAULT_INTRO = "This is the code for your block, exactly as you will paste it. Hover over any part to see what it does.";
 
 export function createExplainPanel(block, { onHighlight } = {}) {
   const explain = block.explain;
   const el = document.createElement("div");
   el.className = "explain-panel";
   el.innerHTML = `
-    <div class="explain-code" tabindex="0" role="group" aria-label="Your block's code, explained. Hover or focus a part to read about it; click to pin it."></div>
+    <div class="explain-code" tabindex="0" role="group" aria-label="Your block's code, explained. Hover over a part, or move to it with the keyboard, to read about it. Click it to keep it open."></div>
     <div class="explain-card" aria-live="polite"></div>`;
   const codeEl = el.querySelector(".explain-code");
   const cardEl = el.querySelector(".explain-card");
@@ -44,7 +44,7 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     codeEl.replaceChildren();
     spans = [];
     if (!analysis) {
-      codeEl.textContent = "The explanation is paused while the block is mid-edit. Finish the field you are typing in.";
+      codeEl.textContent = "The explanation is paused while you are still typing. Finish the box you are in and it will come back.";
       return;
     }
     const { map, partOf } = analysis;
@@ -157,13 +157,13 @@ export function createExplainPanel(block, { onHighlight } = {}) {
       if (attrHover.count > 1) {
         const same = document.createElement("div");
         same.className = "explain-same";
-        same.textContent = `↔ This value appears ${attrHover.count} times (all lit up). They must match exactly.`;
+        same.textContent = `↔ This appears ${attrHover.count} times, and they are all lit up. Each one must be exactly the same.`;
         box.appendChild(same);
       }
       cardEl.appendChild(box);
     }
     if (part.how) cardEl.appendChild(detail("how", "How it's built", part.how));
-    if (part.deep) cardEl.appendChild(detail("deep", "Developer detail", part.deep));
+    if (part.deep) cardEl.appendChild(detail("deep", "Extra detail for developers", part.deep));
     if (pinned === selected) {
       const un = document.createElement("button");
       un.type = "button";

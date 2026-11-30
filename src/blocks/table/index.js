@@ -16,8 +16,8 @@ export default {
         { value: "light", label: "Plain: thin lines between rows (default)" },
         { value: "striped", label: "Striped: every other row has a light colour" }
       ] },
-    { type: "checkbox", id: "headerRow", label: "The first row is a heading row (it holds the column titles)", default: true },
-    { type: "checkbox", id: "headerCol", label: "The first column is a heading column (each row starts with a label)", default: false },
+    { type: "checkbox", id: "headerRow", label: "The first row is a heading row", help: "It holds the column titles.", default: true },
+    { type: "checkbox", id: "headerCol", label: "The first column is a heading column", help: "Tick this if each row starts with a label, like a name or a year.", default: false },
     { type: "table-grid", id: "cells", label: "Your table", help: "Type into the boxes. Use “+ Add row” and “+ Add column” if you need more. Empty rows at the bottom and empty columns on the right are left out.", defaultRows: 3, defaultCols: 3 },
   ],
   warnings: (values) => {

@@ -2,7 +2,7 @@
 import { downloadText } from "../lib/dom.js";
 import { BASE_JS, getBaseCSS, getBaseHTML } from "../base/index.js";
 import { getTheme } from "./theme.js";
-import { exportProject, importProject, clearAll, getPref, setPref, onSaved } from "./storage.js";
+import { exportProject, importProject, checkProject, clearAll, getPref, setPref, onSaved, stashForUndo, takePendingUndo } from "./storage.js";
 import { toast } from "./toast.js";
 
 export function initTopbar() {
@@ -22,9 +22,6 @@ export function initTopbar() {
     downloadText("gwella-base-js.txt", BASE_JS);
   });
 
-  // Opens the reference template in its own window.
-  document.getElementById("open-template-btn").addEventListener("click", () => window.open("template/", "_blank"));
-
   // ---- project: save / load / reset ---------------------------------------
   const status = document.getElementById("save-status");
   onSaved((ok) => {
@@ -43,14 +40,20 @@ export function initTopbar() {
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files[0];
     if (!file) return;
-    const error = importProject(await file.text());
+    const text = await file.text();
     fileInput.value = "";
-    if (error) { toast(error); return; }
+    const problem = checkProject(text);
+    if (problem) { toast(problem); return; }
+    if (!confirm("Replace your current work with “" + file.name + "”? You can undo this straight afterwards.")) return;
+    stashForUndo("Loaded “" + file.name + "”.");
+    const error = importProject(text);
+    if (error) { takePendingUndo(); toast(error); return; } // nothing was replaced, so there is nothing to undo
     location.reload(); // blocks reload their saved state from storage
   });
 
   document.getElementById("reset-all-btn").addEventListener("click", () => {
-    if (!confirm("Clear everything and start again? This empties every block. If you might want your work back, click Cancel and use “Save project to a file” first.")) return;
+    if (!confirm("Clear everything and start again? This empties every block. You can undo this straight afterwards, but save a copy to a file first if you want to be safe.")) return;
+    stashForUndo("Everything cleared.");
     clearAll();
     location.reload();
   });

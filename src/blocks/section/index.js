@@ -13,6 +13,9 @@ export default {
     { type: "checkbox", id: "tightHeading", label: "This section comes directly below the page title",
       help: "Tick this if this is the first section and there is no “At a glance” box above it. It removes the big gap under the page title." }
   ],
+  warnings: (values) => (values.title || "").trim()
+    ? []
+    : ["Give your section a title. Until you do, the code uses a placeholder name, and the contents list entry will have no words."],
   htmlOutputLabel: "Code for this section. Paste it into the main part of your page (.content-body). Then paste your other blocks where it says “Content goes here”.",
   generateHTML: (values) => {
     const title = values.title.trim();

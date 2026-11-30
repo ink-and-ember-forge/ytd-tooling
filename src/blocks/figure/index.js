@@ -10,13 +10,13 @@ export default {
   detect: { classes: ["figure-block"] },
   description: "One big picture that fills the width of the page, with a caption under it if you want one. Good for charts and diagrams that people need to read. For small pictures next to your text, use Text around media instead.",
   fields: [
-    { type: "text", id: "imageUrl", label: "Image web address (URL)", placeholder: "https://..." },
+    { type: "text", id: "imageUrl", label: "Picture web address (URL)", placeholder: "https://..." },
     { type: "text", id: "imageAlt", label: "Alt text (say what the picture shows)", help: "Alt text is a short description for people who can’t see the picture. For a chart, say the main point.", placeholder: "e.g. Radar chart of the six leadership domains" },
     { type: "text", id: "caption", label: "Caption (optional)", placeholder: "Shown under the picture" },
   ],
   warnings: (values) => {
     const w = [];
-    if (!(values.imageUrl || "").trim()) w.push("Nothing to generate yet. Add an image web address.");
+    if (!(values.imageUrl || "").trim()) w.push("Nothing to generate yet. Add a picture web address.");
     else if (!(values.imageAlt || "").trim()) w.push("Add alt text that says what the picture shows. Without it, people who use a screen reader get nothing from this picture.");
     return w;
   },

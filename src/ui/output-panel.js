@@ -115,6 +115,11 @@ export function createOutputPanel(block, { explainEl, onTab } = {}) {
     el,
     selectTab(key) { const t = tabs.find((x) => x._key === key); if (t) tabsApi.select(t); },
     // { html, secondary, warnings } from the generator; css/js are static.
+    // The generator threw, so the code on screen is out of date. Say so instead of leaving it looking right.
+    showProblem() {
+      warningBox.textContent = "The code below is out of date. Something in this block couldn't be turned into code yet. Check the last box you changed.";
+      warningBox.hidden = false;
+    },
     update({ html, secondary, warnings = [] }) {
       areas.html.value = html;
       if (areas.secondary) areas.secondary.value = secondary;

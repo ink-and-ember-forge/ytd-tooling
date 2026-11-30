@@ -148,3 +148,6 @@
   .menu-panel { right: auto; left: 0; max-width: calc(100vw - 2rem); }
 }
 
+
+/* "Open template" is a real link, so people can middle-click it or copy its address. */
+a.download-btn { text-decoration: none; }
