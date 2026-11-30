@@ -71,6 +71,13 @@ Nothing is added to the generated HTML. Instead:
 2. `explain/engine.js` parses the same HTML and gives each element the first part from the block's `explain.json` whose selector matches (`partOf[N]`). Attribute notes come from the block's own list, then the shared `explain/glossary.json`.
 3. `explain-panel.js` renders the tokens as annotated code and `preview.js` draws the X-ray chips, both from that one model, and they pass hover/click events to each other by element number.
 
+How the pointer works, which matters when you change `explain-panel.js` or the X-ray in `preview.js`:
+
+- **The part you last pointed at stays selected** when the pointer leaves the code (or the preview). That is what lets you move down to the explanation, scroll it and open its folds. Clicking a part locks it; Escape or "See all parts" goes back to the overview.
+- **Switching between parts needs a short rest** (`HOVER_INTENT_MS`), so sweeping across other lines on the way to the explanation changes nothing. The first part you point at is explained at once.
+- **Only real pointer movement counts** (`movementX` or `movementY` is not zero). When the layout moves under a pointer that is standing still (switching tabs, closing the larger view) the browser sends a hover too, and it is ignored.
+- **Open larger** moves the same `.explain-panel` element into a lightbox (code left, explanation right, each scrolling on its own) and puts it back on close. Nothing is duplicated, so the selection, locked part and open folds carry over both ways.
+
 Only blocks with an `explain.json` have the tab (currently Accordion and Text around media). See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
 
 ## The words people read

@@ -1,7 +1,9 @@
 // The Explain tab: the block's own generated code, annotated. Hover a line and it lights
 // up in the preview and says what it does; hover an attribute and it explains it and
 // highlights every identical value (so "these two ids must match" is something you SEE).
-// Click to pin an explanation. The X-ray toggle on the preview numbers the same parts.
+// The part you last pointed at STAYS selected when the pointer leaves, so you can move down to the
+// explanation, scroll it and open its folds. Click a part to lock it. "Open larger" shows the code
+// and the explanation side by side in a lightbox. The X-ray toggle on the preview numbers the same parts.
 //
 // Works from three things: the generated HTML, the block's explain.json, and code-map.js.
 import { analyse, attributeNote } from "../explain/engine.js";
@@ -21,17 +23,26 @@ function richText(text) {
   return frag;
 }
 
-const DEFAULT_INTRO = "This is the code for your block, exactly as you will paste it. Hover over any part to see what it does.";
+const DEFAULT_INTRO = "This is the code for your block, exactly as you will paste it. Hover over or click any part to see what it does.";
+
+// Moving between two parts has to be deliberate: the pointer must rest on a part this long before the explanation
+// switches to it. Sweeping across the code on the way to the explanation then leaves your part selected.
+const HOVER_INTENT_MS = 150;
 
 export function createExplainPanel(block, { onHighlight } = {}) {
   const explain = block.explain;
   const el = document.createElement("div");
   el.className = "explain-panel";
   el.innerHTML = `
+    <div class="explain-bar">
+      <p class="explain-hint">Hover over or click a part of the code. It stays here while you read.</p>
+      <button type="button" class="explain-expand" title="Show the code and the explanation side by side, with more room">⤢ Open larger</button>
+    </div>
     <div class="explain-code" tabindex="0" role="group" aria-label="Your block's code, explained. Hover over a part, or move to it with the keyboard, to read about it. Click it to keep it open."></div>
     <div class="explain-card" aria-live="polite"></div>`;
   const codeEl = el.querySelector(".explain-code");
   const cardEl = el.querySelector(".explain-card");
+  const expandBtn = el.querySelector(".explain-expand");
 
   let analysis = null;
   let spans = [];          // token index -> list of spans
@@ -164,14 +175,12 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     }
     if (part.how) cardEl.appendChild(detail("how", "How it's built", part.how));
     if (part.deep) cardEl.appendChild(detail("deep", "Extra detail for developers", part.deep));
-    if (pinned === selected) {
-      const un = document.createElement("button");
-      un.type = "button";
-      un.className = "explain-unpin";
-      un.textContent = "Unpin";
-      un.addEventListener("click", () => pin(-1));
-      cardEl.appendChild(un);
-    }
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "explain-unpin";
+    back.textContent = pinned === selected ? "Unlock and see all parts" : "See all parts";
+    back.addEventListener("click", clearSelection);
+    cardEl.appendChild(back);
   }
 
   // ---- selection ----------------------------------------------------------------
@@ -216,6 +225,19 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     show(pinned);
   }
 
+  // Back to the overview: nothing selected, nothing locked.
+  function clearSelection() {
+    clearIntent();
+    pinned = -1;
+    attrHover = null;
+    show(-1);
+  }
+
+  // ---- hover intent --------------------------------------------------------------
+  let intent = null;
+  const clearIntent = () => { clearTimeout(intent); intent = null; };
+  const sigOf = (index, attr) => index + ":" + (attr ? attr.name + "=" + attr.value : "");
+
   // ---- events on the code ------------------------------------------------------
   const target = (e) => {
     const attrEl = e.target.closest("[data-attr]");
@@ -223,7 +245,13 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     return { attrEl, index: elEl ? Number(elEl.dataset.el) : null };
   };
 
-  codeEl.addEventListener("mouseover", (e) => {
+  // Only real pointer movement counts. When the layout moves under a pointer that is standing still (switching to this
+  // tab, closing the larger view, a card being redrawn) the browser sends a hover too, and it must not change your part.
+  let lastTarget = null;
+  codeEl.addEventListener("mousemove", (e) => {
+    if (!e.movementX && !e.movementY) return;
+    if (e.target === lastTarget) return; // still on the same piece of code
+    lastTarget = e.target;
     const { attrEl, index } = target(e);
     if (index === null) return;
     let attr = null;
@@ -232,14 +260,65 @@ export function createExplainPanel(block, { onHighlight } = {}) {
       const value = valEl ? valEl.dataset.val : "";
       attr = { name: attrEl.dataset.attr, value, count: value ? sameValue(analysis.map, value).length : 0 };
     }
-    hover(index, attr);
+    // The first part you point at is explained at once. After that, switching needs the pointer to rest on the
+    // new part for a moment, so passing over other lines on the way to the explanation changes nothing.
+    clearIntent();
+    if (sigOf(index, attr) === sigOf(selected, attrHover)) return;
+    if (selected < 0 || pinned >= 0) hover(index, attr);
+    else intent = setTimeout(() => { intent = null; hover(index, attr); }, HOVER_INTENT_MS);
   });
-  codeEl.addEventListener("mouseleave", () => hover(null));
+  // Leaving the code does NOT clear the explanation: that is how you get to the card to read it, scroll it, open its folds.
+  codeEl.addEventListener("mouseleave", () => { clearIntent(); lastTarget = null; });
   codeEl.addEventListener("click", (e) => {
     const { index } = target(e);
     if (index !== null) pin(index);
   });
-  el.addEventListener("keydown", (e) => { if (e.key === "Escape" && pinned >= 0) { e.stopPropagation(); pin(-1); } });
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || selected < 0 || el.closest("dialog")) return; // in the lightbox, Escape closes the lightbox
+    e.stopPropagation();
+    clearSelection();
+  });
+
+  // ---- the larger view: the same panel, moved into a lightbox ------------------------
+  let dialog = null;
+  let home = null; // where the panel lives in the tab, to put it back
+  function openLarge() {
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.className = "guide-dialog explain-dialog";
+      const titleId = "explain-dialog-title-" + block.id;
+      dialog.setAttribute("aria-labelledby", titleId);
+      dialog.innerHTML = `
+        <div class="guide-card">
+          <header class="guide-head">
+            <h2 id="${titleId}"></h2>
+            <button type="button" class="guide-close" aria-label="Close">×</button>
+          </header>
+          <div class="explain-dialog-body"></div>
+        </div>`;
+      dialog.querySelector("h2").textContent = "Explain: " + (block.tabLabel || block.label);
+      dialog.querySelector(".guide-close").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // a click on the backdrop
+      dialog.addEventListener("close", () => {
+        const [codeTop, cardTop] = [codeEl.scrollTop, cardEl.scrollTop];
+        el.classList.remove("is-large");
+        if (home) home.appendChild(el);
+        codeEl.scrollTop = codeTop;
+        cardEl.scrollTop = cardTop;
+      });
+      document.body.appendChild(dialog);
+    }
+    home = el.parentNode;
+    const [codeTop, cardTop] = [codeEl.scrollTop, cardEl.scrollTop];
+    el.classList.add("is-large");
+    dialog.querySelector(".explain-dialog-body").appendChild(el);
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", ""); // very old browsers: shown, but not modal
+    codeEl.scrollTop = codeTop; // moving the panel resets its scrolling: put it back
+    cardEl.scrollTop = cardTop;
+    expandBtn.blur();
+  }
+  expandBtn.addEventListener("click", openLarge);
 
   // ---- public ---------------------------------------------------------------
   return {
@@ -256,7 +335,8 @@ export function createExplainPanel(block, { onHighlight } = {}) {
       renderCard();
       return analysis ? { partOf: analysis.partOf, labels: explain.parts.map((p) => p.label) } : null;
     },
-    hover: (index) => hover(index),     // from the preview's X-ray
+    hover: (index) => { if (index !== null) hover(index); },     // from the preview's X-ray: leaving the preview keeps the part selected
+    openLarge,
     pin: (index) => pin(index),
   };
 }

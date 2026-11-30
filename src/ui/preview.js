@@ -216,14 +216,22 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
       return n ? Number(n.getAttribute("data-xray") ?? n.dataset.xrayChip) : null;
     };
 
+    // X-ray hover follows real pointer movement only. When the layout moves under a pointer that is standing still
+    // (closing the larger explainer, switching tabs) the browser sends a hover too, and it must not change the part you chose.
+    let lastXrayTarget = null;
+    doc.addEventListener("mousemove", (e) => {
+      if (!xrayOn || !xray || (!e.movementX && !e.movementY) || e.target === lastXrayTarget) return;
+      lastXrayTarget = e.target;
+      xray.onHover(xrayIndex(e.target));
+    });
     doc.addEventListener("mouseover", (e) => {
-      if (xrayOn) { if (xray) xray.onHover(xrayIndex(e.target)); return; }
+      if (xrayOn) return; // handled by the mousemove above
       if (!resolve) return;
       const hit = resolve(e.target, root);
       clearHover();
       if (hit) { hovered = hit.element; hovered.setAttribute("data-pick-hover", ""); }
     });
-    doc.addEventListener("mouseleave", () => { clearHover(); if (xrayOn && xray) xray.onHover(null); });
+    doc.addEventListener("mouseleave", () => { clearHover(); lastXrayTarget = null; });
     doc.addEventListener("click", (e) => {
       // Links in the preview must not navigate it away; other behaviour (accordions...) is left alone.
       if (e.target.closest && e.target.closest("a[href]")) e.preventDefault();
