@@ -1,38 +1,38 @@
 <div class="guide-tldr">
   <strong>In 30 seconds</strong>
-  <p>An accordion is a list of titles that each hide a panel. Click a title and its panel slides open; open another and the first one closes.</p>
-  <p>It all hinges on one trick: every title and its panel share a <strong>name</strong>. The builder writes both names for you, from the same words, so they can never drift apart.</p>
+  <p>An accordion is a list of titles. Click a title and a box opens underneath it with more information. Click another title and the first box closes.</p>
+  <p>This block makes the titles and the opening and closing. You add the words inside each box yourself.</p>
 </div>
 
 <div class="guide-try">
-  <strong>See it on your own accordion.</strong> Open the <em>Explain</em> tab beside the preview, then hover <code>data-bs-target</code> in the code and watch the matching names light up.
+  <strong>See it on your own accordion.</strong> Open the <em>Explain</em> tab beside the preview, then hover over <code>data-bs-target</code> in the code. The matching names light up.
 </div>
 
-<h4>The idea: a button that knows its panel by name</h4>
-<p>Think of a filing cabinet: each drawer has a label, you click the label to slide the drawer open, and, because this is a well-behaved cabinet, opening one drawer closes whichever one was already open.</p>
-<p>The button doesn't know what "Digital literacy" means. It only knows a name to look for, like dialling a phone number:</p>
+<h4>How it works</h4>
+<p>Think of a chest of drawers. Each drawer has a label on the front. Click the label and the drawer slides open. Open a different drawer and the first one slides shut.</p>
+<p>Each title and its box share a secret name. That is how the title knows which box to open. In the code it looks like this:</p>
 <pre><code>&lt;button data-bs-target="#accordion-digital-literacy-collapse-digital-literacy" ...&gt;Digital literacy&lt;/button&gt;
 
 &lt;div id="accordion-digital-literacy-collapse-digital-literacy" ...&gt;(your content goes here)&lt;/div&gt;</code></pre>
-<p>The <code>#</code> means "the element with this id". Bootstrap's script (already loaded by the base HTML) finds the panel with that id and opens it.</p>
+<p>The builder makes both names from the same words, so they always match. You can't mistype them.</p>
 
-<h4>What goes wrong when the names don't match</h4>
-<p>If the two names differ by even one letter, clicking the title does <strong>nothing at all</strong>, and there is no error message to tell you why. This is the most common way a hand-edited accordion breaks. It is why the builder writes both names from the same title: there is nothing to mistype.</p>
+<h4>Why matching names matter</h4>
+<p>If the two names are different, even by one letter, clicking the title does nothing. There is no warning. This is the most common way a hand-written accordion breaks. The builder writes both names for you, so it can't happen here.</p>
 
-<h4>"Only one open at a time"</h4>
-<p>Every panel also carries <code>data-bs-parent="#accordion-…"</code>, naming the accordion it belongs to. Bootstrap reads that as an instruction: "when I open, ask every other panel in this group to close." No custom code is needed.</p>
+<h4>Only one box open at a time</h4>
+<p>Every box also carries the name of its accordion. That tells the page: "when this box opens, close the others in the same accordion."</p>
 
-<h4>The "Group name" field</h4>
-<p>It only gives the whole accordion a readable name (for example <code>accordion-digital-literacy-resources</code> instead of a random one). It is for the humans who read the pasted code later and changes nothing about how it behaves.</p>
+<h4>The "Group name" box</h4>
+<p>This is optional. It just gives your accordion a name that is easy to read in the code. It doesn't change how the accordion looks or works. If you're not sure, leave it blank.</p>
 
 <details>
-  <summary>Deep dive: what happens when you click a title</summary>
+  <summary>Extra detail: what happens when you click a title</summary>
   <ol>
-    <li>You click the <code>button</code>. Because it has <code>data-bs-toggle="collapse"</code>, Bootstrap's script takes over.</li>
-    <li>It reads <code>data-bs-target</code> and looks up the element with that <code>id</code>.</li>
-    <li>It adds the class <code>show</code> to the panel (the <code>collapse</code> class hides it otherwise) and removes <code>collapsed</code> from the button, which is what turns the arrow.</li>
-    <li>It flips <code>aria-expanded</code> to <code>"true"</code>, so screen readers announce that the panel is open.</li>
-    <li>It reads <code>data-bs-parent</code>, finds the other panels in that group, and closes them the same way.</li>
+    <li>You click the title.</li>
+    <li>The page looks for the box with the matching name.</li>
+    <li>It opens that box and turns the little arrow.</li>
+    <li>It tells screen readers that the box is now open.</li>
+    <li>It closes any other box in the same accordion.</li>
   </ol>
-  <p>Our CSS only changes how this <em>looks</em> (the arrow, the underline, no borders). The behaviour is entirely Bootstrap's.</p>
+  <p>Opening and closing is done by Bootstrap, which is already part of every page. Our own code only decides how it looks: the arrow, the underline and the lack of borders.</p>
 </details>

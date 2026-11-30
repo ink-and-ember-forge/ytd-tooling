@@ -1,40 +1,39 @@
 <div class="guide-tldr">
   <strong>In 30 seconds</strong>
-  <p>Text that wraps around a picture or video, like a photo in a newspaper column. The media is told to <strong>float</strong> to one side, and the text flows around it, then underneath once it passes the bottom of the picture.</p>
-  <p>The media is optional: with none, you just get your text.</p>
+  <p>Text that flows around a picture or video, like a photo in a newspaper column. The picture sits to one side and the words wrap around it. When the words get past the bottom of the picture, they spread out underneath.</p>
+  <p>The picture or video is optional. With none, you just get your text.</p>
 </div>
 
 <div class="guide-try">
-  <strong>See it on your own block.</strong> Open the <em>Explain</em> tab beside the preview, turn on X-ray, and hover the image: the code line for the picture lights up and tells you about <code>float</code>.
+  <strong>See it on your own block.</strong> Open the <em>Explain</em> tab beside the preview, turn on X-ray, and hover over the picture. The line of code for the picture lights up and tells you about <code>float</code>.
 </div>
 
 <h4>The idea: float</h4>
-<p>Picture a newspaper column with a photo tucked into the corner and the text flowing around it, wrapping underneath once it runs past the photo's height. That is exactly what this block does.</p>
+<p>"Float" is the web word for "push this to one side and let the text flow around it". It is how a photo in a newspaper gets tucked into the corner.</p>
 <pre><code>&lt;div class="image-text-section"&gt;
   &lt;img src="..." alt="..." /&gt;
   &lt;div&gt;
     (your content goes here)
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
-<p>Two things sit inside the wrapper: the media, then a <code>div</code> holding whatever you wrote. Whatever you used (headings, bullet points, plain paragraphs) is carried through as real HTML.</p>
+<p>Two things sit inside the box: the picture, then another box holding whatever you typed. Headings, bullet points and ordinary paragraphs all come through as they are.</p>
 
-<h4>Why the order matters</h4>
-<p>The media comes <strong>first</strong> in the code. A floated picture can only sit beside text that comes <em>after</em> it, so putting it first is what lets the text wrap round it. Move it below the text and it would drop underneath instead.</p>
+<h4>Why the picture comes first in the code</h4>
+<p>A floating picture can only sit beside text that comes <em>after</em> it. So the picture goes first. If it came after the text, it would drop underneath instead.</p>
 
 <h4>The "Large" size</h4>
-<p>Choosing "Large" adds a class, <code>media-large</code>, which makes the picture bigger (340px rather than 275px). That is how the old "badge" style, such as the pledge certificate graphic, was folded into this block.</p>
+<p>Choosing "Large" makes the picture bigger (340 pixels wide instead of 275). It is meant for things like the pledge certificate picture.</p>
 
-<h4>On phones</h4>
-<p>There is not room to put things side by side on a small screen. The CSS switches the float off and shows the picture full width above the text instead.</p>
+<h4>On a phone</h4>
+<p>A phone screen is too small to put things side by side. The picture stops floating and goes above the text at full width.</p>
 
 <details>
-  <summary>Deep dive: floats and the "clearfix"</summary>
-  <p><code>float: right</code> is an old but very useful CSS trick. It pulls the image out to the right-hand side and lets the text in the neighbouring <code>div</code> flow around it like water round a rock.</p>
-  <p>The catch: a floated element no longer counts towards its parent's height, so it can spill out of its own box and overlap whatever comes next. This rule stops that:</p>
+  <summary>Extra detail: why there is a "clearfix"</summary>
+  <p>A floating picture doesn't count towards the height of the box around it. So it could poke out of the bottom and overlap whatever comes next. This small bit of style code stops that:</p>
   <pre><code>.image-text-section::after {
   content: "";
   display: block;
   clear: both;
 }</code></pre>
-  <p>It adds an invisible block at the end of the wrapper that refuses to sit beside any float. That forces the wrapper to grow tall enough to contain the picture. It is called a "clearfix", and you will see it in plenty of CSS.</p>
+  <p>It adds an invisible strip at the very end of the box that refuses to sit beside a floating picture. That forces the box to grow tall enough to hold the picture. Web designers call this a "clearfix".</p>
 </details>

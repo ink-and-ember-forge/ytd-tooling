@@ -19,9 +19,9 @@ import { getPref, setPref } from "./storage.js";
 import { openPopout, closePopout, postDoc, isPoppedOut, onPopoutChange, setResender } from "./popout.js";
 
 export const DEVICES = [
-  { id: "desktop", label: "Desktop", width: 1000, shown: 616, hint: "page column, about 600px wide" }, // 600px column + the preview's 8px margins
-  { id: "tablet", label: "Tablet", width: 640 }, // between the 576px and 768px breakpoints
-  { id: "phone", label: "Phone", width: 375 },
+  { id: "desktop", label: "Desktop", width: 1000, shown: 616, hint: "how it looks on a computer" }, // 600px column + the preview's 8px margins
+  { id: "tablet", label: "Tablet", width: 640, hint: "how it looks on a tablet" }, // between the 576px and 768px breakpoints
+  { id: "phone", label: "Phone", width: 375, hint: "how it looks on a phone" },
 ];
 
 let device = DEVICES.find((d) => d.id === getPref("device", "desktop")) || DEVICES[0];
@@ -61,7 +61,7 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
     <div class="card-head">
       <h3>Live preview <span class="preview-hint">· click anything to edit it</span></h3>
       <div class="card-tools">
-        <button type="button" class="xray-btn" aria-pressed="false" hidden title="Number and outline every part of the block, then hover one to see what it does">🔍 X-ray</button>
+        <button type="button" class="xray-btn" aria-pressed="false" hidden title="Puts a number on each part of the block. Hover over a number to see what that part does.">🔍 X-ray</button>
         <div class="device-toggle" role="group" aria-label="Preview width"></div>
         <button type="button" class="popout-btn" title="Open the preview in its own window (for a second screen)">⧉ Pop out</button>
       </div>
@@ -73,7 +73,7 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
         <button type="button" class="primary-btn popout-return">Bring it back here</button>
       </div>
     </div>
-    <p class="clip-note" hidden>↔ This pane is narrower than the page, so the preview scrolls sideways at true size. Drag the divider to widen it.</p>`;
+    <p class="clip-note" hidden></p>`;
   const stage = el.querySelector(".preview-stage");
   const page = el.querySelector(".preview-page");
   const clipNote = el.querySelector(".clip-note");
@@ -103,6 +103,11 @@ export function createPreview(title, { resolve, onPick, xray } = {}) {
     frame.style.width = device.width + "px";
     // Say so when part of the page is off to the side, since the scrollbar may be hidden.
     clipNote.hidden = !(stage.scrollWidth > stage.clientWidth + 1);
+    const split = el.closest(".panel") && el.closest(".panel").querySelector(".panel-split");
+    const hasDivider = !!split && getComputedStyle(split).display !== "none"; // the divider is hidden on narrow screens
+    clipNote.textContent = hasDivider
+      ? "↔ The preview is wider than this space, so you can scroll sideways to see all of it. Drag the divider to give it more room."
+      : "↔ The preview is wider than your screen, so you can scroll sideways to see all of it. Try the Phone button to see the small-screen version.";
   }
 
   // ---- X-ray: numbered chips over each explained part -------------------------------

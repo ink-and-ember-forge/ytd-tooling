@@ -8,22 +8,22 @@ export default {
   tabLabel: "Table",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["table-scroll"] },
-  description: "A data table in the template's look: a themed header row and thin dividers, or striped rows. It sits in a box that scrolls sideways on a phone, so a wide table never breaks the page. Cells are plain text.",
+  description: "A table with rows and columns, styled to match the rest of your page. Choose thin lines between rows, or striped rows. On a phone, a wide table scrolls sideways so it never breaks the page. The boxes hold plain text only.",
   fields: [
-    { type: "text", id: "caption", label: "Caption (shown above the table; also names the scrolling box for screen readers)", placeholder: "e.g. Preceptorship support by band" },
-    { type: "select", id: "style", label: "Rows", default: "light",
+    { type: "text", id: "caption", label: "Caption", placeholder: "e.g. Preceptorship support by band", help: "A short title that goes above the table. It also helps people who use a screen reader." },
+    { type: "select", id: "style", label: "Row style", default: "light",
       options: [
-        { value: "light", label: "Light: dividers between rows (default)" },
-        { value: "striped", label: "Striped: every other row tinted" }
+        { value: "light", label: "Plain: thin lines between rows (default)" },
+        { value: "striped", label: "Striped: every other row has a light colour" }
       ] },
-    { type: "checkbox", id: "headerRow", label: "The first row is a header", default: true },
-    { type: "checkbox", id: "headerCol", label: "The first column is a header (each row starts with a label)", default: false },
-    { type: "table-grid", id: "cells", label: "Table content", defaultRows: 3, defaultCols: 3 },
+    { type: "checkbox", id: "headerRow", label: "The first row is a heading row (it holds the column titles)", default: true },
+    { type: "checkbox", id: "headerCol", label: "The first column is a heading column (each row starts with a label)", default: false },
+    { type: "table-grid", id: "cells", label: "Your table", help: "Type into the boxes. Use “+ Add row” and “+ Add column” if you need more. Empty rows at the bottom and empty columns on the right are left out.", defaultRows: 3, defaultCols: 3 },
   ],
   warnings: (values) => {
     const w = [];
-    if (!rowsOf(values).length) w.push("Type something into the table, so nothing was generated.");
-    else if (!(values.caption || "").trim()) w.push("Add a caption: it is what a screen reader announces for the scrolling box, and it tells every reader what the table is.");
+    if (!rowsOf(values).length) w.push("Nothing to generate yet. Type something into the table.");
+    else if (!(values.caption || "").trim()) w.push("Add a caption. It tells every reader what the table is, and screen readers read it out.");
     return w;
   },
   generateHTML: (values) => {

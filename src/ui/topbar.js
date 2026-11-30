@@ -30,7 +30,7 @@ export function initTopbar() {
   onSaved((ok) => {
     status.textContent = ok
       ? "Saved in this browser at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + "."
-      : "Couldn't save in this browser (storage is blocked or full). Use Save project to a file.";
+      : "Couldn't save in this browser. Use “Save project to a file” so you don't lose your work.";
   });
 
   document.getElementById("save-project-btn").addEventListener("click", () => {
@@ -50,7 +50,7 @@ export function initTopbar() {
   });
 
   document.getElementById("reset-all-btn").addEventListener("click", () => {
-    if (!confirm("Clear every block's form and start again? Save the project to a file first if you might need it.")) return;
+    if (!confirm("Clear everything and start again? This empties every block. If you might want your work back, click Cancel and use “Save project to a file” first.")) return;
     clearAll();
     location.reload();
   });

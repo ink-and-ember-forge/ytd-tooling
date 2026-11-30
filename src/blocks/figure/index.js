@@ -8,16 +8,16 @@ export default {
   tabLabel: "Figure",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["figure-block"] },
-  description: "One image across the full width of the content column, with an optional caption. For a chart, diagram or table that has to be readable. Pictures that sit beside text belong in Text around media, which floats them small.",
+  description: "One big picture that fills the width of the page, with a caption under it if you want one. Good for charts and diagrams that people need to read. For small pictures next to your text, use Text around media instead.",
   fields: [
-    { type: "text", id: "imageUrl", label: "Image URL", placeholder: "https://..." },
-    { type: "text", id: "imageAlt", label: "Alt text (describe what the figure shows)", placeholder: "e.g. Radar chart of the six leadership domains" },
-    { type: "text", id: "caption", label: "Caption (optional)", placeholder: "Shown under the image" },
+    { type: "text", id: "imageUrl", label: "Image web address (URL)", placeholder: "https://..." },
+    { type: "text", id: "imageAlt", label: "Alt text (say what the picture shows)", help: "Alt text is a short description for people who can’t see the picture. For a chart, say the main point.", placeholder: "e.g. Radar chart of the six leadership domains" },
+    { type: "text", id: "caption", label: "Caption (optional)", placeholder: "Shown under the picture" },
   ],
   warnings: (values) => {
     const w = [];
-    if (!(values.imageUrl || "").trim()) w.push("Add an image URL, so nothing was generated.");
-    else if (!(values.imageAlt || "").trim()) w.push("A figure is informative, so it needs alt text that says what it shows. Without it a screen reader user gets nothing from it.");
+    if (!(values.imageUrl || "").trim()) w.push("Nothing to generate yet. Add an image web address.");
+    else if (!(values.imageAlt || "").trim()) w.push("Add alt text that says what the picture shows. Without it, people who use a screen reader get nothing from this picture.");
     return w;
   },
   generateHTML: (values) => {

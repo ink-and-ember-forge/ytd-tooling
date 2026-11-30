@@ -9,14 +9,14 @@ export default {
   tabLabel: "Accordion",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["accordion"] },
-  description: "A stack of expandable items — only one open at a time. This block only builds the structure (titles + correctly-linked ids); the content inside each panel is left as a placeholder for you to fill in — paste generated content from another tab, or write it directly.",
+  description: "A list of titles that open and close when you click them. Click a title and a box opens underneath it with more information. Open another one and the first closes. This block makes the titles and the opening and closing. You add the words inside each box yourself: paste them in from another tab, or type them in.",
   fields: [
-    { type: "text", id: "groupName", label: "Group name (used to build a readable id — leave blank to fall back to a random id)", placeholder: "e.g. Digital literacy resources" },
-    { type: "select", id: "level", label: "Heading level (one below the heading this accordion sits under: h3 under an h2, h4 under an h3)", default: "h3",
+    { type: "text", id: "groupName", label: "Group name (optional)", placeholder: "e.g. Digital literacy resources", help: "It only gives your accordion a name that is easy to read in the code. It doesn’t change how it looks or works. If you’re not sure, leave it blank." },
+    { type: "select", id: "level", label: "Heading level", default: "h3", help: "Pick the level that comes right after the heading above this accordion. If that heading is an h2, choose h3. If you’re not sure, leave it as h3.",
       options: [
-        { value: "h3", label: "h3 (accordion sits under an h2) (default)" },
-        { value: "h4", label: "h4 (accordion sits under an h3)" },
-        { value: "h5", label: "h5 (accordion sits under an h4)" }
+        { value: "h3", label: "h3: the heading above is an h2 (default)" },
+        { value: "h4", label: "h4: the heading above is an h3" },
+        { value: "h5", label: "h5: the heading above is an h4" }
       ] },
     { type: "bullet-list", id: "titles", label: "Item titles", defaultCount: 2,
       itemPlaceholder: "Item title", addLabel: "+ Add item" }

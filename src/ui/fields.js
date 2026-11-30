@@ -196,9 +196,9 @@ export function buildField(field) {
   else if (field.type === "media-picker") {
     const select = document.createElement("select");
     select.className = "media-type-select";
-    const typeOptions = [["image", "Image"], ["video", "Video embed"]];
-    if (field.allowOther) typeOptions.push(["other", "Another content block"]);
-    if (field.allowNone !== false) typeOptions.push(["none", "None"]);
+    const typeOptions = [["image", "Picture"], ["video", "YouTube video"]];
+    if (field.allowOther) typeOptions.push(["other", "Another block (you paste it in later)"]);
+    if (field.allowNone !== false) typeOptions.push(["none", "Nothing"]);
     typeOptions.forEach(([val, txt]) => {
       const o = document.createElement("option");
       o.value = val;
@@ -210,22 +210,22 @@ export function buildField(field) {
     const imageGroup = document.createElement("div");
     imageGroup.className = "subfield media-image-group";
     imageGroup.innerHTML = `
-      <label>Image URL</label>
+      <label>Image web address (URL)</label>
       <input type="text" class="media-image-url" placeholder="https://..." />
-      <label style="margin-top:0.6rem;">Alt text</label>
-      <input type="text" class="media-image-alt" placeholder="Leave blank for decorative images" />
-      <p class="field-help">Only describe the image if it's needed to understand the content. Purely decorative images should be left blank.</p>
-      ${field.allowSize ? `<label style="margin-top:0.6rem;">Image size</label>
+      <label style="margin-top:0.6rem;">Alt text (describe the picture)</label>
+      <input type="text" class="media-image-alt" placeholder="Leave blank if it’s just decoration" />
+      <p class="field-help">Alt text is a short description for people who can’t see the picture. If the picture is only decoration, leave it blank.</p>
+      ${field.allowSize ? `<label style="margin-top:0.6rem;">Picture size</label>
       <select class="media-image-size">
         <option value="standard">Standard</option>
-        <option value="large">Large (e.g. a badge or certificate graphic)</option>
+        <option value="large">Large (for a badge or certificate)</option>
       </select>` : ""}`;
     wrap.appendChild(imageGroup);
 
     const videoGroup = document.createElement("div");
     videoGroup.className = "subfield media-video-group";
     videoGroup.innerHTML = `
-      <label>YouTube URL or video ID</label>
+      <label>YouTube web address (URL) or video ID</label>
       <input type="text" class="media-video-url" placeholder="https://youtube.com/watch?v=... or the video ID" />`;
     wrap.appendChild(videoGroup);
 
@@ -304,9 +304,9 @@ export function buildField(field) {
           <span class="item-card-title">Button</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Label</label>
+        <label>Button text</label>
         <input type="text" class="btn-label" placeholder="e.g. Sign the pledge" />
-        <label style="margin-top:0.6rem;">URL</label>
+        <label style="margin-top:0.6rem;">Web address the button goes to (URL)</label>
         <input type="text" class="btn-url" placeholder="https://..." />
         <label style="margin-top:0.8rem; display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
           <input type="checkbox" class="btn-new-tab" style="width:auto;" checked />
@@ -329,7 +329,7 @@ export function buildField(field) {
   else if (field.type === "nav-card-items") {
     const styleField = document.createElement("div");
     styleField.className = "field";
-    styleField.innerHTML = `<label>Card style</label>`;
+    styleField.innerHTML = `<label>Card style (the same for every card in the row)</label>`;
     const styleSelect = document.createElement("select");
     styleSelect.className = "navcard-style-select";
     [["standard", "Icon + description + button"], ["numbered", "Numbered heading + icon (no button)"]].forEach(([val, txt]) => {
@@ -372,21 +372,21 @@ export function buildField(field) {
           <span class="item-card-title">Card</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Icon image URL (transparent PNG — colours are part of the image itself)</label>
+        <label>Icon image web address (URL). Use a PNG with a see-through background.</label>
         <input type="text" class="navcard-icon-url" placeholder="https://..." />
-        <label style="margin-top:0.6rem;">Icon alt text</label>
-        <input type="text" class="navcard-icon-alt" placeholder="Usually blank — the text already says what it does" />
+        <label style="margin-top:0.6rem;">Alt text (describe the icon)</label>
+        <input type="text" class="navcard-icon-alt" placeholder="Usually blank, because the words already say it" />
         <div class="navcard-standard-fields">
           <label style="margin-top:0.6rem;">Description</label>
           <textarea class="navcard-description" rows="2" placeholder="Short, one or two lines"></textarea>
-          <label style="margin-top:0.6rem;">Button label</label>
+          <label style="margin-top:0.6rem;">Button text</label>
           <input type="text" class="navcard-button-label" placeholder="e.g. Understand it" />
         </div>
         <div class="navcard-numbered-fields" style="display:none;">
           <label style="margin-top:0.6rem;">Heading</label>
           <textarea class="navcard-heading" rows="2" placeholder="e.g. Agree direction and ensure alignment and commitment"></textarea>
         </div>
-        <label style="margin-top:0.6rem;">Link URL (the button in standard style, the whole card in numbered style)</label>
+        <label style="margin-top:0.6rem;">Web address to link to (URL). In style one it goes on the button. In style two it goes on the whole card.</label>
         <input type="text" class="navcard-url" placeholder="https://..." />
         <label style="margin-top:0.8rem; display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
           <input type="checkbox" class="navcard-new-tab" style="width:auto;" />
@@ -424,23 +424,23 @@ export function buildField(field) {
           <span class="item-card-title">Card</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Image URL</label>
+        <label>Image web address (URL)</label>
         <input type="text" class="card-image-url" placeholder="https://..." />
-        <label style="margin-top:0.6rem;">Image alt text</label>
-        <input type="text" class="card-image-alt" placeholder="Leave blank for decorative images" />
+        <label style="margin-top:0.6rem;">Alt text (describe the picture)</label>
+        <input type="text" class="card-image-alt" placeholder="Leave blank if it’s just decoration" />
         <label style="margin-top:0.6rem;">Title</label>
         <input type="text" class="card-title" placeholder="Resource title" />
-        <label style="margin-top:0.6rem;">Link URL</label>
+        <label style="margin-top:0.6rem;">Web address to link to (URL)</label>
         <input type="text" class="card-link-url" placeholder="https://..." />
         <label style="margin-top:0.8rem; display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
           <input type="checkbox" class="card-new-tab" style="width:auto;" checked />
           Open in a new tab
         </label>
-        <label style="margin-top:0.6rem;">Type</label>
+        <label style="margin-top:0.6rem;">Type (for example Video or PDF)</label>
         <input type="text" class="card-type" placeholder="e.g. Video, Publication, Course" />
         <label style="margin-top:0.6rem;">File type and size (optional)</label>
         <input type="text" class="card-file-info" placeholder="e.g. PDF, 21.5MB — leave blank to omit" />
-        <label style="margin-top:0.6rem;">Duration / length (optional)</label>
+        <label style="margin-top:0.6rem;">How long it takes (optional)</label>
         <input type="text" class="card-duration" placeholder="e.g. 36 Minutes, Long Read — leave blank to omit" />`;
       itemsContainer.appendChild(card);
       wireItem(itemsContainer, card);
@@ -470,18 +470,18 @@ export function buildField(field) {
           <span class="item-card-title">Item</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
-        <label>Icon image URL</label>
+        <label>Icon image web address (URL)</label>
         <input type="text" class="icon-url" placeholder="https://..." />
-        <label style="margin-top:0.6rem;">Icon alt text</label>
-        <input type="text" class="icon-alt" placeholder="Leave blank for decorative images" />
-        <label style="margin-top:0.6rem;">Label</label>
+        <label style="margin-top:0.6rem;">Alt text (describe the icon)</label>
+        <input type="text" class="icon-alt" placeholder="Leave blank if it’s just decoration" />
+        <label style="margin-top:0.6rem;">Text under the icon</label>
         <input type="text" class="icon-label" placeholder="Shown under the icon" />
         <label style="margin-top:0.8rem; display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
           <input type="checkbox" class="separate-image-toggle" style="width:auto;" />
-          Use a separate image in the content panel
+          Use a different picture inside the panel that opens
         </label>
         <div class="subfield separate-image-group" style="display:none;">
-          <label>Content panel image URL</label>
+          <label>Panel picture web address (URL)</label>
           <input type="text" class="panel-image-url" placeholder="https://..." />
         </div>`;
       const checkbox = card.querySelector(".separate-image-toggle");
@@ -533,6 +533,16 @@ export function buildField(field) {
     addBtn.textContent = "+ Add item";
     addBtn.onclick = () => addItem();
     wrap.appendChild(addBtn);
+  }
+
+  if (field.help && field.type !== "checkbox") {
+    const help = document.createElement("p");
+    help.className = "field-help";
+    help.id = uniqueId("help");
+    help.textContent = field.help;
+    wrap.appendChild(help);
+    const control = wrap.querySelector("input, select");
+    if (control) control.setAttribute("aria-describedby", help.id);
   }
 
   associateLabels(wrap);

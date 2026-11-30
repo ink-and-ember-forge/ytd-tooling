@@ -14,19 +14,19 @@ export function createOutputPanel(block, { explainEl, onTab } = {}) {
   el.setAttribute("aria-label", "Generated code");
 
   const outputs = [
-    { key: "html", tab: "HTML", copy: "Copy HTML", heading: block.htmlOutputLabel || "HTML for this block — paste into .content-body" },
+    { key: "html", tab: "HTML", copy: "Copy HTML", heading: block.htmlOutputLabel || "Code for this block. Paste it into the main part of your page (.content-body)." },
   ];
   if (explainEl) outputs.push({ key: "explain", tab: "Explain", custom: explainEl });
   if (block.secondaryHTML) {
-    outputs.push({ key: "secondary", tab: "Contents entry", copy: "Copy entry", heading: block.secondaryHTML.label });
+    outputs.push({ key: "secondary", tab: "Contents list", copy: "Copy contents list", heading: block.secondaryHTML.label });
   }
   if (block.css) {
-    outputs.push({ key: "css", tab: "CSS", copy: "Copy CSS", heading: "CSS for this block — paste inside #page-container { ... }",
-      note: "Only styles this one block. It doesn't include the base page styling, which you already have from the Base CSS download." });
+    outputs.push({ key: "css", tab: "CSS", copy: "Copy CSS", heading: "Style code (CSS) for this block. Paste it inside the #page-container { } part of your page's CSS.",
+      note: "This only styles this one block. The styles for the rest of the page come from the Base CSS you already pasted in." });
   }
   if (block.js) {
-    outputs.push({ key: "js", tab: "JS", copy: "Copy JS", heading: "JS for this block — paste inside the Base JS script block",
-      note: "Doesn't include its own <script> tags: add it inside the script block from Base JS, not as a separate one. Only needed once even if this block appears several times on the page." });
+    outputs.push({ key: "js", tab: "JS", copy: "Copy JS", heading: "Behaviour code (JS) for this block. Paste it inside the script that came with your Base JS.",
+      note: "Don't add your own <script> tags. Paste this inside the script you already have from Base JS. You only need it once, even if you use this block many times on a page." });
   }
 
   // The header's Copy button stays in reach even when the code is collapsed away, so the
@@ -93,7 +93,7 @@ export function createOutputPanel(block, { explainEl, onTab } = {}) {
   // Collapsed state is shared by every block and remembered.
   headCopy.addEventListener("click", async () => {
     try { await copyToClipboard(areas[current.key].value, headCopy); toast(`${current.tab} copied`); }
-    catch (e) { toast("Couldn't copy. Open the code and press Ctrl+C."); }
+    catch (e) { toast("Couldn't copy. Click inside the code box, press Ctrl+A to select it all, then press Ctrl+C."); }
     // copyToClipboard puts back the label it found; if the tab changed meanwhile, that label is stale.
     setTimeout(() => { if (!headCopy.classList.contains("copied")) headCopy.textContent = current.copy || headCopy.textContent; }, 1600);
   });

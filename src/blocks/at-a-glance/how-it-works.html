@@ -1,15 +1,20 @@
-<p>Think of this like the little summary box you sometimes see at the top of a recipe, before the actual steps — a quick "here's what you're getting" before the reader dives into the page.</p>
-<h4>The HTML</h4>
-<p>It's just a box with a heading and a list:</p>
+<div class="guide-tldr">
+  <strong>In 30 seconds</strong>
+  <p>This is the little summary box at the top of the page. It gives readers the main points before they read the rest, like the short list at the top of a recipe.</p>
+</div>
+
+<h4>The code</h4>
+<p>It is just a box with a heading and a list of bullet points:</p>
 <pre><code>&lt;div id="at-a-glance"&gt;
-  &lt;h3 id="at-a-glance-heading"&gt;At a glance&lt;/h3&gt;
+  &lt;h2 id="at-a-glance-heading"&gt;At a glance&lt;/h2&gt;
   &lt;ul&gt;
     &lt;li&gt;Your bullet point&lt;/li&gt;
   &lt;/ul&gt;
 &lt;/div&gt;</code></pre>
-<p>The heading text "At a glance" never changes, so the tool writes it for you — one less thing to type or accidentally misspell. Each &lt;li&gt; is one bullet; add or remove as many as you like in the form and the tool builds the list to match.</p>
-<h4>The CSS</h4>
-<p><code>id="at-a-glance"</code> is how the CSS finds this exact box to give it its grey background and the coloured line underneath (the page's main colour). <code>border-radius: 20px 20px 0 0</code> means "round the top-left and top-right corners, leave the bottom two square" — that's why it looks like a rounded card sitting on a flat base.</p>
-<p><code>li + li { margin-top: 10px; }</code> means "add a gap above any bullet that comes right after another bullet" — the <code>+</code> is CSS-speak for "the one right after". That's why the first bullet sits flush at the top, but every bullet after it gets a bit of breathing room.</p>
-<h4>On mobile</h4>
-<p><code>order: 2</code> is like a seating chart that only applies on small screens — it tells this box "you're in seat 2" so it lands in the right spot (title, then this box, then the table of contents, then everything else) even though the actual HTML order underneath never changes.</p>
+<p>The heading always says "At a glance", so the builder writes it for you. That is one less thing to type or spell wrong. Each <code>&lt;li&gt;</code> is one bullet point. Add or remove bullets in the form and the builder changes the list to match.</p>
+
+<h4>How it looks</h4>
+<p>The box gets its grey background and the coloured line underneath from the style code (CSS). The top corners are rounded and the bottom ones are square, so it looks like a card sitting on a flat base. Each bullet after the first gets a small gap above it, so the list isn't squashed.</p>
+
+<h4>On a phone</h4>
+<p>On small screens the page puts things in this order: the page title, this box, the contents list, then everything else. The order in the code doesn't change. Only the way it is shown does.</p>

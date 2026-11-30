@@ -11,9 +11,9 @@
   "blocks": {
     "section": {
       "label": "Section",
-      "description": "Start here for every new bit of content — wraps it in a properly-idd <section> with its heading, and generates the matching table-of-contents entry at the same time, so those two ids can never drift apart.",
-      "htmlOutputLabel": "HTML for this section — paste into .content-body, then paste other blocks' content where marked",
-      "secondaryLabel": "Table of contents entry — paste inside &lt;nav id=\"table-of-contents\"&gt;",
+      "description": "Start here for every new part of your page. It makes a section with a title, and a matching link for the contents list at the top of the page. The two always match, so the link always goes to the right place.",
+      "htmlOutputLabel": "Code for this section. Paste it into the main part of your page (.content-body). Then paste your other blocks where it says “Content goes here”.",
+      "secondaryLabel": "Contents list entry. Paste it inside the <nav id=\"table-of-contents\"> part of your page (the contents list at the top).",
       "fields": [
         {
           "type": "text",
@@ -25,12 +25,12 @@
           "type": "checkbox",
           "id": "tightHeading",
           "label": "This section comes directly below the page title",
-          "help": "Tick this for the first section on a page that has no At a glance box. It closes the large gap between the page title and this heading."
+          "help": "Tick this if this is the first section and there is no “At a glance” box above it. It removes the big gap under the page title."
         }
       ],
       "css": null,
       "js": null,
-      "guide": "<p>Think of this as starting a new chapter in a book — before you write anything, you give the chapter a title, add it to the contents page at the front, and set up a blank page for it to live on. That's exactly what this does, in one go.</p> <h4>The HTML — two pieces, two destinations</h4> <p>This is the one block that produces two separate outputs, because a table of contents entry and the actual section live in two different places on the page. The section wrapper:</p> <pre><code>&lt;section id=\"putting-into-practice\"&gt; &lt;h2&gt;Putting into practice&lt;/h2&gt; (content goes here) &lt;/section&gt;</code></pre> <p>...and, separately, the matching table of contents entry:</p> <pre><code>&lt;li&gt;&lt;a href=\"#putting-into-practice\" class=\"toc-link\"&gt;Putting into practice&lt;/a&gt;&lt;/li&gt;</code></pre> <p>Notice the id (<code>putting-into-practice</code>) and the link's <code>href</code> are exactly the same text — that's what makes clicking the table of contents entry actually jump down to this section. Both get built from the same title you type, once, so there's no way for them to quietly drift apart the way hand-typed ids sometimes do.</p> <h4>The \"directly below the page title\" tick box</h4> <p>Headings normally keep a generous gap above them. That's right between sections, but when the very first section sits straight under the page title (a page with no At a glance box) the gap looks too big. Ticking the box adds <code>class=\"tight-heading\"</code> to the heading, and the Base CSS pulls it up. Leave it unticked for every other section, and for pages that do have an At a glance box.</p> <h4>Where the other blocks fit in</h4> <p>The comment in the middle — <code>&lt;!-- Content goes here --&gt;</code> — is where you paste whatever you build on the other tabs: an image-text-section, an accordion, at-a-glance, anything. One section can hold more than one block if the content calls for it; just paste them one after another in place of the comment.</p> <h4>Why there's no CSS output for this one</h4> <p>Unlike every other tab, this block doesn't need its own CSS — spacing, scroll behaviour and heading styles for sections are already part of the Base CSS every page starts with, so there's nothing extra to add.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Think of starting a new chapter in a book. You give the chapter a title, add it to the contents page at the front, and set up a blank page for the chapter to go on. This block does all of that in one go.</p> </div> <h4>Two pieces of code, for two places</h4> <p>This is the only block that gives you two pieces of code. The section itself goes in one place on the page, and its link in the contents list goes in another.</p> <p>The section:</p> <pre><code>&lt;section id=\"putting-into-practice\"&gt; &lt;h2&gt;Putting into practice&lt;/h2&gt; (content goes here) &lt;/section&gt;</code></pre> <p>The contents list entry:</p> <pre><code>&lt;li&gt;&lt;a href=\"#putting-into-practice\" class=\"toc-link\"&gt;Putting into practice&lt;/a&gt;&lt;/li&gt;</code></pre> <p>Look at <code>putting-into-practice</code>. It is the same in both places. That is what makes the link jump to the right section. The builder makes both from the one title you type, so they can never end up different.</p> <h4>The \"directly below the page title\" box</h4> <p>Headings normally have a big gap above them. That looks right between sections. But if the very first section sits straight under the page title, the gap looks too big. Tick the box and the gap shrinks. Leave it unticked for every other section, and for any page that has an \"At a glance\" box.</p> <h4>Where your other blocks go</h4> <p>The note in the middle, <code>&lt;!-- Content goes here --&gt;</code>, is where you paste whatever you make on the other tabs: an accordion, some buttons, anything. A section can hold more than one block. Just paste them one after another in place of the note.</p> <h4>Why there is no CSS tab</h4> <p>Sections don't need extra style code. The spacing and heading styles are already in the Base CSS that every page starts with.</p>",
       "variants": {
         "basic": {
           "html": "<section id=\"putting-into-practice\">\n  <h2>Putting into practice</h2>\n\n  <!-- Content goes here -->\n\n</section>",
@@ -51,7 +51,7 @@
     },
     "nav-cards": {
       "label": "Navigation cards",
-      "description": "A row of cards, two styles available: icon + description + button (only the button is clickable, unlike resource-cards), or numbered heading + plain icon with no button at all. Choose the style once — it applies to every card in the row.",
+      "description": "A row of cards that send people to other pages. Pick one of two styles for the whole row. Style one has an icon, a few words and a button, and only the button can be clicked. Style two has a numbered heading and an icon, with no button, and the whole card can be clicked.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
@@ -64,7 +64,7 @@
       ],
       "css": "  .nav-cards-grid {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 1.5rem;\n\n    @media (max-width: 768px) {\n      grid-template-columns: 1fr;\n    }\n  }\n\n  /* Auto-fits 185–210px cards, wrapping as needed. */\n  .nav-cards-grid.nav-cards-grid--numbered {\n    grid-template-columns: repeat(auto-fit, minmax(185px, 210px));\n    justify-content: center;\n\n    @media (max-width: 768px) {\n      grid-template-columns: 1fr;\n    }\n  }\n\n  .nav-card {\n    background-color: var(--secondary-colour);\n    border-top: 6px solid var(--primary-colour);\n    border-radius: 0 0 10px 10px;\n    padding: 1.75rem 1.5rem;\n    text-align: left;\n    /* A column, so the button sits at the bottom of every card in a row (the grid makes them equal height)\n       however many lines the description takes. Where subgrid is supported, the icon, description and button\n       rows are shared by the cards in a row, so the buttons also start at the same height and are equally tall\n       when a label wraps. */\n    display: flex;\n    flex-direction: column;\n\n    @supports (grid-template-rows: subgrid) {\n      &:not(.nav-card--numbered) {\n        display: grid;\n        grid-template-rows: subgrid;\n        grid-row: span 3;\n        row-gap: 0;\n\n        /* The button fills its (shared) row, so every button in a row is as tall as the tallest label. */\n        .nav-card__button {\n          margin-top: 0;\n          display: flex;\n          align-items: center;\n          justify-content: center;\n        }\n      }\n    }\n\n    .nav-card__icon {\n      width: 76px;\n      height: 76px;\n      border-radius: 50%;\n      background-color: var(--primary-colour);\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      margin: 0 auto 1.25rem;\n\n      img {\n        width: 34px;\n        height: 34px;\n        display: block;\n      }\n    }\n\n    p {\n      margin: 0 0 1.25rem;\n      color: var(--card-text-colour);\n      font-weight: 500;\n    }\n\n    .nav-card__button {\n      display: block;\n      margin-top: auto;\n      width: 100%;\n      text-align: center;\n      background: var(--primary-colour);\n      color: var(--text-on-primary) !important;\n      font-weight: 700;\n      text-decoration: none !important;\n      padding: 0.6rem 2rem;\n      border-radius: 15px;\n\n      &:hover {\n        background: color-mix(in srgb, var(--primary-colour), black 15%);\n        text-decoration: none;\n      }\n    }\n\n    /* The whole numbered card is the link (a stretched link), so ring the card, not the empty link. */\n    &:has(> .stretched-link:focus-visible) {\n      outline: 3px solid var(--focus-ring-colour);\n      outline-offset: 3px;\n    }\n\n    &.nav-card--numbered {\n      display: flex;\n      flex-direction: column;\n      position: relative;\n      cursor: pointer;\n      transition: transform 0.2s, box-shadow 0.2s;\n      max-width: 210px;\n      min-width: 185px;\n      padding: 16px;\n\n      &:hover {\n        transform: translateY(-3px);\n        box-shadow: 0 8px 16px color-mix(in srgb, var(--shadow-colour) 15%, transparent);\n      }\n\n      h3 {\n        font-size: 16px;\n        font-weight: 700;\n        color: var(--card-text-colour);\n        margin: 0;\n      }\n\n      .nav-card__number {\n        color: var(--primary-colour);\n      }\n\n      .nav-card__icon-plain {\n        margin-top: auto;\n        padding-top: 1.5rem;\n\n        img {\n          width: 78px;\n          height: 78px;\n          object-fit: contain;\n          display: block;\n        }\n      }\n\n      @media (max-width: 768px) {\n        flex-direction: row;\n        align-items: center;\n        max-width: none;\n        min-width: 0;\n\n        h3 {\n          flex: 1;\n        }\n\n        .nav-card__icon-plain {\n          margin-top: 0;\n          padding-top: 0;\n          margin-left: 1rem;\n          flex-shrink: 0;\n        }\n      }\n    }\n  }",
       "js": null,
-      "guide": "<p>Two styles live in this one block, chosen once for the whole row via \"Card style\":</p> <h4>Style 1 — Icon + description + button</h4> <p>Three (or however many) signposts side by side — an icon, a line explaining what's over there, and a button to actually go. The important bit: only the button is clickable, not the whole card — unlike resource-cards, where the entire card is one big link.</p> <pre><code>&lt;div class=\"nav-card\"&gt; &lt;div class=\"nav-card__icon\"&gt; &lt;img src=\"...\" alt=\"\" /&gt; &lt;/div&gt; &lt;p&gt;Learn what compassionate leadership means&lt;/p&gt; &lt;a href=\"...\" class=\"nav-card__button\"&gt;Understand it&lt;/a&gt; &lt;/div&gt;</code></pre> <p>Notice the &lt;img&gt; and the &lt;a&gt; button are separate elements, not nested inside one another — that's the structural difference from resource-cards, where the whole card is one clickable link. Here, clicking the icon or the description text does nothing; only the button is an actual link.</p> <h4>The circle behind the icon (style 1 only)</h4> <p>The coloured circle isn't part of the icon image at all — it's plain CSS, a box made perfectly round with <code>border-radius: 50%</code>, filled with the page's main colour, with the icon centred inside it using flexbox. That's why the icon itself needs to be a <strong>transparent PNG</strong>: the coloured circle is the actual background, showing through wherever the icon image is transparent. A white-icon-on-transparent-background PNG is what makes this look right — a PNG with its own solid background would show up as an ugly box over the circle instead of blending in.</p> <h4>New tab, off by default (style 1 only)</h4> <p>Unlike buttons and resource-cards (which default to opening in a new tab), this block defaults to the <strong>same</strong> tab — matching the reference design, where these are meant to feel like in-site navigation rather than links out to something external. Ticking the box adds <code>target=\"_blank\"</code> and the little arrow icon, same as everywhere else.</p> <h4>Style 2 — Numbered heading + plain icon</h4> <p>No visible button — but the whole card is clickable, using the same trick as resource-cards.</p> <pre><code>&lt;div class=\"nav-card nav-card--numbered\"&gt; &lt;a href=\"...\" class=\"stretched-link\" aria-label=\"...\"&gt;&lt;/a&gt; &lt;h3&gt;&lt;span class=\"nav-card__number\"&gt;1.&lt;/span&gt; Agree direction and ensure alignment and commitment&lt;/h3&gt; &lt;div class=\"nav-card__icon-plain\"&gt; &lt;img src=\"...\" alt=\"\" /&gt; &lt;/div&gt; &lt;/div&gt;</code></pre> <p>That empty <code>&lt;a class=\"stretched-link\"&gt;</code> has no visible content of its own — <code>stretched-link</code> is what invisibly expands its clickable area to cover the entire card, the same way resource-cards works. The <code>aria-label</code> is filled in automatically from the heading text, so a screen reader still announces something meaningful even though there's no visible link text to read. Hovering the card lifts it slightly and adds a shadow (matching the lift effect used on resource cards and icon-toggle triggers), and the cursor switches to a pointer — both there specifically to signal \"this whole box is clickable\" even though nothing looks like a traditional button.</p> <p>Two more things worth knowing: the icon here has <strong>no coloured circle behind it</strong> — these icons are already full-colour transparent PNGs with their own colours baked in, so no CSS circle is needed or wanted. And numbering is automatic (a checkbox, on by default) rather than typed — the number is based on each card's position, so reordering or removing a card never leaves you with \"1, 3, 4\" or a stale number stuck on the wrong card.</p> <h4>How the icon always sits at the bottom</h4> <p><code>margin-top: auto</code> on the icon's wrapper is a neat flexbox trick — inside a flex column, an automatic margin greedily eats up all the leftover space above it, pushing everything after it to the very bottom of the box. That's what keeps the icons lined up at the bottom of every card even when headings run to different lengths.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>A row of cards that work like signposts. They send people to other pages. There are two styles. You pick one with \"Card style\", and it applies to every card in the row.</p> </div> <h4>Style one: icon, words and a button</h4> <p>Each card has an icon, a line saying what is over there, and a button to go there. Only the button can be clicked. Clicking the icon or the words does nothing. This is different from Resource cards, where the whole card is one big link.</p> <pre><code>&lt;div class=\"nav-card\"&gt; &lt;div class=\"nav-card__icon\"&gt; &lt;img src=\"...\" alt=\"\" /&gt; &lt;/div&gt; &lt;p&gt;Learn what compassionate leadership means&lt;/p&gt; &lt;a href=\"...\" class=\"nav-card__button\"&gt;Understand it&lt;/a&gt; &lt;/div&gt;</code></pre> <h4>The coloured circle behind the icon (style one only)</h4> <p>The circle isn't part of your picture. The page draws it in the page's main colour, and puts your icon on top. That is why the icon needs to be a PNG with a see-through background. The colour shows through the see-through parts. A white icon works best. A picture with its own solid background would show up as an ugly box on top of the circle.</p> <h4>\"Open in a new tab\" is off by default (style one only)</h4> <p>These cards are meant to feel like moving around your own site, so they open in the same tab. If you tick the box, the link opens in a new tab and a little arrow icon appears.</p> <h4>Style two: numbered heading and icon</h4> <p>There is no button, but the whole card can be clicked.</p> <pre><code>&lt;div class=\"nav-card nav-card--numbered\"&gt; &lt;a href=\"...\" class=\"stretched-link\" aria-label=\"...\"&gt;&lt;/a&gt; &lt;h3&gt;&lt;span class=\"nav-card__number\"&gt;1.&lt;/span&gt; Agree direction and ensure alignment and commitment&lt;/h3&gt; &lt;div class=\"nav-card__icon-plain\"&gt; &lt;img src=\"...\" alt=\"\" /&gt; &lt;/div&gt; &lt;/div&gt;</code></pre> <p>The empty link <code>&lt;a class=\"stretched-link\"&gt;</code> has no words of its own. The \"stretched-link\" class makes it grow invisibly to cover the whole card. The builder fills in its spoken label from the heading, so screen readers still say something useful.</p> <p>When you hover over a card, it lifts up a little, throws a shadow, and the mouse pointer turns into a hand. This is to show that the whole card can be clicked, even though nothing looks like a button.</p> <p>The icons here have no coloured circle. They should be full-colour pictures with a see-through background.</p> <p>The numbers are added for you (a tick box, on by default). They follow the order of the cards, so if you move or remove a card you never end up with \"1, 3, 4\".</p> <details> <summary>Extra detail: how the icons line up along the bottom</summary> <p><code>margin-top: auto</code> on the icon's box tells it to push itself as far down as it can. So every icon sits at the bottom of its card, even when some headings are longer than others.</p> </details>",
       "variants": {
         "standard": {
           "html": "<div class=\"nav-cards-grid\">\n  <div class=\"nav-card\">\n    <div class=\"nav-card__icon\">\n      <img src=\"https://example.org/icon.png\" alt=\"\" />\n    </div>\n    <p>Learn what it means</p>\n    <a href=\"https://leadershipportal.heiw.wales/page\" class=\"nav-card__button\">Understand it</a>\n  </div>\n  <div class=\"nav-card\">\n    <div class=\"nav-card__icon\">\n      <img src=\"https://example.org/icon.png\" alt=\"\" />\n    </div>\n    <p>Learn what it means</p>\n    <a href=\"https://example.org/x\" class=\"nav-card__button\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Go external (opens in a new tab)\">Go external <i class=\"fa-solid fa-up-right-from-square button-icon\"></i></a>\n  </div>\n</div>",
@@ -85,21 +85,21 @@
           "html": "<div class=\"nav-cards-grid\">\n\n</div>",
           "secondary": null,
           "warnings": [
-            "Standard style needs a button label on at least one card, so nothing was generated. Button labels are separate from the numbered style's headings."
+            "Nothing to generate yet. Give at least one card some button text. Cards without button text are left out."
           ]
         },
         "numbered-empty": {
           "html": "<div class=\"nav-cards-grid nav-cards-grid--numbered\">\n\n</div>",
           "secondary": null,
           "warnings": [
-            "Numbered style needs a heading on at least one card, so nothing was generated. Headings are separate from the standard style's description and button label."
+            "Nothing to generate yet. Give at least one card a heading. Cards without a heading are left out."
           ]
         }
       }
     },
     "at-a-glance": {
       "label": "At-a-glance",
-      "description": "A short bulleted summary box that sits above the table of contents on the page.",
+      "description": "A short box of bullet points at the top of the page, above the contents list. It gives readers the main points at a glance.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
@@ -112,7 +112,7 @@
       ],
       "css": "  #at-a-glance {\n    background-color: var(--panel-background);\n    border-bottom: 4px solid var(--primary-colour);\n    border-radius: 20px 20px 0 0;\n    padding: 20px;\n\n    @media (max-width: 768px) {\n      order: 2;\n    }\n\n    #at-a-glance-heading {\n      margin-block: 0 10px;\n      font-size: 18px;\n      font-weight: bold;\n      color: var(--primary-colour);\n    }\n\n    ul {\n      margin-block: 0;\n\n      li + li {\n        margin-top: 10px;\n      }\n    }\n  }",
       "js": null,
-      "guide": "<p>Think of this like the little summary box you sometimes see at the top of a recipe, before the actual steps — a quick \"here's what you're getting\" before the reader dives into the page.</p> <h4>The HTML</h4> <p>It's just a box with a heading and a list:</p> <pre><code>&lt;div id=\"at-a-glance\"&gt; &lt;h3 id=\"at-a-glance-heading\"&gt;At a glance&lt;/h3&gt; &lt;ul&gt; &lt;li&gt;Your bullet point&lt;/li&gt; &lt;/ul&gt; &lt;/div&gt;</code></pre> <p>The heading text \"At a glance\" never changes, so the tool writes it for you — one less thing to type or accidentally misspell. Each &lt;li&gt; is one bullet; add or remove as many as you like in the form and the tool builds the list to match.</p> <h4>The CSS</h4> <p><code>id=\"at-a-glance\"</code> is how the CSS finds this exact box to give it its grey background and the coloured line underneath (the page's main colour). <code>border-radius: 20px 20px 0 0</code> means \"round the top-left and top-right corners, leave the bottom two square\" — that's why it looks like a rounded card sitting on a flat base.</p> <p><code>li + li { margin-top: 10px; }</code> means \"add a gap above any bullet that comes right after another bullet\" — the <code>+</code> is CSS-speak for \"the one right after\". That's why the first bullet sits flush at the top, but every bullet after it gets a bit of breathing room.</p> <h4>On mobile</h4> <p><code>order: 2</code> is like a seating chart that only applies on small screens — it tells this box \"you're in seat 2\" so it lands in the right spot (title, then this box, then the table of contents, then everything else) even though the actual HTML order underneath never changes.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>This is the little summary box at the top of the page. It gives readers the main points before they read the rest, like the short list at the top of a recipe.</p> </div> <h4>The code</h4> <p>It is just a box with a heading and a list of bullet points:</p> <pre><code>&lt;div id=\"at-a-glance\"&gt; &lt;h2 id=\"at-a-glance-heading\"&gt;At a glance&lt;/h2&gt; &lt;ul&gt; &lt;li&gt;Your bullet point&lt;/li&gt; &lt;/ul&gt; &lt;/div&gt;</code></pre> <p>The heading always says \"At a glance\", so the builder writes it for you. That is one less thing to type or spell wrong. Each <code>&lt;li&gt;</code> is one bullet point. Add or remove bullets in the form and the builder changes the list to match.</p> <h4>How it looks</h4> <p>The box gets its grey background and the coloured line underneath from the style code (CSS). The top corners are rounded and the bottom ones are square, so it looks like a card sitting on a flat base. Each bullet after the first gets a small gap above it, so the list isn't squashed.</p> <h4>On a phone</h4> <p>On small screens the page puts things in this order: the page title, this box, the contents list, then everything else. The order in the code doesn't change. Only the way it is shown does.</p>",
       "variants": {
         "basic": {
           "html": "<div id=\"at-a-glance\">\n  <h2 id=\"at-a-glance-heading\">At a glance</h2>\n  <ul>\n    <li>First point</li>\n    <li>Second &amp; &lt;third&gt;</li>\n  </ul>\n</div>",
@@ -123,20 +123,20 @@
     },
     "hero-text": {
       "label": "Hero text",
-      "description": "Sits just below at-a-glance and just above the first section — one rich text editor, same as elsewhere. The first paragraph you write is automatically rendered larger (1.25em); everything after it is normal size. No separate field for the opening line — the tool finds it for you.",
+      "description": "The first words your readers see. It goes under the “At a glance” box and above the first section. Just type like normal: your first paragraph automatically comes out bigger than the rest.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "rich-text",
           "id": "content",
-          "label": "Content",
-          "placeholder": "Write freely — the first paragraph is automatically styled larger..."
+          "label": "Your text",
+          "placeholder": "Start typing. Your first paragraph will come out bigger than the rest."
         }
       ],
       "css": "  .hero-text {\n    .hero-text__intro {\n      font-size: 1.25em;\n    }\n  }",
       "js": null,
-      "guide": "<p>The bit of writing that greets the reader right after the summary box — one editor, write it exactly like any other rich text field. The only special thing about this block is what happens automatically to whatever paragraph comes first.</p> <h4>Write normally — the sizing takes care of itself</h4> <p>You don't tell the tool which paragraph is the \"opening\" one, and there's no separate box for it. As you type, the tool looks at your finished content and finds the very first paragraph, wherever it is, and marks it:</p> <pre><code>&lt;p class=\"hero-text__intro\"&gt;Your opening sentence.&lt;/p&gt; &lt;p&gt;Everything else, at normal size.&lt;/p&gt;</code></pre> <p>The size (1.25em, a quarter bigger than normal text) lives on that <code>hero-text__intro</code> class in the CSS, not on the text itself — so it's <strong>always</strong> applied to whatever the first paragraph turns out to be, structurally guaranteed, rather than depending on someone remembering to size it themselves every time they write one of these.</p> <h4>Everything else</h4> <p>This is the exact same rich text editor used elsewhere in the tool (headings, bold, italic, lists, links) — full flexibility. The only thing that's different about the output is that one added class on the first paragraph.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>This is the opening text of your page. It goes under the \"At a glance\" box. Just type like normal. Your first paragraph automatically comes out bigger than the rest, so it stands out as the introduction.</p> </div> <h4>You don't have to do anything special</h4> <p>There is no separate box for the opening line. The builder finds your first paragraph and marks it:</p> <pre><code>&lt;p class=\"hero-text__intro\"&gt;Your opening sentence.&lt;/p&gt; &lt;p&gt;Everything else, at normal size.&lt;/p&gt;</code></pre> <p>The bigger size (a quarter bigger than normal) belongs to that mark in the style code, not to your words. So whichever paragraph comes first is always the big one.</p> <h4>Everything else</h4> <p>This is the same text editor as in the other blocks. You can use headings, bold, italics, lists and links. The only difference is the mark on the first paragraph.</p>",
       "variants": {
         "basic": {
           "html": "<div class=\"hero-text\">\n  <p class=\"hero-text__intro\">Opening <strong>paragraph</strong> with a <a href=\"https://example.org\" target=\"_blank\" rel=\"noopener noreferrer\">link</a>.</p><h3>A heading</h3><ul><li>One</li><li>Two</li></ul><p>Closing paragraph.</p>\n</div>",
@@ -157,26 +157,26 @@
     },
     "image-text-section": {
       "label": "Image-text-section",
-      "description": "Text that wraps around a small image or video and flows underneath it once it passes the media's height. Use it when the writing is the main thing and the media is a supporting extra. The media is optional. If you want a clean side-by-side split instead, use Equal columns or Media beside text.",
+      "description": "Text that flows around a small picture or video, like a photo in a newspaper. Use it when the words matter most and the picture is a bonus. The picture or video is optional. For text and a picture side by side, use Equal columns or Media beside text instead.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "media-picker",
           "id": "media",
-          "label": "Media",
+          "label": "Picture or video",
           "allowSize": true
         },
         {
           "type": "rich-text",
           "id": "content",
-          "label": "Content",
-          "placeholder": "Write the content that sits alongside the image or video..."
+          "label": "Your text",
+          "placeholder": "Type your text here. It will flow around the picture or video."
         }
       ],
       "css": "  .image-text-section {\n    > img,\n    > iframe {\n      float: right;\n      width: 100%;\n      max-width: 275px;\n      margin: 0 0 1rem 1.5rem;\n      border-radius: 16px;\n    }\n\n    > iframe {\n      aspect-ratio: 16 / 9;\n      height: auto;\n      border: none;\n    }\n\n    > img.media-large {\n      width: 340px;\n      max-width: 45%;\n    }\n\n    > div {\n      min-width: 0;\n    }\n\n    &::after {\n      content: \"\";\n      display: block;\n      clear: both;\n    }\n\n    h3 {\n      color: var(--primary-colour);\n      font-size: var(--numbered-subheading);\n      font-weight: 600;\n    }\n\n    @media (max-width: 768px) {\n      margin-top: 0;\n\n      > img,\n      > iframe {\n        float: none;\n        display: block;\n        max-width: none;\n        width: 100%;\n        margin: 0 auto 1rem;\n      }\n\n      > img {\n        aspect-ratio: 3 / 2;\n        object-fit: cover;\n        object-position: top;\n        margin: 0 auto 1rem;\n      }\n\n      > img.media-large {\n        float: right;\n        display: inline;\n        width: 200px;\n        max-width: 40%;\n        aspect-ratio: auto;\n        object-fit: initial;\n        margin: 0 0 1.5rem 2.5rem;\n      }\n    }\n  }",
       "js": null,
-      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Text that wraps around a picture or video, like a photo in a newspaper column. The media is told to <strong>float</strong> to one side, and the text flows around it, then underneath once it passes the bottom of the picture.</p> <p>The media is optional: with none, you just get your text.</p> </div> <div class=\"guide-try\"> <strong>See it on your own block.</strong> Open the <em>Explain</em> tab beside the preview, turn on X-ray, and hover the image: the code line for the picture lights up and tells you about <code>float</code>. </div> <h4>The idea: float</h4> <p>Picture a newspaper column with a photo tucked into the corner and the text flowing around it, wrapping underneath once it runs past the photo's height. That is exactly what this block does.</p> <pre><code>&lt;div class=\"image-text-section\"&gt; &lt;img src=\"...\" alt=\"...\" /&gt; &lt;div&gt; (your content goes here) &lt;/div&gt; &lt;/div&gt;</code></pre> <p>Two things sit inside the wrapper: the media, then a <code>div</code> holding whatever you wrote. Whatever you used (headings, bullet points, plain paragraphs) is carried through as real HTML.</p> <h4>Why the order matters</h4> <p>The media comes <strong>first</strong> in the code. A floated picture can only sit beside text that comes <em>after</em> it, so putting it first is what lets the text wrap round it. Move it below the text and it would drop underneath instead.</p> <h4>The \"Large\" size</h4> <p>Choosing \"Large\" adds a class, <code>media-large</code>, which makes the picture bigger (340px rather than 275px). That is how the old \"badge\" style, such as the pledge certificate graphic, was folded into this block.</p> <h4>On phones</h4> <p>There is not room to put things side by side on a small screen. The CSS switches the float off and shows the picture full width above the text instead.</p> <details> <summary>Deep dive: floats and the \"clearfix\"</summary> <p><code>float: right</code> is an old but very useful CSS trick. It pulls the image out to the right-hand side and lets the text in the neighbouring <code>div</code> flow around it like water round a rock.</p> <p>The catch: a floated element no longer counts towards its parent's height, so it can spill out of its own box and overlap whatever comes next. This rule stops that:</p> <pre><code>.image-text-section::after { content: \"\"; display: block; clear: both; }</code></pre> <p>It adds an invisible block at the end of the wrapper that refuses to sit beside any float. That forces the wrapper to grow tall enough to contain the picture. It is called a \"clearfix\", and you will see it in plenty of CSS.</p> </details>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Text that flows around a picture or video, like a photo in a newspaper column. The picture sits to one side and the words wrap around it. When the words get past the bottom of the picture, they spread out underneath.</p> <p>The picture or video is optional. With none, you just get your text.</p> </div> <div class=\"guide-try\"> <strong>See it on your own block.</strong> Open the <em>Explain</em> tab beside the preview, turn on X-ray, and hover over the picture. The line of code for the picture lights up and tells you about <code>float</code>. </div> <h4>The idea: float</h4> <p>\"Float\" is the web word for \"push this to one side and let the text flow around it\". It is how a photo in a newspaper gets tucked into the corner.</p> <pre><code>&lt;div class=\"image-text-section\"&gt; &lt;img src=\"...\" alt=\"...\" /&gt; &lt;div&gt; (your content goes here) &lt;/div&gt; &lt;/div&gt;</code></pre> <p>Two things sit inside the box: the picture, then another box holding whatever you typed. Headings, bullet points and ordinary paragraphs all come through as they are.</p> <h4>Why the picture comes first in the code</h4> <p>A floating picture can only sit beside text that comes <em>after</em> it. So the picture goes first. If it came after the text, it would drop underneath instead.</p> <h4>The \"Large\" size</h4> <p>Choosing \"Large\" makes the picture bigger (340 pixels wide instead of 275). It is meant for things like the pledge certificate picture.</p> <h4>On a phone</h4> <p>A phone screen is too small to put things side by side. The picture stops floating and goes above the text at full width.</p> <details> <summary>Extra detail: why there is a \"clearfix\"</summary> <p>A floating picture doesn't count towards the height of the box around it. So it could poke out of the bottom and overlap whatever comes next. This small bit of style code stops that:</p> <pre><code>.image-text-section::after { content: \"\"; display: block; clear: both; }</code></pre> <p>It adds an invisible strip at the very end of the box that refuses to sit beside a floating picture. That forces the box to grow tall enough to hold the picture. Web designers call this a \"clearfix\".</p> </details>",
       "variants": {
         "image": {
           "html": "<div class=\"image-text-section\">\n  <img src=\"https://example.org/pic.png\" alt=\"A &quot;quoted&quot; &lt;alt&gt;\" />\n  <div>\n    <p>Opening <strong>paragraph</strong> with a <a href=\"https://example.org\" target=\"_blank\" rel=\"noopener noreferrer\">link</a>.</p><h3>A heading</h3><ul><li>One</li><li>Two</li></ul><p>Closing paragraph.</p>\n  </div>\n</div>",
@@ -212,33 +212,35 @@
     },
     "accordion": {
       "label": "Accordion",
-      "description": "A stack of expandable items — only one open at a time. This block only builds the structure (titles + correctly-linked ids); the content inside each panel is left as a placeholder for you to fill in — paste generated content from another tab, or write it directly.",
+      "description": "A list of titles that open and close when you click them. Click a title and a box opens underneath it with more information. Open another one and the first closes. This block makes the titles and the opening and closing. You add the words inside each box yourself: paste them in from another tab, or type them in.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "text",
           "id": "groupName",
-          "label": "Group name (used to build a readable id — leave blank to fall back to a random id)",
-          "placeholder": "e.g. Digital literacy resources"
+          "label": "Group name (optional)",
+          "placeholder": "e.g. Digital literacy resources",
+          "help": "It only gives your accordion a name that is easy to read in the code. It doesn’t change how it looks or works. If you’re not sure, leave it blank."
         },
         {
           "type": "select",
           "id": "level",
-          "label": "Heading level (one below the heading this accordion sits under: h3 under an h2, h4 under an h3)",
+          "label": "Heading level",
           "default": "h3",
+          "help": "Pick the level that comes right after the heading above this accordion. If that heading is an h2, choose h3. If you’re not sure, leave it as h3.",
           "options": [
             {
               "value": "h3",
-              "label": "h3 (accordion sits under an h2) (default)"
+              "label": "h3: the heading above is an h2 (default)"
             },
             {
               "value": "h4",
-              "label": "h4 (accordion sits under an h3)"
+              "label": "h4: the heading above is an h3"
             },
             {
               "value": "h5",
-              "label": "h5 (accordion sits under an h4)"
+              "label": "h5: the heading above is an h4"
             }
           ]
         },
@@ -253,7 +255,7 @@
       ],
       "css": "  .accordion {\n    margin-block: 1rem 1.5rem;\n\n    .accordion-header {\n      margin: 0;\n    }\n\n    .accordion-item {\n      border: none !important;\n    }\n\n    .accordion-button {\n      color: var(--primary-colour) !important;\n      background-color: transparent !important;\n      padding: 0.5rem 0 !important;\n      box-shadow: none !important;\n      font-weight: 600;\n\n      .accordion-button-text {\n        text-decoration: underline;\n      }\n\n      &:hover .accordion-button-text {\n        text-decoration: none;\n      }\n\n      /* The block removes Bootstrap's focus shadow, so keyboard focus needs its own ring. */\n      &:focus-visible {\n        outline: 3px solid var(--focus-ring-colour);\n        outline-offset: 4px;\n        position: relative;\n        z-index: 2;\n      }\n\n      &::after {\n        display: none;\n      }\n\n      &::before {\n        content: \"▸\";\n        scale: 2;\n        margin-right: 8px;\n        transition: transform 0.2s ease-in-out;\n        color: var(--primary-colour);\n      }\n\n      &:not(.collapsed) {\n        background-color: transparent !important;\n        color: var(--primary-colour) !important;\n        box-shadow: none !important;\n\n        &::before {\n          transform: rotate(90deg);\n        }\n      }\n    }\n\n    .accordion-body {\n      padding: 1rem 0;\n    }\n  }",
       "js": null,
-      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>An accordion is a list of titles that each hide a panel. Click a title and its panel slides open; open another and the first one closes.</p> <p>It all hinges on one trick: every title and its panel share a <strong>name</strong>. The builder writes both names for you, from the same words, so they can never drift apart.</p> </div> <div class=\"guide-try\"> <strong>See it on your own accordion.</strong> Open the <em>Explain</em> tab beside the preview, then hover <code>data-bs-target</code> in the code and watch the matching names light up. </div> <h4>The idea: a button that knows its panel by name</h4> <p>Think of a filing cabinet: each drawer has a label, you click the label to slide the drawer open, and, because this is a well-behaved cabinet, opening one drawer closes whichever one was already open.</p> <p>The button doesn't know what \"Digital literacy\" means. It only knows a name to look for, like dialling a phone number:</p> <pre><code>&lt;button data-bs-target=\"#accordion-digital-literacy-collapse-digital-literacy\" ...&gt;Digital literacy&lt;/button&gt; &lt;div id=\"accordion-digital-literacy-collapse-digital-literacy\" ...&gt;(your content goes here)&lt;/div&gt;</code></pre> <p>The <code>#</code> means \"the element with this id\". Bootstrap's script (already loaded by the base HTML) finds the panel with that id and opens it.</p> <h4>What goes wrong when the names don't match</h4> <p>If the two names differ by even one letter, clicking the title does <strong>nothing at all</strong>, and there is no error message to tell you why. This is the most common way a hand-edited accordion breaks. It is why the builder writes both names from the same title: there is nothing to mistype.</p> <h4>\"Only one open at a time\"</h4> <p>Every panel also carries <code>data-bs-parent=\"#accordion-…\"</code>, naming the accordion it belongs to. Bootstrap reads that as an instruction: \"when I open, ask every other panel in this group to close.\" No custom code is needed.</p> <h4>The \"Group name\" field</h4> <p>It only gives the whole accordion a readable name (for example <code>accordion-digital-literacy-resources</code> instead of a random one). It is for the humans who read the pasted code later and changes nothing about how it behaves.</p> <details> <summary>Deep dive: what happens when you click a title</summary> <ol> <li>You click the <code>button</code>. Because it has <code>data-bs-toggle=\"collapse\"</code>, Bootstrap's script takes over.</li> <li>It reads <code>data-bs-target</code> and looks up the element with that <code>id</code>.</li> <li>It adds the class <code>show</code> to the panel (the <code>collapse</code> class hides it otherwise) and removes <code>collapsed</code> from the button, which is what turns the arrow.</li> <li>It flips <code>aria-expanded</code> to <code>\"true\"</code>, so screen readers announce that the panel is open.</li> <li>It reads <code>data-bs-parent</code>, finds the other panels in that group, and closes them the same way.</li> </ol> <p>Our CSS only changes how this <em>looks</em> (the arrow, the underline, no borders). The behaviour is entirely Bootstrap's.</p> </details>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>An accordion is a list of titles. Click a title and a box opens underneath it with more information. Click another title and the first box closes.</p> <p>This block makes the titles and the opening and closing. You add the words inside each box yourself.</p> </div> <div class=\"guide-try\"> <strong>See it on your own accordion.</strong> Open the <em>Explain</em> tab beside the preview, then hover over <code>data-bs-target</code> in the code. The matching names light up. </div> <h4>How it works</h4> <p>Think of a chest of drawers. Each drawer has a label on the front. Click the label and the drawer slides open. Open a different drawer and the first one slides shut.</p> <p>Each title and its box share a secret name. That is how the title knows which box to open. In the code it looks like this:</p> <pre><code>&lt;button data-bs-target=\"#accordion-digital-literacy-collapse-digital-literacy\" ...&gt;Digital literacy&lt;/button&gt; &lt;div id=\"accordion-digital-literacy-collapse-digital-literacy\" ...&gt;(your content goes here)&lt;/div&gt;</code></pre> <p>The builder makes both names from the same words, so they always match. You can't mistype them.</p> <h4>Why matching names matter</h4> <p>If the two names are different, even by one letter, clicking the title does nothing. There is no warning. This is the most common way a hand-written accordion breaks. The builder writes both names for you, so it can't happen here.</p> <h4>Only one box open at a time</h4> <p>Every box also carries the name of its accordion. That tells the page: \"when this box opens, close the others in the same accordion.\"</p> <h4>The \"Group name\" box</h4> <p>This is optional. It just gives your accordion a name that is easy to read in the code. It doesn't change how the accordion looks or works. If you're not sure, leave it blank.</p> <details> <summary>Extra detail: what happens when you click a title</summary> <ol> <li>You click the title.</li> <li>The page looks for the box with the matching name.</li> <li>It opens that box and turns the little arrow.</li> <li>It tells screen readers that the box is now open.</li> <li>It closes any other box in the same accordion.</li> </ol> <p>Opening and closing is done by Bootstrap, which is already part of every page. Our own code only decides how it looks: the arrow, the underline and the lack of borders.</p> </details>",
       "variants": {
         "named": {
           "html": "<div class=\"accordion\" id=\"accordion-digital-literacy-resources\">\n  <div class=\"accordion-item\">\n    <h3 class=\"accordion-header\" id=\"accordion-digital-literacy-resources-heading-topic-one\">\n      <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#accordion-digital-literacy-resources-collapse-topic-one\" aria-expanded=\"false\" aria-controls=\"accordion-digital-literacy-resources-collapse-topic-one\">\n        <span class=\"accordion-button-text\">Topic one</span>\n      </button>\n    </h3>\n    <div id=\"accordion-digital-literacy-resources-collapse-topic-one\" class=\"accordion-collapse collapse\" aria-labelledby=\"accordion-digital-literacy-resources-heading-topic-one\" data-bs-parent=\"#accordion-digital-literacy-resources\">\n      <div class=\"accordion-body\">\n        <!-- Content goes here -->\n      </div>\n    </div>\n  </div>\n  <div class=\"accordion-item\">\n    <h3 class=\"accordion-header\" id=\"accordion-digital-literacy-resources-heading-idea-two\">\n      <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#accordion-digital-literacy-resources-collapse-idea-two\" aria-expanded=\"false\" aria-controls=\"accordion-digital-literacy-resources-collapse-idea-two\">\n        <span class=\"accordion-button-text\">Idea two</span>\n      </button>\n    </h3>\n    <div id=\"accordion-digital-literacy-resources-collapse-idea-two\" class=\"accordion-collapse collapse\" aria-labelledby=\"accordion-digital-literacy-resources-heading-idea-two\" data-bs-parent=\"#accordion-digital-literacy-resources\">\n      <div class=\"accordion-body\">\n        <!-- Content goes here -->\n      </div>\n    </div>\n  </div>\n  <div class=\"accordion-item\">\n    <h3 class=\"accordion-header\" id=\"accordion-digital-literacy-resources-heading-topic-one-2\">\n      <button class=\"accordion-button collapsed\" type=\"button\" data-bs-toggle=\"collapse\" data-bs-target=\"#accordion-digital-literacy-resources-collapse-topic-one-2\" aria-expanded=\"false\" aria-controls=\"accordion-digital-literacy-resources-collapse-topic-one-2\">\n        <span class=\"accordion-button-text\">Topic one</span>\n      </button>\n    </h3>\n    <div id=\"accordion-digital-literacy-resources-collapse-topic-one-2\" class=\"accordion-collapse collapse\" aria-labelledby=\"accordion-digital-literacy-resources-heading-topic-one-2\" data-bs-parent=\"#accordion-digital-literacy-resources\">\n      <div class=\"accordion-body\">\n        <!-- Content goes here -->\n      </div>\n    </div>\n  </div>\n</div>",
@@ -279,15 +281,16 @@
     },
     "icon-toggle": {
       "label": "Icon-toggle",
-      "description": "A grid of clickable icons; clicking one reveals its own content panel below (and closes any other open panel). Content is left as a placeholder for you to fill in, same as accordion. Note: only one icon-toggle group per page — the click behaviour tracks 'the currently open panel' globally, not per-group.",
+      "description": "A row of small pictures (icons) that people can click. Click one and its text opens underneath. Click another and the first one closes. You add the text inside each one yourself, just like in the Accordion. Important: you can only use one set of Icon panels on each page.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "text",
           "id": "groupName",
-          "label": "Group name (used to build a readable id — leave blank to fall back to a random id)",
-          "placeholder": "e.g. Communication scenarios"
+          "label": "Group name (optional)",
+          "placeholder": "e.g. Communication scenarios",
+          "help": "It only gives your icon panels a name that is easy to read in the code. It doesn’t change how they look or work. If you’re not sure, leave it blank."
         },
         {
           "type": "icon-toggle-items",
@@ -298,7 +301,7 @@
       ],
       "css": "  .data-icons-grid {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 20px;\n    margin-block: 1.5rem;\n\n    @media (max-width: 768px) {\n      grid-template-columns: 1fr;\n    }\n\n    h5 {\n      font-size: 14px;\n      margin: 0.5rem 0 0;\n      color: var(--primary-colour);\n      font-weight: 600;\n    }\n  }\n\n  .data-icon-trigger {\n    cursor: pointer;\n\n    /* The tile is a div, so the browser's own focus ring is not enough: ring the card the keyboard is on. */\n    &:focus-visible {\n      outline: none;\n\n      .data-icon-card {\n        outline: 3px solid var(--focus-ring-colour);\n        outline-offset: 3px;\n      }\n    }\n  }\n\n  .data-icon-card {\n    height: 100%;\n    display: flex;\n    flex-direction: column;\n    justify-content: center;\n    align-items: center;\n    border: 1px solid var(--tile-border-colour);\n    border-radius: 15px;\n    padding: 0.5rem 0.2rem;\n    text-align: center;\n    cursor: pointer;\n    transition: transform 0.2s, box-shadow 0.2s;\n\n    &:hover {\n      transform: translateY(-3px);\n      box-shadow: 0 4px 8px color-mix(in srgb, var(--shadow-colour) 25%, transparent);\n    }\n\n    &.active {\n      border: 3px solid var(--primary-colour);\n      box-shadow: 0 0.5rem 1rem color-mix(in srgb, var(--shadow-colour) 15%, transparent);\n    }\n\n    img {\n      width: 45px;\n    }\n  }\n\n  .content-display {\n    display: none;\n    margin-block: 1rem;\n    padding: 1.2rem;\n    border: 2px solid var(--primary-colour);\n    background-color: transparent;\n    border-radius: 12px;\n    /* Extra offset so the clicked icon stays visible above the panel. */\n    scroll-margin-top: calc(var(--anchor-section-offset, 145px) + 110px);\n\n    &.active {\n      display: block;\n    }\n  }\n\n  .content-display-inner-grid {\n    display: grid;\n    grid-template-columns: 3fr 1fr;\n    gap: 2rem;\n    align-items: center;\n\n    @media (max-width: 768px) {\n      grid-template-columns: 1fr;\n\n      img {\n        order: -1;\n      }\n    }\n\n    img {\n      width: 150px;\n      height: auto;\n      justify-self: center;\n    }\n  }",
       "js": "function openAccordion(tileColumn, contentId) {\n  const tile = tileColumn.querySelector(\".data-icon-card\");\n  const setExpanded = (card, open) => {\n    const trigger = card && card.parentElement;\n    if (trigger && trigger.hasAttribute(\"aria-expanded\")) trigger.setAttribute(\"aria-expanded\", open ? \"true\" : \"false\");\n  };\n  const openContent = document.querySelector(\".content-display.active\");\n  const activeTile = document.querySelector(\".data-icon-card.active\");\n  if (openContent && openContent.id !== contentId) {\n    openContent.classList.remove(\"active\");\n    openContent.style.display = \"none\";\n  }\n  if (activeTile && activeTile !== tile) {\n    activeTile.classList.remove(\"active\");\n    setExpanded(activeTile, false);\n  }\n  const content = document.getElementById(contentId);\n  if (content.style.display === \"block\") {\n    content.style.display = \"none\";\n    content.classList.remove(\"active\");\n    tile.classList.remove(\"active\");\n    setExpanded(tile, false);\n  } else {\n    content.style.display = \"block\";\n    content.classList.add(\"active\");\n    tile.classList.add(\"active\");\n    setExpanded(tile, true);\n    if (window.innerWidth <= 768) {\n      tileColumn.insertAdjacentElement(\"afterend\", content);\n    }\n    content.scrollIntoView({\n      behavior: window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ? \"auto\" : \"smooth\",\n      block: \"start\",\n    });\n  }\n}\nfunction openAccordionKey(event, tileColumn, contentID) {\n  if (event.key === \"Enter\" || event.key === \" \") {\n    event.preventDefault(); // Space would otherwise scroll the page\n    openAccordion(tileColumn, contentID);\n  }\n}",
-      "guide": "<p>Imagine a row of light switches: flick one, and a message board underneath lights up with that switch's message. Flick a different one, and the board swaps to the new message — only one message shows at a time.</p> <h4>The HTML</h4> <pre><code>&lt;div onclick=\"openAccordion(this, 'content-hosting-a-meeting')\" ...&gt; &lt;div class=\"data-icon-card\"&gt; &lt;img src=\"...\" /&gt; &lt;h5&gt;Hosting a meeting&lt;/h5&gt; &lt;/div&gt; &lt;/div&gt; &lt;div class=\"content-display\" id=\"content-hosting-a-meeting\"&gt; (content goes here) &lt;/div&gt;</code></pre> <p>Clicking an icon calls a function called <code>openAccordion</code>, telling it two things: \"here's the icon I clicked\" and \"here's the id of the panel it should open\" — like calling a friend and saying \"open that box, and close whatever else is open.\" That id has to match the panel's own id exactly, which is why the tool generates both from the same label text automatically.</p> <h4>Why the JS is separate from the HTML/CSS</h4> <p>Unlike the accordion (which reuses Bootstrap's own built-in behaviour), this block needs its own small helper function — <code>openAccordion</code> — that isn't part of Bootstrap. It only needs to exist <strong>once</strong> on the page no matter how many icons you add, which is why it's pasted into the shared script area rather than repeated per icon — like one shared tool in a toolbox, not a new copy for every job.</p> <h4>The scroll behaviour</h4> <p>When a panel opens, the page automatically scrolls down to it (<code>scrollIntoView</code>) — with some extra breathing room added above it, deliberately, so the icon you just clicked stays visible on screen. That way you can find it again to close the panel without having to scroll back up.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Think of a row of light switches, with a noticeboard underneath. Flick one switch and the board shows that switch's message. Flick another and the board changes to the new message. Only one message shows at a time.</p> <p>Here the switches are small pictures (icons) and the messages are your text.</p> </div> <h4>The code</h4> <pre><code>&lt;div onclick=\"openAccordion(this, 'content-hosting-a-meeting')\" ...&gt; &lt;div class=\"data-icon-card\"&gt; &lt;img src=\"...\" /&gt; &lt;h5&gt;Hosting a meeting&lt;/h5&gt; &lt;/div&gt; &lt;/div&gt; &lt;div class=\"content-display\" id=\"content-hosting-a-meeting\"&gt; (content goes here) &lt;/div&gt;</code></pre> <p>When someone clicks an icon, the page is told two things: \"this is the icon they clicked\" and \"this is the name of the box to open\". It is like phoning a friend to say \"open that box, and close any other one.\"</p> <p>The name has to match the box exactly. The builder makes both from the same words, so they always match.</p> <h4>The JS tab</h4> <p>Unlike the Accordion, this block needs a little extra code of its own, called <code>openAccordion</code>. It lives in the JS tab. You only paste it into your page once, however many icons you have. It is like one shared tool in a toolbox, not a new copy for every job.</p> <h4>Only one set per page</h4> <p>The page remembers which box is open. It can only remember one, so you can only use one set of Icon panels on each page.</p> <h4>Scrolling</h4> <p>When a box opens, the page scrolls down to it. It leaves a bit of space above it, so you can still see the icon you clicked. That way you can find it again to close the box.</p>",
       "variants": {
         "named": {
           "html": "<div class=\"data-icons-grid\" id=\"data-icons-grid-communication-scenarios\">\n  <div class=\"data-icon-trigger\" onclick=\"openAccordion(this, 'content-meetings')\" onkeydown=\"openAccordionKey(event, this, 'content-meetings')\" tabindex=\"0\" role=\"button\" aria-expanded=\"false\" aria-controls=\"content-meetings\">\n    <div class=\"data-icon-card\">\n      <img src=\"https://example.org/a.png\" alt=\"\" />\n      <h5>Meetings</h5>\n    </div>\n  </div>\n  <div class=\"data-icon-trigger\" onclick=\"openAccordion(this, 'content-clinical')\" onkeydown=\"openAccordionKey(event, this, 'content-clinical')\" tabindex=\"0\" role=\"button\" aria-expanded=\"false\" aria-controls=\"content-clinical\">\n    <div class=\"data-icon-card\">\n      <img src=\"https://example.org/b.png\" alt=\"Clinical icon\" />\n      <h5>Clinical</h5>\n    </div>\n  </div>\n  <div class=\"data-icon-trigger\" onclick=\"openAccordion(this, 'content-meetings-2')\" onkeydown=\"openAccordionKey(event, this, 'content-meetings-2')\" tabindex=\"0\" role=\"button\" aria-expanded=\"false\" aria-controls=\"content-meetings-2\">\n    <div class=\"data-icon-card\">\n      <img src=\"https://example.org/c.png\" alt=\"\" />\n      <h5>Meetings</h5>\n    </div>\n  </div>\n</div>\n<div class=\"content-display\" id=\"content-meetings\">\n  <div class=\"content-display-inner-grid\">\n    <div>\n      <!-- Content goes here -->\n    </div>\n    <img src=\"https://example.org/a.png\" alt=\"\" />\n  </div>\n</div>\n<div class=\"content-display\" id=\"content-clinical\">\n  <div class=\"content-display-inner-grid\">\n    <div>\n      <!-- Content goes here -->\n    </div>\n    <img src=\"https://example.org/b-big.png\" alt=\"Clinical icon\" />\n  </div>\n</div>\n<div class=\"content-display\" id=\"content-meetings-2\">\n  <div class=\"content-display-inner-grid\">\n    <div>\n      <!-- Content goes here -->\n    </div>\n    <img src=\"https://example.org/c.png\" alt=\"\" />\n  </div>\n</div>",
@@ -314,7 +317,7 @@
     },
     "resource-cards": {
       "label": "Resource cards",
-      "description": "A grid of linked resource cards — image, title, type, and an optional duration/length. Generates just the card grid; wrap it in your own <section> with a heading, same as every other block.",
+      "description": "A grid of cards, and each card links to a resource. A card has a picture, a title, a type (like Video or PDF) and, if you want, how long it takes. This makes the cards only. Put them inside a Section so they have a heading.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
@@ -327,7 +330,7 @@
       ],
       "css": "  .cards-grid {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    justify-items: center;\n    align-items: stretch;\n    gap: 1rem;\n\n    @media (max-width: 576px) {\n      grid-template-columns: repeat(1, 90%);\n      justify-content: center;\n    }\n\n    .card {\n      display: flex;\n      flex-direction: column;\n      width: 100%;\n      border-radius: 10px;\n      box-shadow: 0 4px 8px color-mix(in srgb, var(--shadow-colour) 50%, transparent);\n      transition: 0.2s;\n\n      &:hover {\n        transform: translateY(-3px);\n        box-shadow: 8px 12px 29px -3px color-mix(in srgb, var(--shadow-colour) 40%, transparent);\n      }\n\n      @media (max-width: 576px) {\n        max-width: 300px;\n      }\n\n      /* The whole card is the link (a stretched link), so ring the card. */\n      &:has(.stretched-link:focus-visible) {\n        outline: 3px solid var(--focus-ring-colour);\n        outline-offset: 3px;\n      }\n\n      > div {\n        flex: 1;\n        padding: 1rem 1rem 0 1rem;\n        display: flex;\n        flex-direction: column;\n        justify-content: space-between;\n        min-height: 180px;\n\n        > a {\n          margin-bottom: 2rem;\n          color: var(--primary-colour);\n        }\n      }\n\n      p {\n        display: flex;\n        justify-content: space-between;\n      }\n    }\n\n    .resource-card__img {\n      width: 100%;\n      height: auto;\n      object-fit: cover;\n      border-radius: 10px 10px 0 0;\n    }\n  }",
       "js": null,
-      "guide": "<p>Picture a stack of business cards laid out in a neat grid — each one clickable, each one the same height as its neighbours in the same row, however short or long its title happens to be.</p> <h4>The HTML</h4> <pre><code>&lt;div class=\"card\"&gt; &lt;img src=\"...\" class=\"resource-card__img\" /&gt; &lt;div&gt; &lt;a href=\"...\" class=\"stretched-link\" target=\"_blank\"&gt; &lt;strong&gt;Title text &lt;i class=\"fa-solid fa-up-right-from-square\"&gt;&lt;/i&gt;&lt;/strong&gt; &lt;/a&gt; &lt;p&gt;&lt;strong&gt;Type&lt;/strong&gt;&lt;span&gt;Duration&lt;/span&gt;&lt;/p&gt; &lt;/div&gt; &lt;/div&gt;</code></pre> <p>The <code>stretched-link</code> class is a neat CSS trick: it stretches the clickable area of that link invisibly to cover the <em>entire</em> card, even though the actual link text is only a few words. That's why clicking anywhere on the card — the image, the empty space, not just the title — opens the link.</p> <h4>Why every card in a row matches height</h4> <p>By default, a grid lets each item size itself to fit its own content — so a card with a two-line title would end up shorter than one with a three-line title next to it. Telling the grid to <code>stretch</code> instead makes every card fill the full height of its row, and then the card's own layout (a flexbox column with <code>justify-content: space-between</code>) pushes the type/duration line down to the bottom either way — like a bookend holding the price tag at the bottom of the shelf no matter how thick the book is.</p> <h4>The new-tab checkbox</h4> <p>Ticking it adds <code>target=\"_blank\"</code> and the little arrow icon, tied to the one checkbox so neither can be forgotten. The builder also adds <code>rel=\"noopener noreferrer\"</code> (a safety measure for links that open a new tab) but only to external links. Relative links and links to our own domains (listed in <code>INTERNAL_HOSTS</code>) keep just <code>target=\"_blank\"</code>.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>A grid of cards, like a neat set of business cards. Each card has a picture, a title and a type, and the whole card is a link. Every card in a row is the same height, however short or long its title is.</p> </div> <h4>The code</h4> <pre><code>&lt;div class=\"card\"&gt; &lt;img src=\"...\" class=\"resource-card__img\" /&gt; &lt;div&gt; &lt;a href=\"...\" class=\"stretched-link\" target=\"_blank\"&gt; &lt;strong&gt;Title text &lt;i class=\"fa-solid fa-up-right-from-square\"&gt;&lt;/i&gt;&lt;/strong&gt; &lt;/a&gt; &lt;p&gt;&lt;strong&gt;Type&lt;/strong&gt;&lt;span&gt;Duration&lt;/span&gt;&lt;/p&gt; &lt;/div&gt; &lt;/div&gt;</code></pre> <h4>Why the whole card can be clicked</h4> <p>The link's class is <code>stretched-link</code>. It makes the link grow invisibly to cover the whole card, even though the words of the link are only a few. So clicking the picture or the empty space opens the link, not just the title.</p> <h4>Why every card is the same height</h4> <p>Normally each box is only as tall as its own words. A card with a two-line title would be shorter than one with a three-line title. Here, every card stretches to fill the height of its row. The type and length line is pushed to the bottom of every card, like a price tag at the bottom of a shelf.</p> <h4>The \"Open in a new tab\" box</h4> <p>If you tick it, the link opens in a new tab and a little arrow icon appears. One tick box controls both, so you can't forget one. Links to other websites also get an extra safety setting automatically. Links to our own sites don't need it, so they don't get it.</p>",
       "variants": {
         "mixed": {
           "html": "<div class=\"cards-grid\">\n  <div class=\"card\">\n    <img src=\"https://example.org/w.png\" alt=\"\" class=\"resource-card__img\" />\n    <div>\n      <a href=\"https://example.org/site\" class=\"stretched-link\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"A website (opens in a new tab)\">\n        <strong>A website <i class=\"fa-solid fa-up-right-from-square\"></i></strong>\n      </a>\n      <p><strong>Website</strong></p>\n    </div>\n  </div>\n  <div class=\"card\">\n    <img src=\"https://example.org/a.png\" alt=\"Alt\" class=\"resource-card__img\" />\n    <div>\n      <a href=\"https://ytydysgu.heiw.wales/article\" class=\"stretched-link\" target=\"_blank\" aria-label=\"An article (opens in a new tab)\">\n        <strong>An article <i class=\"fa-solid fa-up-right-from-square\"></i></strong>\n      </a>\n      <p><strong>Article</strong><span>5 Minutes</span></p>\n    </div>\n  </div>\n  <div class=\"card\">\n    <img src=\"https://example.org/a.png\" alt=\"\" class=\"resource-card__img\" />\n    <div>\n      <a href=\"/local\" class=\"stretched-link\">\n        <strong>Same tab <i class=\"fa-solid fa-up-right-from-square\"></i></strong>\n      </a>\n      <p><strong>Page</strong><span>2 Minutes</span></p>\n    </div>\n  </div>\n</div>",
@@ -343,7 +346,7 @@
     },
     "buttons": {
       "label": "Buttons",
-      "description": "A row of call-to-action buttons (e.g. 'Sign the pledge'). Wraps as needed on smaller screens.",
+      "description": "A row of buttons that take people somewhere, like “Sign the pledge”. If there isn’t room, the buttons drop onto the next line.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
@@ -356,7 +359,7 @@
       ],
       "css": "  .buttons {\n    display: flex;\n    flex-wrap: wrap;\n    justify-content: center;\n    gap: 1rem;\n    margin-top: 2rem;\n\n    a {\n      display: inline-block;\n      width: 250px;\n      max-width: 100%;\n      text-align: center;\n      background: var(--primary-colour);\n      color: var(--text-on-primary) !important;\n      padding: 14px 28px;\n      border-radius: 10px;\n      text-decoration: none !important;\n      font-weight: 600;\n      transition: 0.2s;\n\n      &:hover {\n        background: color-mix(in srgb, var(--primary-colour), black 15%);\n        text-decoration: none;\n      }\n    }\n  }\n\n  .flex-section .buttons,\n  .two-column .buttons {\n    flex-direction: column;\n    align-items: stretch;\n    margin-top: 1.5rem;\n  }\n\n  .flex-section .buttons a,\n  .two-column .buttons a {\n    max-width: none;\n    width: 100%;\n  }",
       "js": null,
-      "guide": "<p>The simplest block here — a row of \"go do this\" buttons, like \"Sign the pledge\" or \"Download the guide\".</p> <h4>The HTML</h4> <pre><code>&lt;div class=\"buttons\"&gt; &lt;a href=\"...\" target=\"_blank\" aria-label=\"Sign the pledge (opens in a new tab)\"&gt; Sign the pledge &lt;i class=\"fa-solid fa-up-right-from-square\"&gt;&lt;/i&gt; &lt;/a&gt; &lt;/div&gt;</code></pre> <p>The <code>aria-label</code> is what a screen reader announces instead of the visible text — it's there so someone who can't see the little arrow icon still gets told \"this link opens in a new tab\" out loud. Both the icon and that spoken warning are tied to the same \"open in a new tab\" checkbox, so they always agree with each other; you'll never end up with the icon showing but the label not mentioning it, or vice versa.</p> <h4>The CSS</h4> <p><code>display: flex; flex-wrap: wrap;</code> on the row means the buttons sit side by side and automatically drop onto a new line if they run out of horizontal space — no extra work needed for that to happen responsively.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>This is the simplest block. It makes a row of buttons that take people somewhere, like \"Sign the pledge\" or \"Download the guide\".</p> </div> <h4>The code</h4> <pre><code>&lt;div class=\"buttons\"&gt; &lt;a href=\"...\" target=\"_blank\" aria-label=\"Sign the pledge (opens in a new tab)\"&gt; Sign the pledge &lt;i class=\"fa-solid fa-up-right-from-square\"&gt;&lt;/i&gt; &lt;/a&gt; &lt;/div&gt;</code></pre> <h4>The \"Open in a new tab\" box</h4> <p>If you tick it, two things happen together: the link opens in a new tab, and a little arrow icon appears on the button. Screen readers also say \"opens in a new tab\" out loud, for people who can't see the arrow. Because one tick box controls all three, they always agree with each other.</p> <h4>How it looks</h4> <p>The buttons sit side by side. If there isn't enough room, the extra buttons drop onto a new line. You don't have to do anything to make that happen.</p>",
       "variants": {
         "mixed": {
           "html": "<div class=\"buttons\">\n  <a href=\"https://example.org/apply\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Apply now (opens in a new tab)\">\n    Apply now\n    <i class=\"fa-solid fa-up-right-from-square button-icon\"></i>\n  </a>\n  <a href=\"/stay\" aria-label=\"Stay here\">\n    Stay here\n  </a>\n</div>",
@@ -367,27 +370,27 @@
     },
     "flex-section": {
       "label": "Flex-section",
-      "description": "Text on the left, media on the right, in two equal-width columns that are vertically centred, for a balanced, symmetrical look. The text is always on the left (it can't be flipped) and the media is required. To put the media on the left, or to line it up with the top of the text, use Media beside text instead.",
+      "description": "Text on the left and a picture or video on the right, in two columns of the same size. The text is always on the left, and you must add a picture or video. Want the picture on the left, or lined up with the top of the text? Use Media beside text instead.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "rich-text",
           "id": "content",
-          "label": "Left column — content",
-          "placeholder": "Write the content for this side..."
+          "label": "Left column (your text)",
+          "placeholder": "Type the text for the left side here."
         },
         {
           "type": "media-picker",
           "id": "media",
-          "label": "Right column",
+          "label": "Right column (picture or video)",
           "allowNone": false,
           "allowOther": true
         }
       ],
       "css": "  .flex-section {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 3rem;\n\n    @media (max-width: 768px) {\n      flex-direction: column;\n    }\n  }\n\n  .text-content {\n    flex: 1;\n    min-width: 0;\n  }\n\n  .video-content {\n    flex: 1;\n    display: flex;\n    justify-content: flex-end;\n\n    @media (max-width: 768px) {\n      justify-content: center;\n      order: -1;\n    }\n\n    img {\n      width: 100%;\n      max-width: 320px;\n      height: auto;\n      display: block;\n      border-radius: 16px;\n\n      @media (max-width: 768px) {\n        aspect-ratio: 3 / 2;\n        object-fit: cover;\n        object-position: top;\n        max-width: 100%;\n        margin: 0 auto;\n      }\n    }\n\n    iframe {\n      width: 100%;\n      aspect-ratio: 16 / 9;\n      height: auto;\n      border-radius: 16px;\n      border: none;\n    }\n  }\n\n  /* \"Text and actions\": paste the Buttons block into the right column (choose \"Another content block\"). The buttons\n     column has a fixed width, so the buttons are the same width in every group, starts level with the text, and on\n     phones comes after the text (the media column goes first, buttons do not). */\n  .flex-section .video-content:has(> .buttons) {\n    justify-content: flex-end;\n    align-items: flex-start;\n\n    @media (max-width: 768px) {\n      order: 0;\n      justify-content: stretch;\n    }\n\n    > .buttons {\n      flex: 0 1 280px;\n      margin-top: 0;\n\n      @media (max-width: 768px) {\n        flex: 1;\n      }\n    }\n  }",
       "js": null,
-      "guide": "<p>Picture a book lying open — content on the left-hand page, a picture or video on the right-hand page, side by side, both taking up roughly equal space. That's the whole idea of this block, and it's genuinely different from image-text-section: nothing wraps around anything here, it's a clean two-column split.</p> <h4>The HTML</h4> <pre><code>&lt;div class=\"flex-section\"&gt; &lt;div class=\"text-content\"&gt; (your content goes here) &lt;/div&gt; &lt;div class=\"video-content\"&gt; &lt;iframe src=\"...\"&gt;&lt;/iframe&gt; &lt;/div&gt; &lt;/div&gt;</code></pre> <h4>The CSS</h4> <p><code>display: flex</code> on the outer wrapper lines the two inner boxes up side by side. <code>flex: 1</code> on both of them means \"split the available space evenly between us\" — like cutting a sandwich exactly in half, regardless of how wide the page actually is.</p> <p>On phones, <code>flex-direction: column</code> switches that same layout from side-by-side to stacked — the same two boxes, just rearranged vertically once the screen gets too narrow for two columns to sit comfortably next to each other.</p> <h4>Why media is required here</h4> <p>Unlike image-text-section, there's no \"None\" option for the right column — an empty second column wouldn't make sense in a layout whose entire point is two columns side by side.</p> <h4>The \"Another content block\" option</h4> <p>Picking this for the right column doesn't generate any media at all — it just leaves a marker instead:</p> <pre><code>&lt;div class=\"video-content\"&gt; &lt;!-- CONTENT BLOCK GOES HERE --&gt; &lt;/div&gt;</code></pre> <p>Same idea as the placeholder used in accordion and icon-toggle panels: build whatever you actually need on another tab (buttons, for instance) and paste its generated HTML in place of that comment. This block only ever handles the two-column structure itself — it doesn't try to generate every possible thing that could go in the right column.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Think of an open book. Your text is on the left-hand page and a picture or video is on the right-hand page. Both sides are about the same size.</p> </div> <h4>How it is different from \"Text around media\"</h4> <p>In Text around media, the words flow around the picture. Here nothing flows around anything. It is a clean split into two columns.</p> <h4>The code</h4> <pre><code>&lt;div class=\"flex-section\"&gt; &lt;div class=\"text-content\"&gt; (your content goes here) &lt;/div&gt; &lt;div class=\"video-content\"&gt; &lt;iframe src=\"...\"&gt;&lt;/iframe&gt; &lt;/div&gt; &lt;/div&gt;</code></pre> <h4>How it looks</h4> <p>The two columns share the space equally, like cutting a sandwich exactly in half. It stays that way whatever the width of the page. On a phone the columns stack: text first, then the picture or video.</p> <h4>Why you must add a picture or video</h4> <p>There is no \"Nothing\" choice for the right column. Two columns only make sense if both are filled.</p> <h4>The \"Another block\" choice</h4> <p>If you pick this for the right column, the builder doesn't make a picture or video. It leaves a note in the code instead:</p> <pre><code>&lt;div class=\"video-content\"&gt; &lt;!-- CONTENT BLOCK GOES HERE --&gt; &lt;/div&gt;</code></pre> <p>Build what you need on another tab (buttons, for example), then paste its code in place of that note.</p>",
       "variants": {
         "image": {
           "html": "<div class=\"flex-section\">\n  <div class=\"text-content\">\n    <p>Opening <strong>paragraph</strong> with a <a href=\"https://example.org\" target=\"_blank\" rel=\"noopener noreferrer\">link</a>.</p><h3>A heading</h3><ul><li>One</li><li>Two</li></ul><p>Closing paragraph.</p>\n  </div>\n  <div class=\"video-content\">\n    <img src=\"https://example.org/pic.png\" alt=\"\" />\n  </div>\n</div>",
@@ -413,30 +416,30 @@
     },
     "two-column": {
       "label": "Two-column layout",
-      "description": "Media in one column and text in the other, both lined up at the top, with the text column a little wider. You choose which side the media sits on. Best for longer text with a smaller picture beside it. For a balanced, centred, equal split use Equal columns instead.",
+      "description": "A picture or video in one column and text in the other, both lined up at the top. The text column is a bit wider. You choose which side the picture is on. Best for longer text with a small picture. For two equal columns, use Equal columns instead.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "select",
           "id": "flip",
-          "label": "Layout",
+          "label": "Which side is the picture on?",
           "default": "media-left",
           "options": [
             {
               "value": "media-left",
-              "label": "Media left (default)"
+              "label": "Picture on the left (default)"
             },
             {
               "value": "media-right",
-              "label": "Media right"
+              "label": "Picture on the right"
             }
           ]
         },
         {
           "type": "media-picker",
           "id": "media",
-          "label": "Media column",
+          "label": "Picture or video column",
           "allowNone": false,
           "allowOther": true
         },
@@ -444,12 +447,12 @@
           "type": "rich-text",
           "id": "content",
           "label": "Text column",
-          "placeholder": "Write the text for this column, then paste any buttons or other blocks here..."
+          "placeholder": "Type your text here. You can also paste in buttons or other blocks."
         }
       ],
       "css": "  .two-column {\n    display: flex;\n    align-items: flex-start;\n    gap: 2rem;\n\n    @media (max-width: 768px) {\n      flex-direction: column;\n      align-items: stretch;\n      gap: 1.5rem;\n    }\n\n    @media (min-width: 769px) {\n      &.two-column--flipped {\n        flex-direction: row-reverse;\n      }\n    }\n  }\n\n  .two-column__media {\n    flex: 0.8 1 0;\n    min-width: 0;\n  }\n\n  .two-column__content {\n    flex: 1 1 0;\n    min-width: 0;\n  }\n\n  .two-column__media img,\n  .two-column__media iframe {\n    display: block;\n    width: 100%;\n    height: auto;\n    border-radius: 16px;\n  }\n\n  .two-column__media iframe {\n    aspect-ratio: 16 / 9;\n    border: none;\n  }\n\n  @media (min-width: 769px) {\n    .two-column__media {\n      margin-top: 1.5rem;\n    }\n  }\n\n  @media (max-width: 768px) {\n    .two-column__media img {\n      aspect-ratio: 3 / 2;\n      object-fit: cover;\n      object-position: top;\n      margin: 0 auto;\n    }\n  }",
       "js": null,
-      "guide": "<p>Think of a magazine spread: a photo on one page, the story on the other. This block is that layout, with the photo on the left by default.</p> <h4>Flip the layout</h4> <p>The Layout option switches the media to the right. The HTML stays in the same order either way; the change is made in CSS, so the text is always read after the media by screen readers.</p> <h4>Mobile</h4> <p>On phones the two columns stack, media first, and the image is shown at 3:2 and centred.</p> <h4>Buttons in the text column</h4> <p>Build buttons on the Buttons tab, then paste their HTML into the text column. Inside a two-column layout they automatically become full width and stack with a gap.</p>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Think of a magazine spread: a photo on one page and the story on the other. This block is that layout. The picture is on the left unless you say otherwise.</p> </div> <h4>Switching sides</h4> <p>The \"Which side is the picture on?\" choice moves the picture to the right. The code stays in the same order either way, with the picture first. Only the style code swaps the sides. That means screen readers always read the picture before the text.</p> <h4>On a phone</h4> <p>On small screens the two columns stack, with the picture first. The picture is shown in a 3-to-2 shape and sits in the middle.</p> <h4>Buttons in the text column</h4> <p>Make your buttons on the Buttons tab, then paste their code into the text column. Inside this layout, the buttons automatically stretch to full width and stack with a gap between them.</p>",
       "variants": {
         "left": {
           "html": "<div class=\"two-column\">\n  <div class=\"two-column__media\">\n    <img src=\"https://example.org/pic.png\" alt=\"A &quot;quoted&quot; &lt;alt&gt;\" />\n  </div>\n  <div class=\"two-column__content\">\n    <p>Opening <strong>paragraph</strong> with a <a href=\"https://example.org\" target=\"_blank\" rel=\"noopener noreferrer\">link</a>.</p><h3>A heading</h3><ul><li>One</li><li>Two</li></ul><p>Closing paragraph.</p>\n  </div>\n</div>",
@@ -470,32 +473,33 @@
     },
     "figure": {
       "label": "Figure",
-      "description": "One image across the full width of the content column, with an optional caption. For a chart, diagram or table that has to be readable. Pictures that sit beside text belong in Text around media, which floats them small.",
+      "description": "One big picture that fills the width of the page, with a caption under it if you want one. Good for charts and diagrams that people need to read. For small pictures next to your text, use Text around media instead.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "text",
           "id": "imageUrl",
-          "label": "Image URL",
+          "label": "Image web address (URL)",
           "placeholder": "https://..."
         },
         {
           "type": "text",
           "id": "imageAlt",
-          "label": "Alt text (describe what the figure shows)",
+          "label": "Alt text (say what the picture shows)",
+          "help": "Alt text is a short description for people who can’t see the picture. For a chart, say the main point.",
           "placeholder": "e.g. Radar chart of the six leadership domains"
         },
         {
           "type": "text",
           "id": "caption",
           "label": "Caption (optional)",
-          "placeholder": "Shown under the image"
+          "placeholder": "Shown under the picture"
         }
       ],
       "css": "  .figure-block {\n    margin: 1rem 0;\n\n    img {\n      display: block;\n      width: 100%;\n      height: auto;\n    }\n\n    figcaption {\n      margin-top: 0.5rem;\n      font-size: 0.9em;\n      color: var(--secondary-text-colour);\n    }\n  }",
       "js": null,
-      "guide": "<div class=\"guide-tldr\"><strong>In 30 seconds:</strong> one image at the full width of the content column, with an optional caption underneath. Use it for charts, diagrams and tables that have to be read.</div> <h4>Why not Text around media?</h4> <p>That block floats its picture small (about 275px) beside the text, which makes a chart unreadable. This one is a block of its own: the image is as wide as the column and as tall as it needs to be.</p> <h4>Alt text</h4> <p>A figure carries information, so its alt text should say what it shows (for a chart, the main point). The tab warns you if it is empty. If a picture is only decoration, use Text around media instead and leave its alt blank.</p> <h4>Caption</h4> <p>Optional. It is a real <code>&lt;figcaption&gt;</code>, so assistive technology connects it to the image.</p> <details><summary>Deep dive: the code</summary> <pre><code>&lt;figure class=\"figure-block\"&gt; &lt;img src=\"…\" alt=\"…\" /&gt; &lt;figcaption&gt;…&lt;/figcaption&gt; &lt;/figure&gt;</code></pre> <p>The class is <code>figure-block</code> rather than <code>figure</code>, which Bootstrap already uses.</p> </details>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>One big picture that fills the width of the page, with a caption under it if you want one. Use it for charts and diagrams that people need to be able to read.</p> </div> <h4>Why not \"Text around media\"?</h4> <p>That block makes the picture small (about 275 pixels wide) and puts it next to your text. A small chart is too tiny to read. This block gives the picture its own space, as wide as the page.</p> <h4>Alt text</h4> <p>Alt text is a short description of the picture, for people who can't see it. Screen readers read it out. A figure holds information, so say what it shows. For a chart, say the main point. The builder warns you if you leave it empty.</p> <p>If a picture is only decoration, use Text around media instead, and leave its alt text blank.</p> <h4>Caption</h4> <p>Optional. It goes under the picture, and screen readers link it to the picture.</p> <details> <summary>Extra detail: the code</summary> <pre><code>&lt;figure class=\"figure-block\"&gt; &lt;img src=\"…\" alt=\"…\" /&gt; &lt;figcaption&gt;…&lt;/figcaption&gt; &lt;/figure&gt;</code></pre> <p>The class is called <code>figure-block</code>, not <code>figure</code>, because Bootstrap already uses the name <code>figure</code> for something else.</p> </details>",
       "variants": {
         "captioned": {
           "html": "<figure class=\"figure-block\">\n  <img src=\"https://example.org/chart.png\" alt=\"Radar chart of &quot;six&quot; domains\" />\n  <figcaption>The six &lt;domains&gt;</figcaption>\n</figure>",
@@ -511,69 +515,71 @@
           "html": "<figure class=\"figure-block\">\n  <img src=\"https://example.org/chart.png\" alt=\"\" />\n</figure>",
           "secondary": null,
           "warnings": [
-            "A figure is informative, so it needs alt text that says what it shows. Without it a screen reader user gets nothing from it."
+            "Add alt text that says what the picture shows. Without it, people who use a screen reader get nothing from this picture."
           ]
         },
         "empty": {
           "html": "",
           "secondary": null,
           "warnings": [
-            "Add an image URL, so nothing was generated."
+            "Nothing to generate yet. Add an image web address."
           ]
         }
       }
     },
     "table": {
       "label": "Table",
-      "description": "A data table in the template's look: a themed header row and thin dividers, or striped rows. It sits in a box that scrolls sideways on a phone, so a wide table never breaks the page. Cells are plain text.",
+      "description": "A table with rows and columns, styled to match the rest of your page. Choose thin lines between rows, or striped rows. On a phone, a wide table scrolls sideways so it never breaks the page. The boxes hold plain text only.",
       "htmlOutputLabel": null,
       "secondaryLabel": null,
       "fields": [
         {
           "type": "text",
           "id": "caption",
-          "label": "Caption (shown above the table; also names the scrolling box for screen readers)",
-          "placeholder": "e.g. Preceptorship support by band"
+          "label": "Caption",
+          "placeholder": "e.g. Preceptorship support by band",
+          "help": "A short title that goes above the table. It also helps people who use a screen reader."
         },
         {
           "type": "select",
           "id": "style",
-          "label": "Rows",
+          "label": "Row style",
           "default": "light",
           "options": [
             {
               "value": "light",
-              "label": "Light: dividers between rows (default)"
+              "label": "Plain: thin lines between rows (default)"
             },
             {
               "value": "striped",
-              "label": "Striped: every other row tinted"
+              "label": "Striped: every other row has a light colour"
             }
           ]
         },
         {
           "type": "checkbox",
           "id": "headerRow",
-          "label": "The first row is a header",
+          "label": "The first row is a heading row (it holds the column titles)",
           "default": true
         },
         {
           "type": "checkbox",
           "id": "headerCol",
-          "label": "The first column is a header (each row starts with a label)",
+          "label": "The first column is a heading column (each row starts with a label)",
           "default": false
         },
         {
           "type": "table-grid",
           "id": "cells",
-          "label": "Table content",
+          "label": "Your table",
+          "help": "Type into the boxes. Use “+ Add row” and “+ Add column” if you need more. Empty rows at the bottom and empty columns on the right are left out.",
           "defaultRows": 3,
           "defaultCols": 3
         }
       ],
       "css": "  .table-scroll {\n    /* The scrolling box. The table styling itself (header, dividers, striped rows) is in the base CSS, so a table that is\n       not made by this block looks the same. A wide table scrolls here, sideways, instead of widening the page. */\n    overflow-x: auto;\n    max-width: 100%;\n    margin-block: 1rem;\n\n    &:focus-visible {\n      outline: 3px solid var(--focus-ring-colour);\n      outline-offset: 2px;\n    }\n\n    table {\n      margin-block: 0;\n    }\n\n    th,\n    td {\n      min-width: 9rem;\n    }\n  }",
       "js": null,
-      "guide": "<div class=\"guide-tldr\"><strong>In 30 seconds:</strong> type your table into the grid, add rows and columns as you need them, choose light or striped rows, and give it a caption. It works on a phone: a wide table scrolls sideways inside its own box.</div> <h4>The grid</h4> <p>Each box is a cell. <strong>+ Add row</strong> and <strong>+ Add column</strong> add to the end; the × beside a row and above a column removes it. Empty rows at the bottom and empty columns on the right are left out of the page.</p> <h4>Headers</h4> <p>Tick <em>The first row is a header</em> for column titles, and <em>The first column is a header</em> when each row starts with a label (a name, a year). They are real header cells, so a screen reader reads \"Band 5, Preceptorship\" with each value.</p> <h4>Caption</h4> <p>Say what the table is. It is shown above the table and it is the name a screen reader gives the scrolling box. The tab warns you if it is empty.</p> <h4>Light or striped</h4> <p>Light has a themed header and thin lines between rows. Striped also tints every other row in the theme's pale colour, which helps the eye on wide tables.</p> <details><summary>Deep dive: the code</summary> <pre><code>&lt;div class=\"table-scroll\" role=\"region\" aria-label=\"Caption\" tabindex=\"0\"&gt; &lt;table class=\"table--striped\"&gt; &lt;caption&gt;Caption&lt;/caption&gt; &lt;thead&gt;&lt;tr&gt;&lt;th scope=\"col\"&gt;…&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt; &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;…&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt; &lt;/table&gt; &lt;/div&gt;</code></pre> <p>The box is focusable (<code>tabindex=\"0\"</code>) and named (<code>role=\"region\"</code> with <code>aria-label</code>) so someone using only a keyboard can scroll it. Any plain <code>&lt;table&gt;</code> in the content column gets the same look from the base CSS; wrap it in this box to make it scroll.</p> </details>",
+      "guide": "<div class=\"guide-tldr\"> <strong>In 30 seconds</strong> <p>Type your table into the grid. Add rows and columns if you need them. Choose plain or striped rows, and give the table a caption. On a phone, a wide table scrolls sideways inside its own box, so it never breaks the page.</p> </div> <h4>The grid</h4> <p>Each box is one cell. <strong>+ Add row</strong> and <strong>+ Add column</strong> add to the end. The × beside a row, or above a column, removes it. Empty rows at the bottom and empty columns on the right are left out of the page.</p> <h4>Heading row and heading column</h4> <p>Tick <em>The first row is a heading row</em> if the top row holds column titles. Tick <em>The first column is a heading column</em> if each row starts with a label, like a name or a year.</p> <p>These are real heading cells. A screen reader uses them to read out, for example, \"Band 5, Preceptorship\" with each value, so people know what each number means.</p> <h4>Caption</h4> <p>Say what the table is. The caption goes above the table. Screen readers use it as the name of the scrolling box. The builder warns you if you leave it empty.</p> <h4>Plain or striped</h4> <p>Plain has a coloured heading row and thin lines between rows. Striped also gives every other row a pale colour, which makes it easier to follow a row across a wide table.</p> <details> <summary>Extra detail: the code</summary> <pre><code>&lt;div class=\"table-scroll\" role=\"region\" aria-label=\"Caption\" tabindex=\"0\"&gt; &lt;table class=\"table--striped\"&gt; &lt;caption&gt;Caption&lt;/caption&gt; &lt;thead&gt;&lt;tr&gt;&lt;th scope=\"col\"&gt;…&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt; &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;…&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt; &lt;/table&gt; &lt;/div&gt;</code></pre> <p>The box can be reached with the keyboard (<code>tabindex=\"0\"</code>) and has a name (<code>role=\"region\"</code> with <code>aria-label</code>). That means someone who only uses a keyboard can still scroll it.</p> <p>Any ordinary table in your page already gets the same look from the Base CSS. Wrap it in this box if you want it to scroll.</p> </details>",
       "variants": {
         "light": {
           "html": "<div class=\"table-scroll\" role=\"region\" aria-label=\"Support by band\" tabindex=\"0\">\n  <table>\n    <caption>Support by band</caption>\n    <thead>\n      <tr><th scope=\"col\">Band</th><th scope=\"col\">Support</th><th scope=\"col\">Length</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>5</td><td>Preceptor &amp; buddy</td><td>12 months</td></tr>\n      <tr><td>6</td><td>Preceptor</td><td>6 months</td></tr>\n    </tbody>\n  </table>\n</div>",
@@ -589,7 +595,7 @@
           "html": "<div class=\"table-scroll\" role=\"region\" aria-label=\"Table\" tabindex=\"0\">\n  <table>\n    <tbody>\n      <tr><td>a</td><td>b</td></tr>\n      <tr><td>c</td><td></td></tr>\n    </tbody>\n  </table>\n</div>",
           "secondary": null,
           "warnings": [
-            "Add a caption: it is what a screen reader announces for the scrolling box, and it tells every reader what the table is."
+            "Add a caption. It tells every reader what the table is, and screen readers read it out."
           ]
         },
         "ragged-and-padded": {
@@ -606,7 +612,7 @@
           "html": "",
           "secondary": null,
           "warnings": [
-            "Type something into the table, so nothing was generated."
+            "Nothing to generate yet. Type something into the table."
           ]
         }
       }

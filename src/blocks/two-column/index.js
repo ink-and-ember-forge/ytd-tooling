@@ -10,15 +10,15 @@ export default {
   tabLabel: "Media beside text",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["two-column"] },
-  description: "Media in one column and text in the other, both lined up at the top, with the text column a little wider. You choose which side the media sits on. Best for longer text with a smaller picture beside it. For a balanced, centred, equal split use Equal columns instead.",
+  description: "A picture or video in one column and text in the other, both lined up at the top. The text column is a bit wider. You choose which side the picture is on. Best for longer text with a small picture. For two equal columns, use Equal columns instead.",
   fields: [
-    { type: "select", id: "flip", label: "Layout", default: "media-left",
+    { type: "select", id: "flip", label: "Which side is the picture on?", default: "media-left",
       options: [
-        { value: "media-left", label: "Media left (default)" },
-        { value: "media-right", label: "Media right" }
+        { value: "media-left", label: "Picture on the left (default)" },
+        { value: "media-right", label: "Picture on the right" }
       ] },
-    { type: "media-picker", id: "media", label: "Media column", allowNone: false, allowOther: true },
-    { type: "rich-text", id: "content", label: "Text column", placeholder: "Write the text for this column, then paste any buttons or other blocks here..." }
+    { type: "media-picker", id: "media", label: "Picture or video column", allowNone: false, allowOther: true },
+    { type: "rich-text", id: "content", label: "Text column", placeholder: "Type your text here. You can also paste in buttons or other blocks." }
   ],
   generateHTML: (values) => {
     const mediaHTML = mediaInner(values.media);

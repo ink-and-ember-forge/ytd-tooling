@@ -80,7 +80,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("7 no Generate button", (await page.$$(".generate-btn")).length === 0);
   await page.fill("#panel-section .text-field-input", "Putting into practice");
   ok("7 output live", (await page.inputValue("#out-section-html textarea")).includes('<section id="putting-into-practice">'));
-  await page.click('#panel-section .output-tab:has-text("Contents entry")');
+  await page.click('#panel-section .output-tab:has-text("Contents list")');
   ok("7 secondary tab", (await page.inputValue("#out-section-secondary textarea")).includes('href="#putting-into-practice"'));
 
   // the Section checkbox: ticking it adds the class live, un-ticking removes it, and it survives a reload
@@ -1118,7 +1118,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   for (const name of accordionTabs) {
     await page.click(`#panel-accordion .output-tab:text-is("${name}")`);
     const h = await headCopyOf("#panel-accordion");
-    const expected = name === "Explain" ? null : name === "Contents entry" ? "Copy entry" : "Copy " + name;
+    const expected = name === "Explain" ? null : name === "Contents list" ? "Copy contents list" : "Copy " + name;
     ok(`12b accordion ${name} tab: ${expected ? "header button reads " + expected : "no copy button"}`, expected ? h.shown && h.text === expected : !h.shown, JSON.stringify(h));
   }
   ok("12b no small inline Copy buttons are left in the code card, and the CSS tab exists", (await page.$$("#panel-accordion .output-wrap .copy-btn")).length === 0 && accordionTabs.includes("CSS"));

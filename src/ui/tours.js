@@ -11,68 +11,68 @@ export function buildTours(ctx) {
     build: [
       {
         title: "Welcome to the page builder",
-        body: "<p>Each block on a Gwella page (a section, an accordion, a set of cards) has its own tab here. You fill in a form, watch the page appear, and copy the code into thinqi.</p><p>This tour takes about a minute. Use the <kbd>←</kbd> <kbd>→</kbd> keys to move and <kbd>Esc</kbd> to leave.</p>",
+        body: "<p>A page is built from blocks, a bit like Lego bricks. A section is a block. So is an accordion, and so is a set of cards. Each block has its own tab.</p><p>You fill in a short form and watch your page appear. Then you copy the code and paste it into thinqi.</p><p>This tour takes about a minute. Use the <kbd>←</kbd> <kbd>→</kbd> keys to go forward and back, and <kbd>Esc</kbd> to stop.</p>",
       },
       {
         target: "#tabbar",
         title: "Pick a block",
-        body: "<p>Blocks are grouped by purpose: Structure, Content, Interactive and Links. The builder remembers the last one you used.</p>",
+        body: "<p>Pick the block you want from this list. They are grouped as Structure, Content, Interactive and Links. The builder remembers the last one you used.</p>",
         before: () => ctx.setRail(true),
         placement: "right",
       },
       {
         target: active(".panel-form"),
         title: "Fill in the form",
-        body: "<p>Everything updates as you type. There is no Generate button.</p><p>Lists (cards, steps, items) can be collapsed to one line, moved up or down, duplicated, or removed with an Undo.</p>",
+        body: "<p>Type in the boxes. The page updates as you type, so there is no Generate button to press.</p><p>Some blocks have lists, like cards or buttons. You can shrink each one to a single line, move it up or down, copy it, or remove it. If you remove one by accident, press Undo.</p>",
       },
       {
         target: active(".preview-card"),
         title: "Watch it appear",
-        body: "<p>This is the live preview. Switch between Desktop, Tablet and Phone widths to check it on each.</p><p><strong>Click anything in the preview</strong> and the builder jumps to the form field behind it. You can also pop the preview out into its own window for a second screen.</p>",
+        body: "<p>This is what your page will look like. Use Desktop, Tablet and Phone to see it on different screen sizes.</p><p><strong>Click anything in the preview</strong> and the builder takes you to the box that controls it. You can also open the preview in its own window, which is handy if you have a second screen.</p>",
         placement: "left",
       },
       {
         target: active(".output-card"),
         title: "Copy the code",
-        body: "<p>The HTML tab is what you paste into your thinqi page; <strong>Copy HTML</strong> is always in view. The CSS and JS tabs hold the block's styles and behaviour, which go into the page's base CSS and JS.</p><p>Some blocks also have an Explain tab, which annotates the code line by line.</p>",
+        body: "<p>This is the code for your block. The HTML tab is the part you paste into your thinqi page. Press <strong>Copy HTML</strong> to copy it.</p><p>Some blocks also have CSS and JS tabs. This is extra code that makes the block look and work properly. It goes into your page's base CSS and base JS.</p><p>Some blocks have an Explain tab too. It explains the code, bit by bit, in plain words.</p>",
         placement: "left",
       },
       {
         target: active(".panel-actions"),
         title: "How it works, and Reset",
-        body: "<p><strong>ⓘ How it works</strong> explains the block in plain English. <strong>Reset this block</strong> clears the form, and you can undo it.</p>",
+        body: "<p><strong>ⓘ How it works</strong> explains the block in plain words. <strong>Reset this block</strong> empties the form so you can start again. If that was a mistake, press Undo.</p>",
         placement: "bottom",
       },
       {
         target: ".theme-toggle",
         title: "Pick the theme",
-        body: "<p>Switch between Gwella and Y Tŷ Dysgu. The whole builder takes on the theme's colour (burgundy or blue) so you always know which version you are building, and the base code you download matches.</p>",
+        body: "<p>Choose Gwella or Y Tŷ Dysgu. The builder changes colour (burgundy or blue) so you can see which one you are building for. The base code you download matches your choice.</p>",
         placement: "bottom",
       },
       {
         target: "#menu-base",
         title: "Base code",
-        body: "<p>The base HTML, CSS and JS are pasted into a new thinqi page once. You can leave out the table of contents here.</p>",
+        body: "<p>For every new thinqi page, download these three pieces of base code once and paste each one in. They set up the basics of the page. You can leave out the contents list here if your page doesn't need one.</p>",
         placement: "bottom",
       },
       {
         target: "#menu-project",
         title: "Your work is saved",
-        body: "<p>Everything autosaves in this browser. To back it up or carry on from another computer, save the project to a file and load it back later.</p>",
+        body: "<p>Your work saves by itself in this browser. To keep a backup, or to carry on from another computer, save the project to a file. You can load it back later.</p>",
         placement: "bottom",
       },
       {
         target: "#modes",
         title: "More tools",
         body: dev
-          ? "<p><strong>Upgrade a page</strong> brings an old page up to the latest version. <strong>Validate code</strong> reports what is wrong with a page's code. <strong>What's changed</strong> lists every release.</p>"
-          : "<p><strong>What's changed</strong> lists every release of the builder, newest first.</p>",
+          ? "<p><strong>Upgrade a page</strong> brings an old page up to date. <strong>Validate code</strong> checks a page's code for mistakes. <strong>What's changed</strong> lists every update to the builder.</p>"
+          : "<p><strong>What's changed</strong> lists every update to the builder, newest first.</p>",
         placement: "bottom",
       },
       {
         target: "#tour-btn",
         title: "That's it",
-        body: "<p>You can take this tour again from here whenever you like. It also has a short version for the What's changed page.</p>",
+        body: "<p>Press this button to take the tour again whenever you like. It also has a short tour for the What's changed page.</p>",
         placement: "bottom",
       },
     ],

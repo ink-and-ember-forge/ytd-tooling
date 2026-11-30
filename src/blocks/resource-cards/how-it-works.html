@@ -1,5 +1,9 @@
-<p>Picture a stack of business cards laid out in a neat grid — each one clickable, each one the same height as its neighbours in the same row, however short or long its title happens to be.</p>
-<h4>The HTML</h4>
+<div class="guide-tldr">
+  <strong>In 30 seconds</strong>
+  <p>A grid of cards, like a neat set of business cards. Each card has a picture, a title and a type, and the whole card is a link. Every card in a row is the same height, however short or long its title is.</p>
+</div>
+
+<h4>The code</h4>
 <pre><code>&lt;div class="card"&gt;
   &lt;img src="..." class="resource-card__img" /&gt;
   &lt;div&gt;
@@ -9,8 +13,12 @@
     &lt;p&gt;&lt;strong&gt;Type&lt;/strong&gt;&lt;span&gt;Duration&lt;/span&gt;&lt;/p&gt;
   &lt;/div&gt;
 &lt;/div&gt;</code></pre>
-<p>The <code>stretched-link</code> class is a neat CSS trick: it stretches the clickable area of that link invisibly to cover the <em>entire</em> card, even though the actual link text is only a few words. That's why clicking anywhere on the card — the image, the empty space, not just the title — opens the link.</p>
-<h4>Why every card in a row matches height</h4>
-<p>By default, a grid lets each item size itself to fit its own content — so a card with a two-line title would end up shorter than one with a three-line title next to it. Telling the grid to <code>stretch</code> instead makes every card fill the full height of its row, and then the card's own layout (a flexbox column with <code>justify-content: space-between</code>) pushes the type/duration line down to the bottom either way — like a bookend holding the price tag at the bottom of the shelf no matter how thick the book is.</p>
-<h4>The new-tab checkbox</h4>
-<p>Ticking it adds <code>target="_blank"</code> and the little arrow icon, tied to the one checkbox so neither can be forgotten. The builder also adds <code>rel="noopener noreferrer"</code> (a safety measure for links that open a new tab) but only to external links. Relative links and links to our own domains (listed in <code>INTERNAL_HOSTS</code>) keep just <code>target="_blank"</code>.</p>
+
+<h4>Why the whole card can be clicked</h4>
+<p>The link's class is <code>stretched-link</code>. It makes the link grow invisibly to cover the whole card, even though the words of the link are only a few. So clicking the picture or the empty space opens the link, not just the title.</p>
+
+<h4>Why every card is the same height</h4>
+<p>Normally each box is only as tall as its own words. A card with a two-line title would be shorter than one with a three-line title. Here, every card stretches to fill the height of its row. The type and length line is pushed to the bottom of every card, like a price tag at the bottom of a shelf.</p>
+
+<h4>The "Open in a new tab" box</h4>
+<p>If you tick it, the link opens in a new tab and a little arrow icon appears. One tick box controls both, so you can't forget one. Links to other websites also get an extra safety setting automatically. Links to our own sites don't need it, so they don't get it.</p>

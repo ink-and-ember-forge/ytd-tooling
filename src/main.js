@@ -50,7 +50,7 @@ groups.forEach(([name, blocks]) => {
     tab.type = "button";
     tab.className = "tab-btn";
     tab.textContent = block.tabLabel || block.label;
-    tab.title = (block.description || "").split(/(?<=\.)\s/)[0];
+    tab.title = (block.description || "").split(/(?<=[a-z)”’]{2}[.!?])\s+(?=[A-Z])/)[0]; // first sentence; "e.g." is not the end of one
     tab.dataset.block = block.id;
     tab._panel = panel;
     group.appendChild(tab);
