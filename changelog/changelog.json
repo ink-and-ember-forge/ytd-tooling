@@ -1,6 +1,73 @@
 {
   "releases": [
     {
+      "version": "3.6.1",
+      "date": "2026-12-04",
+      "summary": "Icon panel names and numbered card titles are now plain text, not headings, so the page's heading order stays correct wherever you place them. The builder also reminds you which heading level a block needs above it. Nothing looks different.",
+      "changes": [
+        {
+          "id": "CHG-3.6.1-01",
+          "type": "behaviour",
+          "scope": "block:icon-toggle",
+          "blocks": [
+            "icon-toggle"
+          ],
+          "summary": "The names under the icons are no longer headings. They were being read out as level 5 headings, which broke the heading order. Nothing looks different.",
+          "detect": {
+            "patterns": [
+              "data-icon-card"
+            ]
+          },
+          "outdated": {
+            "present": [
+              "data-icon-card\\\">\\s*<img[^>]*>\\s*<h5>",
+              "\\.data-icons-grid\\s*\\{[\\s\\S]{0,300}?\\bh5\\s*\\{"
+            ]
+          },
+          "action": "hand-edit",
+          "page_rebuild": false,
+          "notes": "Replace the Icon panels style code with the current one. On the page's HTML, change each <h5>…</h5> inside a data-icon-card to <span class=\"data-icon-label\">…</span>. Nothing looks different."
+        },
+        {
+          "id": "CHG-3.6.1-02",
+          "type": "behaviour",
+          "scope": "block:nav-cards",
+          "blocks": [
+            "nav-cards"
+          ],
+          "summary": "The titles on numbered navigation cards are no longer headings. Their level depended on where the row was placed, which broke the heading order. Nothing looks different.",
+          "detect": {
+            "patterns": [
+              "nav-card--numbered"
+            ]
+          },
+          "outdated": {
+            "present": [
+              "stretched-link[^>]*></a>\\s*<h3>",
+              "nav-card--numbered\\s*\\{[\\s\\S]{0,900}?\\bh3\\s*\\{"
+            ]
+          },
+          "action": "hand-edit",
+          "page_rebuild": false,
+          "notes": "Replace the Navigation cards style code with the current one. On the page's HTML, change the <h3>…</h3> inside each numbered card to <span class=\"nav-card__title\">…</span>. Nothing looks different."
+        },
+        {
+          "id": "CHG-3.6.1-03",
+          "type": "tool-only",
+          "scope": "tool",
+          "blocks": [],
+          "summary": "Blocks that make headings now tell you which heading level must sit above them, and warn you if a block skips a level. Text boxes with a heading button remind you to keep headings in order.",
+          "detect": {
+            "patterns": []
+          },
+          "outdated": {},
+          "action": "none",
+          "page_rebuild": false,
+          "notes": "Builder only. Page code is unchanged by this entry."
+        }
+      ]
+    },
+    {
       "version": "3.6.0",
       "date": "2026-11-27",
       "summary": "New Table block. Plain tables also get a tidy default look, and a wide table now scrolls sideways on a phone instead of stretching the page.",

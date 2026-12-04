@@ -254,6 +254,13 @@ export function buildField(field) {
     const editorContainer = document.createElement("div");
     editorContainer.className = "rich-text-editor";
     wrap.appendChild(editorContainer);
+    if (field.toolbar !== "minimal") {
+      // Headings are an outline that screen readers use to move around. Say so where the heading button is.
+      const reminder = document.createElement("p");
+      reminder.className = "field-help heading-reminder";
+      reminder.textContent = "Keep headings in order. The heading button makes a sub-heading, so use it only when this block sits directly under a Section title. Never put it inside an Accordion or Icon panel, and don't use it just to make text bigger. Use bold for that.";
+      wrap.appendChild(reminder);
+    }
 
     // Most rich-text fields get the full toolbar; a field can opt into
     // a restricted one (e.g. "minimal" = bold only) via field.toolbar.

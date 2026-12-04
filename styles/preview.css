@@ -170,3 +170,14 @@
   .output-wrap { flex: none; }
   .output-wrap textarea { height: 220px; }
 }
+
+/* A standing reminder under the code card's title (heading order): information, not a problem, so it is calm. */
+.output-note {
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  background: #eef4fb;
+  color: #1f3b5c;
+  font-size: 0.82rem;
+}
+.output-card.is-collapsed .output-note { display: none; }

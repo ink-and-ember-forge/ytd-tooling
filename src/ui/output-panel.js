@@ -41,11 +41,13 @@ export function createOutputPanel(block, { explainOpen, onTab } = {}) {
       </div>
     </div>
     <div class="output-warning" role="status" hidden></div>
+    <p class="output-note" hidden></p>
     <div class="output-tabs" role="tablist" aria-label="Code type"></div>
     <div class="output-bodies"></div>`;
   const tablist = el.querySelector(".output-tabs");
   const bodies = el.querySelector(".output-bodies");
   const warningBox = el.querySelector(".output-warning");
+  const noteBox = el.querySelector(".output-note");
   const areas = {};
 
   outputs.forEach((o) => {
@@ -128,13 +130,15 @@ export function createOutputPanel(block, { explainOpen, onTab } = {}) {
       warningBox.textContent = "The code below is out of date. Something in this block couldn't be turned into code yet. Check the last box you changed.";
       warningBox.hidden = false;
     },
-    update({ html, secondary, warnings = [] }) {
+    update({ html, secondary, warnings = [], note = "" }) {
       areas.html.value = html;
       if (areas.secondary) areas.secondary.value = secondary;
       if (areas.css) areas.css.value = block.css;
       if (areas.js) areas.js.value = block.js;
       warningBox.textContent = warnings.join(" ");
       warningBox.hidden = warnings.length === 0;
+      noteBox.textContent = note;
+      noteBox.hidden = !note;
     },
   };
 }

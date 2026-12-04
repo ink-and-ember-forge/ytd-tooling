@@ -8,7 +8,8 @@
       grid-template-columns: 1fr;
     }
 
-    h5 {
+    /* Plain text, not a heading: the tile is a button, and a heading here would put a level-5 entry in the page outline. */
+    .data-icon-label {
       font-size: 14px;
       margin: 0.5rem 0 0;
       color: var(--primary-colour);

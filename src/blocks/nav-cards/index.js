@@ -39,7 +39,7 @@ export default {
         const label = `${escapeHTML(c.heading.trim())}${c.newTab ? " (opens in a new tab)" : ""}`;
         return `  <div class="nav-card nav-card--numbered">
     <a href="${escapeHTML(c.targetUrl.trim())}" class="stretched-link"${targetAttr} aria-label="${label}"></a>
-    <h3>${numberSpan}${escapeHTML(c.heading.trim())}${icon}</h3>
+    <span class="nav-card__title">${numberSpan}${escapeHTML(c.heading.trim())}${icon}</span>
     <div class="nav-card__icon-plain">
       <img src="${escapeHTML(c.iconUrl.trim())}" alt="${escapeHTML(c.iconAlt.trim())}" />
     </div>

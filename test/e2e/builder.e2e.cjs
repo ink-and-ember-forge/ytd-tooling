@@ -118,6 +118,18 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("6 removed", (await page.$$(rows)).length === 2);
   await page.click(".toast-action");
   ok("6 undo restores", (await page.$$(rows)).length === 3);
+
+  // 6b. heading order: the code card says which level must sit above, and text boxes remind editors
+  const headNote = '#panel-accordion .output-note';
+  ok("6b accordion's code card says its headings are level 3, under a Section title", /level 3.*Section title/.test(await page.textContent(headNote)), await page.textContent(headNote));
+  await page.selectOption('#panel-accordion select', "h5");
+  ok("6b choosing level 5 updates the reminder", /level 5.*level 4 heading/.test(await page.textContent(headNote)), await page.textContent(headNote));
+  await page.selectOption('#panel-accordion select', "h3");
+  await page.click('#tabbar .tab-btn:has-text("Icon panels")');
+  ok("6b icon panels make no headings, so no heading reminder", await page.$eval('#panel-icon-toggle .output-note', (n) => n.hidden));
+  await page.click('#tabbar .tab-btn:has-text("Intro text")');
+  ok("6b a text box with a heading button reminds editors to keep headings in order", /Keep headings in order/.test(await page.textContent('#panel-hero-text .heading-reminder')));
+  await page.click('#tabbar .tab-btn:has-text("Accordion")');
   // table: the editable grid (type, add and remove rows and columns, keyboard-labelled buttons) and its autosave
   await page.click('#tabbar .tab-btn:has-text("Table")');
   const cells = '#panel-table .table-grid-cells tbody input';

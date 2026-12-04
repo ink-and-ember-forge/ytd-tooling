@@ -142,7 +142,7 @@ Landing pages (no table of contents): `getBaseHTML(false, theme)` gives the temp
 
 **Accessibility conventions** the template follows (the validator's template pack checks them):
 - A link that opens a new tab says so to assistive technology and the visible text does not change: `aria-label="<text> (opens in a new tab)"` on buttons and cards, a visually hidden `<span class="visually-hidden">` in rich text. The icon is decorative.
-- One `<h1>`; nothing before it; no skipped levels. The contents label is a `<p>` that names its `<nav>`; At a glance is an `<h2>`. Accordion headers are headings one level below the section they sit in (the block emits `<h3>`).
+- One `<h1>`; nothing before it; no skipped levels. The contents label is a `<p>` that names its `<nav>`; At a glance is an `<h2>`. Accordion headers are headings one level below the section they sit in (the block emits `<h3>`, `<h4>` or `<h5>` as chosen). Cards and tiles that act as a button or a link (Icon panels, numbered Navigation cards) are **not** headings: a heading's level depends on where it sits, and a block cannot know that. `test/headings.test.js` fails if a block makes a heading it was not meant to, and the builder's code panel (`src/lib/headings.js`) tells editors which level must sit above a block's headings. A block is built alone, so only the Validate view sees a whole page.
 - The page grid is a `<div>`: the platform's own shell already has a `<main>`.
 - `target="_blank"`: external hosts get `rel="noopener noreferrer"` (see `src/lib/links.js`); internal hosts need none (owner's decision).
 - Bootstrap's JS must appear **once** in the field. Loaded twice, every accordion handler runs twice and a panel opens and closes in one click (`template/duplicate-library`).

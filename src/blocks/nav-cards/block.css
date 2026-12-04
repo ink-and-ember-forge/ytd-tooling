@@ -110,7 +110,8 @@
         box-shadow: 0 8px 16px color-mix(in srgb, var(--shadow-colour) 15%, transparent);
       }
 
-      h3 {
+      /* Plain text, not a heading: the card is one link, and its level would depend on where the row is placed. */
+      .nav-card__title {
         font-size: 16px;
         font-weight: 700;
         color: var(--card-text-colour);
@@ -139,7 +140,7 @@
         max-width: none;
         min-width: 0;
 
-        h3 {
+        .nav-card__title {
           flex: 1;
         }
 

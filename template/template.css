@@ -1,4 +1,4 @@
-/* Gwella base CSS · version 3.6.0 */
+/* Gwella base CSS · version 3.6.1 */
 /* Base styles. Block CSS goes inside #page-container. The Base JS sets --thinqi-navbar-height and --anchor-section-offset; read them, never redeclare them. */
 
 html {
@@ -506,7 +506,8 @@ body > main > article.plain-text {
         box-shadow: 0 8px 16px color-mix(in srgb, var(--shadow-colour) 15%, transparent);
       }
 
-      h3 {
+      /* Plain text, not a heading: the card is one link, and its level would depend on where the row is placed. */
+      .nav-card__title {
         font-size: 16px;
         font-weight: 700;
         color: var(--card-text-colour);
@@ -535,7 +536,7 @@ body > main > article.plain-text {
         max-width: none;
         min-width: 0;
 
-        h3 {
+        .nav-card__title {
           flex: 1;
         }
 
@@ -721,7 +722,8 @@ body > main > article.plain-text {
       grid-template-columns: 1fr;
     }
 
-    h5 {
+    /* Plain text, not a heading: the tile is a button, and a heading here would put a level-5 entry in the page outline. */
+    .data-icon-label {
       font-size: 14px;
       margin: 0.5rem 0 0;
       color: var(--primary-colour);

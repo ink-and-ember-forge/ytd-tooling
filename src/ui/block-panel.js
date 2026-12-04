@@ -16,6 +16,7 @@ import { openOnly } from "./list-actions.js";
 import { findControl, reveal } from "./pick.js";
 import { openGuide } from "./guide-dialog.js";
 import { createExplainPanel } from "./explain-panel.js";
+import { headingAdvice } from "../lib/headings.js";
 
 export function buildBlockPanel(block) {
   const panel = document.createElement("div");
@@ -120,10 +121,12 @@ export function buildBlockPanel(block) {
     try {
       const values = collect();
       const html = block.generateHTML(values);
+      const heads = headingAdvice(html);
       output.update({
         html,
         secondary: block.secondaryHTML ? block.secondaryHTML.generate(values) : null,
-        warnings: block.warnings ? block.warnings(values) : [],
+        warnings: [...(block.warnings ? block.warnings(values) : []), ...heads.warnings],
+        note: heads.note,
       });
       const model = explainPanel ? explainPanel.update(html) : null;
       showPreview(buildPreviewDoc(block, html, block.css, block.js, getTheme(), BASE_CSS), model);
