@@ -28,6 +28,8 @@ The changelog is data. Release notes, the upgrade report and the
 | `outdated` | object | `present`: regular expressions that match only the OUTDATED form. `missing`: regular expressions that should appear on a current page; if the feature is on the page and none match, the page is outdated. A page is outdated if any `present` pattern matches, or any `missing` check fails. Required for `copy`, `hand-edit` and `rebuild` changes that have `detect` patterns. |
 | `action`   | enum   | What a page needs. See actions below. |
 | `page_rebuild` | boolean | `true` only if a page cannot be upgraded piece by piece and must be rebuilt from scratch in the tool. Requires `action: rebuild`. Default `false`. |
+| `reverts`  | string | Optional. The `id` of an earlier change this one undoes. See "Reverting an earlier change". |
+| `superseded_by` | string | Optional. The `id` of a later change that undoes this one. Always paired with `reverts` on that later change. |
 | `notes`    | string | Optional. What to do, as short steps, and anything a reviewer must know. Exact code (tags, attributes) belongs here. Same style guide. |
 
 ### Types
@@ -45,6 +47,17 @@ The changelog is data. Release notes, the upgrade report and the
 - `copy`: replace the base CSS, JS or HTML as a whole. (Reports as "copy directly into the new base code".)
 - `hand-edit`: a small change that can be made on the page by hand. Describe it in `notes`.
 - `rebuild`: regenerate the block in the builder. (Reports as "rebuild in the tool".)
+
+## Reverting an earlier change
+
+When a release deliberately undoes an earlier change (the 3.2.0 contents outline, removed in 3.7.0), link the two entries so a reader of either one can see the history:
+
+- The later change sets `reverts` to the earlier change's `id`.
+- The earlier change sets `superseded_by` to the later change's `id`.
+- Both fields are needed. `npm test` checks that each id exists, that the later change is in a later release, and that the two agree.
+- Write the link in words too: the later `summary` says what it undoes, and the earlier `summary` ends with "Replaced in version X". Keep the change `type` as it would be for any other change (usually `visual`); there is no separate "revert" type.
+- Leave the earlier change's `detect` and `outdated` rules working for the pages that have its code. They must still recognise the code of every release between the two, so those pages are not reported as out of date.
+- The upgrade report is not changed by these fields. A page older than both changes is told about both, and copying the current base code satisfies both.
 
 ## Deprecation
 

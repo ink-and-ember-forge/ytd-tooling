@@ -328,7 +328,6 @@ body > main > article.plain-text {
       list-style: none;
       border-radius: 10px;
       padding: 10px;
-      border: 1px solid var(--primary-colour);
       background-color: var(--secondary-colour);
       margin-left: 0;
 

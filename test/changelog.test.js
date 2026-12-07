@@ -95,3 +95,15 @@ test("versions follow the rules: fixes and invisible changes are patches, new or
     if (kind === "minor") assert.equal(c, 0, `${releases[i].version}: a minor resets the patch number`);
   }
 });
+
+test("reverts and superseded_by must name real changes in the right order and agree", () => {
+  const mk = (id, extra) => ({ id, type: "visual", scope: "base-css", blocks: [], summary: "x", detect: { patterns: [] }, outdated: {}, action: "none", ...extra });
+  const good = { releases: [{ version: "3.3.0", changes: [mk("CHG-3.3.0-01", { reverts: "CHG-3.2.0-01" })] }, { version: "3.2.0", changes: [mk("CHG-3.2.0-01", { superseded_by: "CHG-3.3.0-01" })] }] };
+  assert.deepEqual(validateChangelog(good), []);
+  const oneWay = structuredClone(good); delete oneWay.releases[1].changes[0].superseded_by;
+  assert.match(validateChangelog(oneWay).join(), /must have superseded_by/);
+  const unknown = structuredClone(good); unknown.releases[0].changes[0].reverts = "CHG-9.9.9-01";
+  assert.match(validateChangelog(unknown).join(), /reverts unknown change/);
+  const backwards = { releases: [{ version: "3.3.0", changes: [mk("CHG-3.3.0-01", { superseded_by: "CHG-3.2.0-01" })] }, { version: "3.2.0", changes: [mk("CHG-3.2.0-01", { reverts: "CHG-3.3.0-01" })] }] };
+  assert.match(validateChangelog(backwards).join(), /not from an earlier release/);
+});
