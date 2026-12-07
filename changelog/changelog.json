@@ -32,7 +32,7 @@
           "type": "visual",
           "scope": "base-css",
           "blocks": [],
-          "summary": "Items in the contents list no longer have an outline around them.",
+          "summary": "Items in the contents list no longer have the thin outline added in version 3.2.0. They look as they did before that.",
           "detect": {
             "patterns": [
               "#table-of-contents"
@@ -45,7 +45,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. Only pages with a contents list look different."
+          "notes": "Replace the base CSS. Only pages with a contents list look different. This undoes the outline from version 3.2.0 (CHG-3.2.0-05)."
         },
         {
           "id": "CHG-3.7.0-03",
@@ -869,7 +869,7 @@
           "type": "visual",
           "scope": "base-css",
           "blocks": [],
-          "summary": "Contents entries now have a thin outline in the theme colour.",
+          "summary": "Contents entries now have a thin outline in the theme colour. Replaced in version 3.7.0, which removes the outline.",
           "detect": {
             "patterns": [
               "#table-of-contents"
@@ -882,7 +882,7 @@
           },
           "action": "copy",
           "page_rebuild": false,
-          "notes": "Replace the base CSS. The background keeps the theme's own tint, so both themes still look right."
+          "notes": "Replace the base CSS. The background keeps the theme's own tint, so both themes still look right. No longer used: version 3.7.0 removes the outline again (CHG-3.7.0-02)."
         },
         {
           "id": "CHG-3.2.0-06",
