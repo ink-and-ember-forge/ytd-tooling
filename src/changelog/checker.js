@@ -31,6 +31,29 @@ export function validateChangelog(cl) {
       }
     });
   });
+  // A change that undoes an earlier one says so (`reverts`), and the earlier one points forward (`superseded_by`).
+  // Both must name a real change, in the right order, and agree with each other (changelog/SCHEMA.md, "Reverting an earlier change").
+  const byId = new Map();
+  cl.releases.forEach(rel => rel.changes.forEach(c => byId.set(c.id, { c, version: rel.version })));
+  cl.releases.forEach(rel => rel.changes.forEach(c => {
+    const here = byId.get(c.id);
+    if (c.reverts !== undefined) {
+      const there = byId.get(c.reverts);
+      if (!there) errors.push(c.id + " reverts unknown change " + c.reverts);
+      else {
+        if (compareVersions(there.version, here.version) >= 0) errors.push(c.id + " reverts " + c.reverts + ", which is not from an earlier release");
+        if (there.c.superseded_by !== c.id) errors.push(c.reverts + " must have superseded_by " + c.id + " to match " + c.id + " reverts");
+      }
+    }
+    if (c.superseded_by !== undefined) {
+      const there = byId.get(c.superseded_by);
+      if (!there) errors.push(c.id + " superseded_by unknown change " + c.superseded_by);
+      else {
+        if (compareVersions(there.version, here.version) <= 0) errors.push(c.id + " superseded_by " + c.superseded_by + ", which is not from a later release");
+        if (there.c.reverts !== c.id) errors.push(c.superseded_by + " must have reverts " + c.id + " to match " + c.id + " superseded_by");
+      }
+    }
+  }));
   cl.releases.forEach(rel => {
     const major = Number(rel.version.split(".")[0]);
     const needsRebuild = rel.changes.some(c => c.page_rebuild === true);

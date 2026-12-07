@@ -30,6 +30,7 @@
         {
           "id": "CHG-3.7.0-02",
           "type": "visual",
+          "reverts": "CHG-3.2.0-05",
           "scope": "base-css",
           "blocks": [],
           "summary": "Items in the contents list no longer have the thin outline added in version 3.2.0. They look as they did before that.",
@@ -867,6 +868,7 @@
         {
           "id": "CHG-3.2.0-05",
           "type": "visual",
+          "superseded_by": "CHG-3.7.0-02",
           "scope": "base-css",
           "blocks": [],
           "summary": "Contents entries now have a thin outline in the theme colour. Replaced in version 3.7.0, which removes the outline.",
