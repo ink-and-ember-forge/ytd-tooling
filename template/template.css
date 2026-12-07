@@ -1,4 +1,4 @@
-/* Gwella base CSS · version 3.6.0 */
+/* Gwella base CSS · version 3.7.0 */
 /* Base styles. Block CSS goes inside #page-container. The Base JS sets --thinqi-navbar-height and --anchor-section-offset; read them, never redeclare them. */
 
 html {
@@ -328,7 +328,6 @@ body > main > article.plain-text {
       list-style: none;
       border-radius: 10px;
       padding: 10px;
-      border: 1px solid var(--primary-colour);
       background-color: var(--secondary-colour);
       margin-left: 0;
 
@@ -455,8 +454,8 @@ body > main > article.plain-text {
       margin: 0 auto 1.25rem;
 
       img {
-        width: 34px;
-        height: 34px;
+        width: 40px;
+        height: 40px;
         display: block;
       }
     }
@@ -1046,6 +1045,7 @@ body > main > article.plain-text {
       display: block;
       width: 100%;
       height: auto;
+      border-radius: 16px;
     }
 
     figcaption {

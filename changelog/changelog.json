@@ -1,6 +1,78 @@
 {
   "releases": [
     {
+      "version": "3.7.0",
+      "date": "2026-12-07",
+      "summary": "Pictures in a Figure block now have rounded corners, the contents list no longer outlines each item, and Navigation Card icons are a little bigger.",
+      "changes": [
+        {
+          "id": "CHG-3.7.0-01",
+          "type": "visual",
+          "scope": "block:figure",
+          "blocks": [
+            "figure"
+          ],
+          "summary": "Pictures in a Figure block now have softly rounded corners.",
+          "detect": {
+            "patterns": [
+              "figure-block"
+            ]
+          },
+          "outdated": {
+            "missing": [
+              "figure-block[\\s\\S]*?border-radius:\\s*16px"
+            ]
+          },
+          "action": "copy",
+          "page_rebuild": false,
+          "notes": "Replace the Figure block's CSS."
+        },
+        {
+          "id": "CHG-3.7.0-02",
+          "type": "visual",
+          "scope": "base-css",
+          "blocks": [],
+          "summary": "Items in the contents list no longer have an outline around them.",
+          "detect": {
+            "patterns": [
+              "#table-of-contents"
+            ]
+          },
+          "outdated": {
+            "present": [
+              "padding:\\s*10px;\\s*border:\\s*1px solid var\\(--primary-colour\\)"
+            ]
+          },
+          "action": "copy",
+          "page_rebuild": false,
+          "notes": "Replace the base CSS. Only pages with a contents list look different."
+        },
+        {
+          "id": "CHG-3.7.0-03",
+          "type": "visual",
+          "scope": "block:nav-cards",
+          "blocks": [
+            "nav-cards"
+          ],
+          "summary": "The icons in Navigation Cards are a little bigger. The coloured circle behind them stays the same size.",
+          "detect": {
+            "patterns": [
+              "nav-card__icon"
+            ]
+          },
+          "outdated": {
+            "missing": [
+              "nav-card__icon\\s*\\{[\\s\\S]*?img\\s*\\{\\s*width:\\s*40px"
+            ]
+          },
+          "action": "copy",
+          "page_rebuild": false,
+          "notes": "Replace the Navigation Cards block's CSS."
+        }
+      ],
+      "deprecations": []
+    },
+    {
       "version": "3.6.0",
       "date": "2026-11-27",
       "summary": "New Table block. Plain tables also get a tidy default look, and a wide table now scrolls sideways on a phone instead of stretching the page.",
@@ -805,7 +877,7 @@
           },
           "outdated": {
             "missing": [
-              "padding:\\s*10px;\\s*border:\\s*1px solid var\\(--primary-colour\\)"
+              "(?:padding:\\s*10px;\\s*border:\\s*1px solid var\\(--primary-colour\\)|margin-left:\\s*0;\\s*&:hover\\s*\\{\\s*background-color:\\s*var\\(--hover-background\\))"
             ]
           },
           "action": "copy",
