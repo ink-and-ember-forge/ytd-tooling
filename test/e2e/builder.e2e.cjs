@@ -1370,6 +1370,78 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   }
 
 
+  // 16. the block list: shown by default wherever it is a column, and only a click on Blocks is remembered
+  {
+    const railOf = async (vw, vh, seedPrefs) => {
+      const c = await browser.newContext({ viewport: { width: vw, height: vh } });
+      await stubCdn(c);
+      await c.addInitScript(([k, v, pk, pv]) => {
+        if (!localStorage.getItem(k)) localStorage.setItem(k, v);
+        if (pv && !localStorage.getItem(pk)) localStorage.setItem(pk, pv);
+      }, ["gwella-builder:visit", JSON.stringify(SEED), "gwella-builder:v1", seedPrefs ? JSON.stringify({ blocks: {}, prefs: seedPrefs }) : ""]);
+      const p = await c.newPage();
+      p.on("pageerror", (e) => errors.push("pageerror (rail " + vw + "): " + e.message));
+      await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      return { c, p };
+    };
+    const prefs = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem("gwella-builder:v1") || "{}").prefs) || {});
+    for (const [vw, vh] of [[1100, 700], [1280, 650]]) {
+      const w = await railOf(vw, vh);
+      ok(`16 ${vw}px: the block list shows by default`, await w.p.isVisible("#tabbar"));
+      ok(`16 ${vw}px: and the automatic choice is not saved`, !("railChoice" in (await prefs(w.p))) && !("railOpen" in (await prefs(w.p))));
+      await w.p.click("#rail-toggle");
+      ok(`16 ${vw}px: clicking Blocks hides it and remembers that`, !(await w.p.isVisible("#tabbar")) && (await prefs(w.p)).railChoice === false);
+      await w.p.reload({ waitUntil: "networkidle" });
+      ok(`16 ${vw}px: it stays hidden on the next visit`, !(await w.p.isVisible("#tabbar")));
+      await w.c.close();
+    }
+    {
+      // someone who was given the old automatic "hidden" value gets the list back
+      const w = await railOf(1100, 700, { railOpen: false });
+      ok("16 an old automatic 'hidden' value no longer hides the list", await w.p.isVisible("#tabbar"));
+      await w.c.close();
+    }
+    {
+      // the tour opens the list to point at it and puts it back, without saving either
+      const w = await railOf(1100, 700);
+      await w.p.click("#rail-toggle");
+      await w.p.evaluate(() => { const p = JSON.parse(localStorage.getItem("gwella-builder:v1")); delete p.prefs.railChoice; localStorage.setItem("gwella-builder:v1", JSON.stringify(p)); });
+      await w.p.click("#tour-btn");
+      while (await w.p.$(".tour")) await w.p.click(".tour-next");
+      ok("16 running the tour does not save a block-list choice", !("railChoice" in (await prefs(w.p))));
+      await w.c.close();
+    }
+    {
+      const w = await railOf(1400, 900);
+      ok("16 the 'Building for:' label is visible and names the theme switch", (await w.p.textContent(".theme-label")).trim() === "Building for:" && (await w.p.$eval(".theme-toggle", (e) => document.getElementById(e.getAttribute("aria-labelledby")).textContent.trim())) === "Building for:");
+      await w.c.close();
+    }
+    {
+      // a tour message on a phone is one readable line or two, not a tall narrow column
+      const c = await browser.newContext({ viewport: { width: 390, height: 800 } });
+      await stubCdn(c);
+      const p = await c.newPage();
+      await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      const box = await p.$eval(".toast", (t) => { const r = t.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+      ok("16 the first-visit tour message on a phone is wide and short", box.w > 250 && box.h < 90, JSON.stringify(box));
+      await c.close();
+    }
+  }
+
+  // 17. measuring stick for the code box (Phase 0): how tall is it at common laptop sizes? Reported, not judged yet.
+  for (const [vw, vh] of [[1280, 650], [1100, 700], [980, 625]]) {
+    const c = await browser.newContext({ viewport: { width: vw, height: vh } });
+    await stubCdn(c);
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
+    const p = await c.newPage();
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.click('#tabbar .tab-btn:has-text("Section")');
+    const m = await p.evaluate(() => { const t = document.querySelector("#panel-section .output-body:not([hidden]) textarea"); const r = t.getBoundingClientRect(); const f = document.querySelector("#panel-section .panel-form input, #panel-section .panel-form textarea"); return { code: Math.round(r.height), top: Math.round(r.top), formFirstFieldTop: Math.round(f.getBoundingClientRect().top), vh: innerHeight }; });
+    console.log(`MEASURE ${vw}x${vh}: code box ${m.code}px tall; first form field at y=${m.formFirstFieldTop}`);
+    ok(`17 ${vw}x${vh}: measured the code box`, m.code >= 0);
+    await c.close();
+  }
+
   // 15. "Suggest an improvement": on every screen and view, and the ClickUp form is only fetched when someone opens it
   for (const [vw, vh] of [[1400, 900], [390, 800]]) {
     const requested = [];
@@ -1383,13 +1455,15 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     const BTN = ".feedback-btn";
     const onScreen = () => p.$eval(BTN, (b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; });
     ok(`15 ${vw}px: the Suggest an improvement button is on screen`, await onScreen());
-    ok(`15 ${vw}px: its name says what it does, even when only the icon shows`, /Suggest an improvement/.test(await p.$eval(BTN, (b) => b.textContent)) && (await p.$eval(BTN, (b) => getComputedStyle(b).position)) === "fixed");
+    ok(`15 ${vw}px: it sits in the header, not over the page, and its name says what it does even when only the icon shows`, /Suggest an improvement/.test(await p.$eval(BTN, (b) => b.textContent)) && (await p.$eval(BTN, (b) => !!b.closest("#topbar"))));
     ok(`15 ${vw}px: nothing has been requested from ClickUp before it is opened`, requested.length === 0, requested.join(","));
     await p.click('.mode-btn[data-view="changelog"]');
     ok(`15 ${vw}px: it is still there in the What's changed view`, await onScreen());
     await p.click('.mode-btn[data-view="build"]');
-    await p.evaluate(() => window.scrollTo(0, 400));
-    ok(`15 ${vw}px: and still on screen after the page is scrolled`, await onScreen());
+    if (vw > 1000) { // a wide window keeps the header pinned; a narrow one lets it scroll away
+      await p.evaluate(() => window.scrollTo(0, 400));
+      ok(`15 ${vw}px: and still on screen after the page is scrolled`, await onScreen());
+    }
     await p.click(BTN);
     ok(`15 ${vw}px: clicking it opens the request form in a lightbox`, await p.evaluate(() => { const d = document.querySelector(".feedback-dialog"); return !!d && d.open && d.matches(":modal"); }) && /Suggest an improvement/.test(await p.textContent("#feedback-title")));
     const form = await p.$eval(".feedback-dialog iframe", (f) => ({ src: f.getAttribute("src"), cls: f.className, title: f.title }));

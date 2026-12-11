@@ -1,4 +1,4 @@
-// "Suggest an improvement": a button that is always on screen (every size, every view) and opens the
+// "Suggest an improvement": a button in the header (every size, every view) that opens the
 // improvement request form in a lightbox. The form is a ClickUp form. Its address and script come from ClickUp.
 //
 // Nothing is requested from ClickUp until someone opens the lightbox for the first time, so the builder
@@ -64,5 +64,8 @@ export function initFeedback() {
   button.title = "Tell us how to make the builder better";
   button.innerHTML = `<span aria-hidden="true">💡</span> <span class="feedback-btn-text">Suggest an improvement</span>`;
   button.addEventListener("click", open);
-  document.body.appendChild(button);
+  // It lives in the header, beside the tour button, so it never covers the work.
+  const tourBtn = document.getElementById("tour-btn");
+  if (tourBtn) tourBtn.before(button);
+  else document.body.appendChild(button);
 }

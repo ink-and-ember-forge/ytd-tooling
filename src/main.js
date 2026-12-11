@@ -71,14 +71,17 @@ initTabs({
 
 // ---- show/hide the block rail (wide screens) ------------------------------------
 const railToggle = document.getElementById("rail-toggle");
-function setRail(open) {
+// Only a click on the Blocks button is remembered (`save: true`). The automatic choice for a window's size, and the
+// tour opening the list and putting it back, are not: they once got saved and then stuck on larger screens.
+// The saved choice has its own name (`railChoice`); the old `railOpen`, which held those automatic values, is ignored.
+function setRail(open, { save = false } = {}) {
   document.body.classList.toggle("rail-collapsed", !open);
   railToggle.setAttribute("aria-pressed", String(open));
-  setPref("railOpen", open);
+  if (save) setPref("railChoice", open);
 }
-railToggle.addEventListener("click", () => setRail(railToggle.getAttribute("aria-pressed") !== "true"));
-// On small laptop windows the rail starts hidden, so the preview can show the page at true size.
-setRail(getPref("railOpen", window.innerWidth >= 1400));
+railToggle.addEventListener("click", () => setRail(railToggle.getAttribute("aria-pressed") !== "true", { save: true }));
+// The list shows by default wherever the rail is a column (wider than 1000px); below that it is a row and always shows.
+setRail(getPref("railChoice", window.innerWidth > 1000));
 
 // ---- views: build / upgrade / what's changed ----------------------------------
 // Upgrade and Validate are maintainers' tools: shown only in developer mode (open the page with ?dev, see ui/developer.js).

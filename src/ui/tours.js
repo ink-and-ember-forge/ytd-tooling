@@ -44,9 +44,9 @@ export function buildTours(ctx) {
         placement: "bottom",
       },
       {
-        target: ".theme-toggle",
-        title: "Pick the theme",
-        body: "<p>Choose Gwella or Y Tŷ Dysgu. The builder changes colour (burgundy or blue) so you can see which one you are building for. The base code you download matches your choice.</p>",
+        target: ".theme-switch",
+        title: "Say who you are building for",
+        body: "<p>Under “Building for”, choose Gwella or Y Tŷ Dysgu. The builder changes colour (burgundy or blue) so you can see which one you are building for. The preview and the base code you download both match your choice.</p>",
         placement: "bottom",
       },
       {

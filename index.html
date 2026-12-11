@@ -36,9 +36,12 @@
       <button type="button" class="mode-btn" data-view="changelog">What's changed</button>
     </nav>
     <div class="topbar-actions">
-      <div class="theme-toggle" role="group" aria-label="Preview theme">
-        <button type="button" class="theme-toggle-btn" data-theme="gwella" aria-pressed="true">Gwella</button>
-        <button type="button" class="theme-toggle-btn" data-theme="ytydysgu" aria-pressed="false">Y Tŷ Dysgu</button>
+      <div class="theme-switch">
+        <span class="theme-label" id="theme-label">Building for:</span>
+        <div class="theme-toggle" role="group" aria-labelledby="theme-label">
+          <button type="button" class="theme-toggle-btn" data-theme="gwella" aria-pressed="true">Gwella</button>
+          <button type="button" class="theme-toggle-btn" data-theme="ytydysgu" aria-pressed="false">Y Tŷ Dysgu</button>
+        </div>
       </div>
       <details class="menu" id="menu-base">
         <summary>Base code</summary>
