@@ -1,37 +1,26 @@
-/* "Suggest an improvement": a button pinned to the corner of every screen, and its lightbox (src/ui/feedback.js). */
+/* "Suggest an improvement": a small button in the header (src/ui/feedback.js), and its lightbox below. */
 .feedback-btn {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 150; /* above the page, below the lightboxes, the tour (900) and the toasts (200) */
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1rem;
+  gap: 0.35rem;
+  padding: 0.45rem 0.7rem;
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: #fff;
-  background: var(--accent);
-  border: 2px solid #fff;
-  border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  color: var(--accent);
+  background: #fff;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  white-space: nowrap;
   cursor: pointer;
 }
-.feedback-btn:hover { filter: brightness(1.1); }
+.feedback-btn:hover { background: var(--accent); color: #fff; }
 .feedback-btn:focus-visible { outline: 3px solid #1a1a1a; outline-offset: 2px; }
 
-/* The button sits over the bottom corner, so the panes that scroll leave room to scroll past it. */
-.panel-form, .panel-side, #view-changelog, #view-upgrade, #view-validate { padding-bottom: 4.5rem; }
-@media (max-width: 1000px) { #main { padding-bottom: 4.5rem; } }
-
-/* Small screens: just the lightbulb (the words stay for screen readers), and messages move up out of its way. */
-@media (max-width: 480px) {
-  .feedback-btn { padding: 0.6rem; width: 2.9rem; justify-content: center; }
+/* Where the header is short of room only the lightbulb shows (the words stay for screen readers). */
+@media (max-width: 1700px) {
   .feedback-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-@media (max-width: 600px) { .toasts { bottom: 5rem; } }
 
 .feedback-dialog { width: min(94vw, 760px); }
 .feedback-fallback { font-size: 0.85rem; color: var(--dark-grey); }

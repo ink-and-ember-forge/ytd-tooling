@@ -36,11 +36,11 @@ Because `generateHTML` is pure, it runs identically in the browser and in Node, 
 
 ## The builder UI (`src/ui/`)
 
-The Build view is a **workbench** that fills the window under a one-row header: a block rail on the left, then the selected block's panel (form | divider | preview and code). Each pane scrolls on its own, so the preview and the code never scroll out of view while you work on a long form. Below 1000px it stacks, the rail becomes a row, and the page scrolls. (Layout: `styles/tabs.css`.)
+The Build view is a **workbench** that fills the window under a one-row header: a block rail on the left, then the selected block's panel (form | divider | preview and code). Each pane scrolls on its own, so the preview and the code never scroll out of view while you work on a long form. The block list shows by default above 1000px (160px wide below 1400px) and is remembered only when someone clicks **☰ Blocks** (`railChoice`; the tour and the automatic default never save it). Below 1000px it stacks, the rail becomes a row, and the page scrolls. (Layout: `styles/tabs.css`.)
 
 | File | Job |
 |------|-----|
-| `feedback.js` | The always-visible **Suggest an improvement** button and its lightbox, which holds the ClickUp request form (fetched only when first opened). Change `FORM_URL` there to point at a different form. |
+| `feedback.js` | The **Suggest an improvement** button (in the header, beside the tour button) and its lightbox, which holds the ClickUp request form (fetched only when first opened). Change `FORM_URL` there to point at a different form. |
 | `block-panel.js` | One block's panel: form on the left; preview and code on the right. Updates as you type; autosaves; Reset with Undo. |
 | `fields.js` | Builds each field type and reads its value back (`buildField` / `collectValue`). |
 | `form-state.js` | Reads and restores a whole form **generically from the DOM**, so autosave, reset and undo work for any field type, including future ones. |

@@ -17,6 +17,8 @@
   height: calc(100dvh - var(--thinqi-navbar-height, 0px) - var(--topbar-h, 56px));
   overflow: hidden;
 }
+/* A narrower list on smaller laptop windows, so the preview keeps the room it needs. */
+@media (max-width: 1400px) { #view-build.workbench { --rail-w: 160px; } }
 body.rail-collapsed #view-build.workbench { grid-template-columns: minmax(0, 1fr); }
 body.rail-collapsed .rail { display: none; }
 

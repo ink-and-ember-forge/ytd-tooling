@@ -119,6 +119,9 @@
 }
 .toc-toggle input { width: auto; accent-color: var(--green); }
 
+.theme-switch { display: inline-flex; align-items: center; gap: 0.4rem; }
+.theme-label { font-size: 0.8rem; font-weight: 600; color: var(--dark-grey); white-space: nowrap; }
+
 .theme-toggle {
   display: inline-flex;
   border: 1px solid var(--accent);
@@ -139,6 +142,16 @@
 }
 .theme-toggle-btn + .theme-toggle-btn { border-left: 1px solid var(--accent); }
 .theme-toggle-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* Keep the header to one row on laptop windows, including the "Building for:" label and the feedback button. */
+@media (max-width: 1500px) {
+  .topbar-row { gap: 0.4rem; }
+  .topbar-actions { gap: 0.35rem; }
+  .download-btn, .menu > summary, .theme-toggle-btn { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .mode-btn { padding: 0.45rem 0.5rem; font-size: 0.85rem; }
+  .topbar h1 { font-size: 1rem; }
+  .rail-toggle { padding: 0.4rem 0.5rem; }
+}
 
 @media (max-width: 760px) {
   .topbar-row { padding: 0.6rem 1rem; gap: 0.6rem; }
