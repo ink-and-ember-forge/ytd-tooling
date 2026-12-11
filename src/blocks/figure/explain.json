@@ -1,0 +1,27 @@
+{
+  "intro": "This is the code for your picture with a caption, exactly as you will paste it. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".figure-block",
+      "label": "The figure",
+      "what": "A box made for a picture and its caption, kept together. The style code gives it space above and below.",
+      "how": "It is a real `figure` tag. Screen readers know the picture and the caption belong together.",
+      "deep": "`figure` and `figcaption` are standard HTML for “a picture with a caption”."
+    },
+    {
+      "selector": "img",
+      "label": "The picture",
+      "what": "Your picture. The style code fits it to the width of the page and rounds its corners.",
+      "how": "Its `alt` is a short description for people who can't see it. Screen readers read it out, and it shows if the picture can't load."
+    },
+    {
+      "selector": "figcaption",
+      "label": "The caption",
+      "what": "The words under the picture, in a smaller, softer colour. It is left out if you do not type one."
+    }
+  ],
+  "attributes": {
+    "src": "The web address of the picture. This is the address you typed in.",
+    "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it."
+  }
+}

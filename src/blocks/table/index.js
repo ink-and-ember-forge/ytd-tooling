@@ -8,6 +8,7 @@ export default {
   tabLabel: "Table",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["table-scroll"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "A table with rows and columns, styled to match the rest of your page. Choose thin lines between rows, or striped rows. On a phone, a wide table scrolls sideways so it never breaks the page. The boxes hold plain text only.",
   fields: [
     { type: "text", id: "caption", label: "Caption", placeholder: "e.g. Preceptorship support by band", help: "A short title that goes above the table. It also helps people who use a screen reader." },

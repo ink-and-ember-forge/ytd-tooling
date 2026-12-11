@@ -34,5 +34,6 @@ export default {
       return `<li><a href="#${slugify(title)}" class="toc-link">${escapeHTML(title)}</a></li>`;
     }
   },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   guide: await loadBlockAsset(import.meta.url, "how-it-works.html"),
 };

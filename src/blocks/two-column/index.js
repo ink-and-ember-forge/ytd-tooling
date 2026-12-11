@@ -10,6 +10,7 @@ export default {
   tabLabel: "Media beside text",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["two-column"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "A picture or video in one column and text in the other, both lined up at the top. The text column is a bit wider. You choose which side the picture is on. Best for longer text with a small picture. For two equal columns, use Equal columns instead.",
   fields: [
     { type: "select", id: "flip", label: "Which side is the picture on?", default: "media-left",

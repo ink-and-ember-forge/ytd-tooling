@@ -1,0 +1,77 @@
+{
+  "intro": "This is the code for your two equal columns, exactly as you will paste it. Your words go in one column and your picture, video or other block goes in the other. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".flex-section",
+      "label": "The two columns",
+      "what": "The box that holds both columns. The style code puts them side by side with a gap between, and stacks them one above the other on a small screen.",
+      "how": "The two columns are the same width. If you want the media to be smaller than the text, use “Media beside text” instead.",
+      "deep": "It is a CSS flexbox (`display: flex`) with each column set to `flex: 1`, which is what makes them share the width equally."
+    },
+    {
+      "selector": ".text-content",
+      "label": "Your text",
+      "what": "Everything you type goes in this column. It is a plain box with no style of its own, there to keep your writing together as one block."
+    },
+    {
+      "selector": ".video-content",
+      "label": "The media column",
+      "what": "The column for your picture, video or other block. Whatever you chose is put in here, lined up to the right.",
+      "how": "If you chose “Another block”, it holds a note for you instead. Build that block on its own tab, then paste its code in place of the note.",
+      "deep": "The class is called `video-content` for historical reasons. It holds pictures and other blocks as well."
+    },
+    {
+      "selector": ".video-content > img",
+      "label": "The picture",
+      "what": "Your picture. The style code fits it to the column."
+    },
+    {
+      "selector": ".video-content > iframe",
+      "label": "The video",
+      "what": "A YouTube video shown in your page.",
+      "how": "The video address you paste is changed into the `embed` form, which is the one YouTube lets other websites use.",
+      "deep": "`allowfullscreen` and the long `allow` list let the player go full screen and use its own features."
+    },
+    {
+      "selector": ".text-content h3",
+      "label": "A heading",
+      "what": "A smaller heading inside your text, as a real heading. Screen readers and search engines use headings to understand how the page is organised."
+    },
+    {
+      "selector": ".text-content p",
+      "label": "A paragraph",
+      "what": "A paragraph of text. The editor starts a new one every time you press Enter."
+    },
+    {
+      "selector": ".text-content ul, .text-content ol",
+      "label": "A list",
+      "what": "A list with bullets (`ul`) or a list with numbers (`ol`). They are real lists, so screen readers can say “list of 3 items”."
+    },
+    {
+      "selector": ".text-content li",
+      "label": "A list item",
+      "what": "One point in a list."
+    },
+    {
+      "selector": ".text-content a i",
+      "label": "The new-tab arrow",
+      "what": "A small arrow icon on links that open in a new tab. It is added whenever you tick “Open in a new tab”, so the arrow and the new-tab behaviour always agree."
+    },
+    {
+      "selector": ".text-content a",
+      "label": "A link",
+      "what": "A link you made with the link button.",
+      "how": "If you ticked “Open in a new tab”, it gets `target=\"_blank\"`. Links to other websites also get a safety setting (`rel`)."
+    },
+    {
+      "selector": ".text-content strong, .text-content em",
+      "label": "Bold or italic",
+      "what": "Bold (`strong`) or italic (`em`) words.",
+      "how": "These say the words are important or stressed, not just that they look different. Screen readers can use that."
+    }
+  ],
+  "attributes": {
+    "src": "The web address of the picture or video. This is the address you typed in.",
+    "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it."
+  }
+}

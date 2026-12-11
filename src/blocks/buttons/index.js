@@ -10,6 +10,7 @@ export default {
   tabLabel: "Buttons",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["buttons"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "A row of buttons that take people somewhere, like “Sign the pledge”. If there isn’t room, the buttons drop onto the next line.",
   fields: [
     { type: "button-items", id: "buttons", label: "Buttons", defaultCount: 1 }

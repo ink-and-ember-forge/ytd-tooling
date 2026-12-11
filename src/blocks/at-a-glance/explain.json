@@ -1,0 +1,28 @@
+{
+  "intro": "This is the code for your “At a glance” box, exactly as you will paste it. It is a short list of the main points. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": "#at-a-glance",
+      "label": "The box",
+      "what": "The box that holds the heading and the list. The style code gives it its coloured edge.",
+      "how": "It has a name (`at-a-glance`) that the style code uses to find it. Use this block once per page, because a name can only belong to one part of a page.",
+      "deep": "Because it is an `id`, not a class, a page with two of these would have two parts with the same name, which breaks links and styles."
+    },
+    {
+      "selector": "h2",
+      "label": "The heading",
+      "what": "The title of the box, as a real heading. Screen readers can jump straight to it.",
+      "how": "It has a name of its own (`at-a-glance-heading`) so the page can link to it."
+    },
+    {
+      "selector": "ul",
+      "label": "The list",
+      "what": "A list with a bullet for each point, as a real list, so screen readers say how many points there are."
+    },
+    {
+      "selector": "li",
+      "label": "One point",
+      "what": "One line of your list. Add or remove a point in the builder and one of these appears or goes."
+    }
+  ]
+}

@@ -802,7 +802,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("code: Get code says the block also needs CSS", /\+ CSS/.test(await page.textContent("#panel-resource-cards .get-code-btn")));
   ok("code: the badge names what each block needs besides its HTML (Section: contents list; Icon panels: CSS and JS)", /\+ contents list/.test(await page.textContent("#panel-section .get-code-btn")) && /\+ CSS, JS/.test(await page.textContent("#panel-icon-toggle .get-code-btn")));
   await openCode("#panel-resource-cards");
-  ok("code: Get code opens a lightbox that holds the code", (await page.$eval("#panel-resource-cards .code-dialog", (d) => d.open && d.matches(":modal"))) && (await page.isVisible("#panel-resource-cards .code-dialog .output-body:not([hidden]) textarea")));
+  ok("code: Get code opens a lightbox that holds the code", (await page.$eval("#panel-resource-cards .code-dialog", (d) => d.open && d.matches(":modal"))) && (await page.isVisible("#panel-resource-cards .code-dialog .explain-code")));
   await closeCode("#panel-resource-cards");
   ok("code: Escape closes it", !(await codeOpen("#panel-resource-cards")));
 
@@ -854,7 +854,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const D = "#code-dialog-accordion";
   const dialogOpen = (sel = D) => page.evaluate((s) => { const d = document.querySelector(s); return d.open && d.matches(":modal"); }, sel);
   await page.click('#tabbar .tab-btn:has-text("Buttons")');
-  ok("explain: blocks without an explain.json show their code plain, with nothing to explain (pilot)", (await page.$$("#panel-buttons .explain-panel")).length === 0);
+  ok("explain: every block has an explanation, Buttons included", (await page.$$("#panel-buttons .explain-panel")).length === 1);
   await page.click('#tabbar .tab-btn:has-text("Accordion")');
   ok("explain: the Accordion has an explanation", (await page.$$("#panel-accordion .explain-panel")).length === 1);
   ok("explain: there is no X-ray button any more", (await page.$$(".xray-btn")).length === 0);
@@ -977,7 +977,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.waitForTimeout(300);
   await page.click('#tabbar .tab-btn:has-text("Buttons")');
   await page.click("#panel-buttons .guide-btn");
-  ok("explain: blocks without an explanation do not offer the button", !(await page.isVisible(".guide-explore")));
+  ok("explain: every block's guide offers to explore it on your block", await page.isVisible(".guide-explore"));
   await page.keyboard.press("Escape");
 
   // the visual pilot
@@ -1438,7 +1438,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     ok(`17 ${vw}x${vh}: the preview is tall enough to use`, m.stage >= 250, JSON.stringify(m));
     ok(`17 ${vw}x${vh}: Copy HTML and Get code are on screen without scrolling`, m.copyBottom <= m.vh && m.codeBottom <= m.vh, JSON.stringify(m));
     await p.click("#panel-section .get-code-btn");
-    const box = await p.evaluate(() => Math.round(document.querySelector("#panel-section .output-body:not([hidden]) textarea").getBoundingClientRect().height));
+    const box = await p.evaluate(() => Math.round(document.querySelector("#panel-section .code-dialog .explain-code").getBoundingClientRect().height));
     ok(`17 ${vw}x${vh}: the code in the lightbox is a readable height`, box >= 250, box + "px");
     await c.close();
   }

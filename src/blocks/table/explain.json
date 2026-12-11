@@ -1,0 +1,57 @@
+{
+  "intro": "This is the code for your table, exactly as you will paste it. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".table-scroll",
+      "label": "The scrolling box",
+      "what": "A box around the table. If the table is wider than the page, this box scrolls sideways, instead of making the whole page wider.",
+      "how": "It can be reached with the keyboard (`tabindex=\"0\"`), so people who do not use a mouse can scroll it. Its `aria-label` gives it the table's name.",
+      "deep": "`role=\"region\"` with an `aria-label` makes it a landmark that screen readers can list and jump to."
+    },
+    {
+      "selector": "table",
+      "label": "The table",
+      "what": "The table itself. If you chose striped rows, it carries the label `table--striped`, and every other row has a tinted background."
+    },
+    {
+      "selector": "caption",
+      "label": "The caption",
+      "what": "The table's name, shown above it. Screen readers read it out before the table."
+    },
+    {
+      "selector": "thead",
+      "label": "The header section",
+      "what": "Holds the top row, which names each column."
+    },
+    {
+      "selector": "tbody",
+      "label": "The body",
+      "what": "Holds all the rows of information."
+    },
+    {
+      "selector": "tr",
+      "label": "A row",
+      "what": "One row of the table."
+    },
+    {
+      "selector": "th[scope=\"col\"]",
+      "label": "A column heading",
+      "what": "The name at the top of a column, in bold. `scope=\"col\"` tells screen readers it names the column below it."
+    },
+    {
+      "selector": "th[scope=\"row\"]",
+      "label": "A row heading",
+      "what": "The name at the start of a row, in bold. `scope=\"row\"` tells screen readers it names the row it is in."
+    },
+    {
+      "selector": "td",
+      "label": "A cell",
+      "what": "One box of information, where a row and a column meet."
+    }
+  ],
+  "attributes": {
+    "scope": "Says whether a heading names a column (`col`) or a row (`row`), so screen readers can say which heading goes with each cell.",
+    "tabindex": "`0` lets the keyboard reach this part, so people who do not use a mouse can scroll the table.",
+    "role": "Tells screen readers what kind of thing this is. Here `region` means “a named area of the page”."
+  }
+}

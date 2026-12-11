@@ -79,7 +79,7 @@ How the explanation behaves, which matters when you change `explain-panel.js`:
 - The preview no longer shows numbered chips (the earlier X-ray was removed): the preview is for editing (click-to-edit), the lightbox is for understanding the code.
 - The code dialog has its own class names (`code-dialog-*`) on purpose: the guide, what's-new and feedback dialogs share `guide-*` classes, and tests and code look for "the" `.guide-dialog`.
 
-Only blocks with an `explain.json` have the explanation (currently Accordion and Text around media); the rest show their code plain. See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
+Every block has an `explain.json`, and the test suite fails if a new block has none. See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
 
 ## The words people read
 

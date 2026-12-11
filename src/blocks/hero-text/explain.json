@@ -1,0 +1,55 @@
+{
+  "intro": "This is the code for your intro text, exactly as you will paste it. It is the opening words of a page, and the first paragraph is shown larger. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".hero-text",
+      "label": "The intro",
+      "what": "The box that holds your opening words. The style code finds it by its class name."
+    },
+    {
+      "selector": ".hero-text__intro",
+      "label": "The larger first paragraph",
+      "what": "Your first paragraph. It is made a little bigger than the rest, so it reads as an introduction.",
+      "how": "The builder adds this label to the first paragraph for you. You do not have to mark it.",
+      "deep": "The style code sets it to `font-size: 1.25em`, a quarter larger than the text around it."
+    },
+    {
+      "selector": ".hero-text h3",
+      "label": "A heading",
+      "what": "A smaller heading inside your text, as a real heading. Screen readers and search engines use headings to understand how the page is organised."
+    },
+    {
+      "selector": ".hero-text ul, .hero-text ol",
+      "label": "A list",
+      "what": "A list with bullets (`ul`) or a list with numbers (`ol`). They are real lists, so screen readers can say “list of 3 items”."
+    },
+    {
+      "selector": ".hero-text li",
+      "label": "A list item",
+      "what": "One point in a list."
+    },
+    {
+      "selector": ".hero-text a i",
+      "label": "The new-tab arrow",
+      "what": "A small arrow icon on links that open in a new tab. It is added whenever you tick “Open in a new tab”, so the arrow and the new-tab behaviour always agree."
+    },
+    {
+      "selector": ".hero-text a",
+      "label": "A link",
+      "what": "A link you made with the link button.",
+      "how": "If you ticked “Open in a new tab”, it gets `target=\"_blank\"`. Links to other websites also get a safety setting (`rel`)."
+    },
+    {
+      "selector": ".hero-text strong, .hero-text em",
+      "label": "Bold or italic",
+      "what": "Bold (`strong`) or italic (`em`) words.",
+      "how": "These say the words are important or stressed, not just that they look different. Screen readers can use that."
+    },
+    {
+      "selector": ".hero-text p",
+      "label": "A paragraph",
+      "what": "A paragraph of text. The editor starts a new one every time you press Enter."
+    }
+  ],
+  "attributes": {}
+}

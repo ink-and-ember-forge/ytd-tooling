@@ -18,14 +18,18 @@ const EXTRA = {
   }],
 };
 
+// The same extras for the blocks that hold your own text: a link that opens a new tab, and a numbered list.
+const TEXT_EXTRA = '<p>See <a href="/x" target="_blank">a link <i class="fa-solid fa-up-right-from-square"></i></a>.</p><ol><li>One</li></ol>';
+for (const id of ["flex-section", "two-column", "hero-text"]) EXTRA[id] = [{ ...Object.values(FIXTURES[id])[0], content: TEXT_EXTRA }];
+
 const outputs = (block) => {
   const all = Object.values(FIXTURES[block.id] || {}).concat(EXTRA[block.id] || []);
   return all.map((values) => block.generateHTML(values));
 };
 
-test("at least the two pilot blocks have an explain.json", () => {
-  assert.ok(withExplain.some((b) => b.id === "accordion"));
-  assert.ok(withExplain.some((b) => b.id === "image-text-section"));
+test("every block has an explain.json", () => {
+  const missing = Object.values(BLOCKS).filter((b) => !withExplain.includes(b)).map((b) => b.id);
+  assert.deepStrictEqual(missing, []);
 });
 
 for (const block of withExplain) {

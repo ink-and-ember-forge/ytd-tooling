@@ -1,0 +1,71 @@
+{
+  "intro": "This is the code for your row of cards, exactly as you will paste it. There are two styles, and they use different parts. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".nav-cards-grid",
+      "label": "The row of cards",
+      "what": "The big box that holds every card. It lines the cards up in columns, and puts them one under another on a small screen.",
+      "how": "The style-two row carries a second label (`nav-cards-grid--numbered`) so the style code can lay out the numbered cards differently.",
+      "deep": "Both labels are in the CSS tab. The grid itself is a CSS grid, so the cards share the width equally."
+    },
+    {
+      "selector": ".nav-card--numbered",
+      "label": "A card (style two)",
+      "what": "One card with a numbered heading and an icon. The whole card can be clicked.",
+      "how": "The card holds a link with no words of its own. That link is stretched over the whole card, so a click anywhere goes to your page."
+    },
+    {
+      "selector": ".nav-card",
+      "label": "A card (style one)",
+      "what": "One card with an icon, a few words and a button. Only the button can be clicked."
+    },
+    {
+      "selector": ".nav-card__icon, .nav-card__icon-plain",
+      "label": "The icon box",
+      "what": "A small box that holds your picture and keeps it a steady size and shape."
+    },
+    {
+      "selector": "img",
+      "label": "The icon picture",
+      "what": "Your picture. If you leave its description empty, screen readers skip it, which is right when the picture is only decoration."
+    },
+    {
+      "selector": "p",
+      "label": "The words on the card",
+      "what": "The few words that say what the card is about."
+    },
+    {
+      "selector": ".nav-card__button",
+      "label": "The button",
+      "what": "A link that looks like a button. It is the only part of a style-one card that you can click.",
+      "how": "If you chose to open it in a new tab, it also carries a small arrow icon and a longer name for screen readers that says so.",
+      "deep": "It is an `a` tag with a `button` look from the style code, not a real `button`, because it goes to another page."
+    },
+    {
+      "selector": ".stretched-link",
+      "label": "The link over the whole card",
+      "what": "An invisible link that covers the whole card, so anywhere you click goes to your page.",
+      "how": "It has no words inside it, so its `aria-label` gives screen readers the name to read out.",
+      "deep": "Bootstrap's `stretched-link` class stretches the link over its nearest positioned parent, which is the card."
+    },
+    {
+      "selector": "h3",
+      "label": "The heading",
+      "what": "The card's title, as a real heading. Screen readers can jump from card to card by their headings."
+    },
+    {
+      "selector": ".nav-card__number",
+      "label": "The number",
+      "what": "The step number in front of the heading, such as “1.”. It is added for you if you chose automatic numbering."
+    },
+    {
+      "selector": "i",
+      "label": "The new-tab arrow",
+      "what": "A small arrow icon. It shows that the link opens in a new tab.",
+      "how": "It is only a picture. The words “opens in a new tab” are for screen readers, in the link's `aria-label`."
+    }
+  ],
+  "attributes": {
+    "aria-label": "A name for screen readers. A link with no words inside it needs one, or a screen reader says nothing useful. For a link that opens a new tab, it also says so."
+  }
+}

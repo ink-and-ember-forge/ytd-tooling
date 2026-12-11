@@ -10,6 +10,7 @@ export default {
   tabLabel: "Resource cards",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["cards-grid"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "A grid of cards, and each card links to a resource. A card has a picture, a title, a type (like Video or PDF) and, if you want, how long it takes. This makes the cards only. Put them inside a Section so they have a heading.",
   fields: [
     { type: "resource-card-items", id: "cards", label: "Cards", defaultCount: 2 }

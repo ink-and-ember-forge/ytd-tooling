@@ -1,0 +1,64 @@
+{
+  "intro": "This is the code for your icon panels, exactly as you will paste it. There are two things: a row of icon tiles to click, and, below it, a hidden panel for each tile. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".data-icons-grid",
+      "label": "The row of tiles",
+      "what": "The box that holds every icon tile. It has a name (an `id`) made from your group name.",
+      "how": "The name is used by the style code and keeps two groups on the same page apart."
+    },
+    {
+      "selector": ".data-icon-trigger",
+      "label": "A tile you click",
+      "what": "One clickable tile. It works with a mouse and with the keyboard: Tab to reach it, then Enter or Space to open its panel.",
+      "how": "It is a plain box made to behave like a button. The `role` setting tells screen readers it is a button. The `tabindex` setting lets the keyboard reach it. The `aria-expanded` setting says whether its panel is open. The `onclick` and `onkeydown` settings call the JS code in the JS tab.",
+      "deep": "It points to its panel by name: the `contentId` passed to `openAccordion` is the panel's `id`, and `aria-controls` says the same name. If they differ by one letter, the click finds nothing."
+    },
+    {
+      "selector": ".data-icon-card img",
+      "label": "The icon",
+      "what": "The small picture on the tile. Give it a short description unless it is only decoration."
+    },
+    {
+      "selector": ".data-icon-card h5",
+      "label": "The tile's name",
+      "what": "The words on the tile."
+    },
+    {
+      "selector": ".data-icon-card",
+      "label": "The face of the tile",
+      "what": "The part of the tile you see: the icon and its name. The style code gives it a border, and a different look when its panel is open."
+    },
+    {
+      "selector": ".content-display",
+      "label": "A hidden panel",
+      "what": "The panel that opens when you click its tile. It stays hidden until then. Only one is open at a time.",
+      "how": "It has a name (an `id`) that matches its tile. The JS code finds it by that name, shows it, and on a small screen moves it to sit right under the tile you clicked."
+    },
+    {
+      "selector": ".content-display-inner-grid",
+      "label": "The panel's layout",
+      "what": "Puts the panel's content on one side and a larger copy of the icon on the other."
+    },
+    {
+      "selector": ".content-display-inner-grid > div",
+      "label": "Where your content goes",
+      "what": "An empty space for your words. Build another block on its own tab, then paste its code in place of the note.",
+      "how": "Anything fits in here: text, a list, buttons, even another block.",
+      "deep": "`<!-- Content goes here -->` is only a note to you. Delete it when you paste your content in."
+    },
+    {
+      "selector": ".content-display-inner-grid > img",
+      "label": "The large icon",
+      "what": "A bigger version of the tile's icon, shown beside your content when the panel is open."
+    }
+  ],
+  "attributes": {
+    "onclick": "What to do when the tile is clicked. Here it calls `openAccordion`, from the JS tab, with the name of the panel to open.",
+    "onkeydown": "What to do when a key is pressed while the tile is selected. Here it calls `openAccordionKey`, from the JS tab, which opens the panel for Enter or Space.",
+    "tabindex": "`0` lets the keyboard reach this part, so people who do not use a mouse can open the panel.",
+    "role": "Tells screen readers what kind of thing this is. Here `button` means “you can press me”.",
+    "src": "The web address of the picture. This is the address you typed in.",
+    "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it."
+  }
+}
