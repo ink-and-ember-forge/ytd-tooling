@@ -10,6 +10,7 @@ export default {
   tabLabel: "Equal columns",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["flex-section"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "Text on the left and a picture or video on the right, in two columns of the same size. The text is always on the left, and you must add a picture or video. Want the picture on the left, or lined up with the top of the text? Use Media beside text instead.",
   fields: [
     { type: "rich-text", id: "content", label: "Left column (your text)", placeholder: "Type the text for the left side here." },

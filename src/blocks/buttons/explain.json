@@ -1,0 +1,27 @@
+{
+  "intro": "This is the code for your buttons, exactly as you will paste it. Each button is a link that looks like a button. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".buttons",
+      "label": "The row of buttons",
+      "what": "The box that holds your buttons. The style code centres them and lets them wrap onto a new line when there is no room.",
+      "how": "When this block sits inside Equal columns or Media beside text, the buttons stack in a column instead, each one the full width of the column."
+    },
+    {
+      "selector": ".buttons a",
+      "label": "A button",
+      "what": "One button. It is a real link, so it works with a mouse and with the keyboard: Tab to reach it, then Enter to follow it.",
+      "how": "The style code makes it look like a button. If you chose a new tab, it gets `target=\"_blank\"` and a safety setting (`rel`), and its `aria-label` says it opens in a new tab.",
+      "deep": "It is an `a` tag, not a `button` tag, because it goes to another page. A real `button` is for something that happens on the same page."
+    },
+    {
+      "selector": ".buttons a i",
+      "label": "The new-tab arrow",
+      "what": "A small arrow icon after the words. It shows that the button opens in a new tab.",
+      "how": "It is only a picture. The words “opens in a new tab” are for screen readers, in the link's `aria-label`."
+    }
+  ],
+  "attributes": {
+    "aria-label": "A name for screen readers. For a link that opens a new tab, it also says so."
+  }
+}

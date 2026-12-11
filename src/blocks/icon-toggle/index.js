@@ -9,6 +9,7 @@ export default {
   tabLabel: "Icon panels",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["data-icons-grid"], patterns: ["\\sonclick\\s*=\\s*[\"']\\s*openAccordion\\("] }, // the older markup had no classes, only these handlers
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "A row of small pictures (icons) that people can click. Click one and its text opens underneath. Click another and the first one closes. You add the text inside each one yourself, just like in the Accordion. Important: you can only use one set of Icon panels on each page.",
   fields: [
     { type: "text", id: "groupName", label: "Group name (optional)", placeholder: "e.g. Communication scenarios", help: "It only gives your icon panels a name that is easy to read in the code. It doesn’t change how they look or work. If you’re not sure, leave it blank." },

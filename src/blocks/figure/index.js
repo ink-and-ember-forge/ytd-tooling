@@ -8,6 +8,7 @@ export default {
   tabLabel: "Figure",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["figure-block"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "One big picture that fills the width of the page, with a caption under it if you want one. Good for charts and diagrams that people need to read. For small pictures next to your text, use Text around media instead.",
   fields: [
     { type: "text", id: "imageUrl", label: "Picture web address (URL)", placeholder: "https://..." },

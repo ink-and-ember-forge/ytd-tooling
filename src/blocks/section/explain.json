@@ -1,0 +1,19 @@
+{
+  "intro": "This is the code for your section, exactly as you will paste it. A section is the title and the space below it where your content goes. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": "section",
+      "label": "The section",
+      "what": "The box that holds the title and everything you put below it.",
+      "how": "Its name (`id`) is made from your title, in small letters with dashes, such as `putting-into-practice`. The contents list links to that name, which is how a click on it jumps here. The builder makes both from your one title, so they always match.",
+      "deep": "Two sections with the same title would get the same name, which breaks the links. Give each section its own title."
+    },
+    {
+      "selector": "h2",
+      "label": "The title",
+      "what": "Your title, as a real heading. Screen readers can jump from title to title.",
+      "how": "If you ticked “This section comes directly below the page title”, the heading also carries the label `tight-heading`, which removes the big gap above it."
+    }
+  ],
+  "attributes": {}
+}

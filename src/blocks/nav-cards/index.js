@@ -10,6 +10,7 @@ export default {
   tabLabel: "Navigation cards",
   // How the upgrade tool recognises this block on a page (class names / ids in its HTML).
   detect: { classes: ["nav-cards-grid"] },
+  explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json")),
   description: "A row of cards that send people to other pages. Pick one of two styles for the whole row. Style one has an icon, a few words and a button, and only the button can be clicked. Style two has a numbered heading and an icon, with no button, and the whole card can be clicked.",
   fields: [
     { type: "nav-card-items", id: "cardsData", label: "Cards", defaultCount: 3 }

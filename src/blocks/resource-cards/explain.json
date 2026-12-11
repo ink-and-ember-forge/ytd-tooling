@@ -1,0 +1,68 @@
+{
+  "intro": "This is the code for your resource cards, exactly as you will paste it. Each card is a picture, a title and a short line about the resource. Click any part to read what it does.",
+  "parts": [
+    {
+      "selector": ".cards-grid",
+      "label": "The grid of cards",
+      "what": "The big box that holds every card. It lines the cards up two across."
+    },
+    {
+      "selector": ".card",
+      "label": "One card",
+      "what": "One resource: its picture, its title and its line of detail, kept together.",
+      "how": "The whole card is clickable. The link inside it is stretched over the card, so you do not have to aim for the title.",
+      "deep": "`card` is a Bootstrap class. The style code adds the border, the corners and the hover look."
+    },
+    {
+      "selector": ".resource-card__img",
+      "label": "The picture",
+      "what": "The card's picture. Give it a short description unless it is only decoration; leave the description empty and screen readers skip it."
+    },
+    {
+      "selector": ".card > div",
+      "label": "The words",
+      "what": "A wrapper that keeps the title and the detail line together."
+    },
+    {
+      "selector": ".stretched-link",
+      "label": "The link",
+      "what": "The link to your resource. It is stretched over the whole card, so a click anywhere on the card goes to it.",
+      "how": "If it opens a new tab, its `aria-label` says so for screen readers, and the small arrow icon says so for everyone else.",
+      "deep": "Bootstrap's `stretched-link` class stretches the link over the nearest positioned parent, which is the card."
+    },
+    {
+      "selector": "a strong",
+      "label": "The title",
+      "what": "The name of the resource, in bold. It is inside the link, so it is what screen readers read out for the card."
+    },
+    {
+      "selector": "i",
+      "label": "The new-tab arrow",
+      "what": "A small arrow icon after the title. It shows that the link opens in a new tab.",
+      "how": "It is only a picture. The words “opens in a new tab” are for screen readers, in the link's `aria-label`."
+    },
+    {
+      "selector": "p",
+      "label": "The detail line",
+      "what": "A short line under the title, such as the kind of resource and how long it takes."
+    },
+    {
+      "selector": "p strong",
+      "label": "The kind of resource",
+      "what": "A word or two in bold that says what it is, such as Article or Video."
+    },
+    {
+      "selector": ".file-size",
+      "label": "The file size",
+      "what": "The file type and size, such as “(PDF, 1MB)”, shown when you give a size."
+    },
+    {
+      "selector": "p span",
+      "label": "The time or size",
+      "what": "How long the resource takes, such as “5 minutes”, shown beside the kind of resource."
+    }
+  ],
+  "attributes": {
+    "aria-label": "A name for screen readers. The link's words are inside the card, so this gives the whole card one clear name. For a link that opens a new tab, it also says so."
+  }
+}
