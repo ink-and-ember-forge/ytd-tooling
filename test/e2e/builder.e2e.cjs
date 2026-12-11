@@ -1510,6 +1510,32 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.close();
   }
 
+  // 19. wayfinding and polish: block icons, the Base code dot, Resource card headings, the empty preview, older releases folded
+  {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await stubCdn(c);
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })]);
+    const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (polish): " + e.message));
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    const tabCount = (await p.$$("#tabbar .tab-btn")).length;
+    ok("19 every block has a picture in the block list, hidden from screen readers", (await p.$$('#tabbar .tab-btn svg.tab-icon[aria-hidden="true"]')).length === tabCount && tabCount === 13);
+    ok("19 the pictures do not change a tab's name", (await p.$$eval("#tabbar .tab-btn", (b) => b.map((x) => x.textContent))).includes("Text around media"));
+    ok("19 the Base code menu says to start there, with a dot", /start here/.test(await p.textContent("#menu-base summary")) && (await p.isVisible("#menu-base .menu-dot")));
+    await p.click("#menu-base summary");
+    await p.waitForTimeout(200);
+    ok("19 the dot goes once the menu has been opened", !(await p.isVisible("#menu-base .menu-dot")));
+    await p.reload({ waitUntil: "networkidle" });
+    ok("19 and it stays gone on the next visit", !(await p.isVisible("#menu-base .menu-dot")));
+    await p.click('#tabbar .tab-btn:has-text("Resource cards")');
+    ok("19 Resource cards is split into parts: the picture, the link, the details", (await p.$$eval("#panel-resource-cards .item-subhead", (h) => h.map((x) => x.textContent))).slice(0, 3).join("|") === "The picture|The link|Details shown on the card");
+    const empty = await p.$eval("#panel-resource-cards iframe.live-preview", (f) => f.srcdoc || "");
+    ok("19 an empty preview says what to do, outside the page it previews", /Nothing to show yet/.test(empty) && empty.indexOf("Nothing to show yet") > empty.indexOf("</div>"));
+    await p.click('.mode-btn[data-view="changelog"]');
+    ok("19 What's changed shows the latest releases and folds the older ones away", (await p.$$(".release")).length > 3 && (await p.$$eval(".view .release", (r) => r.filter((x) => !x.closest("details")).length)) === 3 && !(await p.$eval(".release-older", (d) => d.open)));
+    await c.close();
+  }
+
   ok("no page errors", errors.length === 0, errors.join("; "));
   await browser.close();
   server.close();

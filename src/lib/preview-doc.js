@@ -1,6 +1,12 @@
 // Builds the HTML document shown in a block's live-preview iframe.
 import { BOOTSTRAP_CSS, BOOTSTRAP_JS, FONT_AWESOME_CSS } from "./cdn.js";
 
+// Shown when a block has nothing to show yet. It sits outside #page-container, so it is never numbered or copied.
+const EMPTY_NOTE = `<p style="font:16px/1.5 system-ui,sans-serif;color:#555;margin:1.5rem 0.5rem;text-align:center">Nothing to show yet. Fill in the form on the left and your block appears here.</p>`;
+
+// "Empty" means nothing a person could see: no words and no picture, video, icon or frame.
+const isEmpty = (html) => !String(html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;|\s/g, "") && !/<(img|iframe|video|svg|i|hr)\b/i.test(String(html || ""));
+
 export function buildPreviewDoc(block, html, css, js, theme, baseCss) {
   const baseRules = baseCss.replace(/<\/?style>/g, "");
   return `<!DOCTYPE html>
@@ -24,6 +30,7 @@ export function buildPreviewDoc(block, html, css, js, theme, baseCss) {
 <div id="page-container" class="${theme}">
 ${html}
 </div>
+${isEmpty(html) ? EMPTY_NOTE : ""}
 <script src="${BOOTSTRAP_JS}"><\/script>
 ${js ? `<script>\n${js}\n<\/script>` : ""}
 </body>

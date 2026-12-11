@@ -223,3 +223,7 @@ textarea {
   .item-up, .item-down, .item-dup, .bullet-up, .bullet-down, .item-remove, .item-toggle { min-height: 2.75rem; }
   .item-up, .item-down, .bullet-up, .bullet-down { min-width: 2.75rem; }
 }
+
+/* Short headings that break a long item card into parts (Resource cards). */
+.item-subhead { margin: 1rem 0 0.4rem; padding-top: 0.6rem; border-top: 1px solid var(--light-grey); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dark-grey); }
+.item-subhead:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }

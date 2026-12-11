@@ -439,11 +439,13 @@ export function buildField(field) {
           <span class="item-card-title">Card</span>
           <button type="button" class="item-remove">Remove</button>
         </div>
+        <h5 class="item-subhead">The picture</h5>
         <label>Picture web address (URL)</label>
         <input type="text" class="card-image-url" placeholder="https://..." />
         <label style="margin-top:0.6rem;">Alt text (describe the picture)</label>
         <input type="text" class="card-image-alt" placeholder="Leave blank if it’s just decoration" />
-        <label style="margin-top:0.6rem;">Title</label>
+        <h5 class="item-subhead">The link</h5>
+        <label>Title</label>
         <input type="text" class="card-title" placeholder="Resource title" />
         <label style="margin-top:0.6rem;">Web address to link to (URL)</label>
         <input type="text" class="card-link-url" placeholder="https://..." />
@@ -451,7 +453,8 @@ export function buildField(field) {
           <input type="checkbox" class="card-new-tab" style="width:auto;" checked />
           Open in a new tab
         </label>
-        <label style="margin-top:0.6rem;">Type (for example Video or PDF)</label>
+        <h5 class="item-subhead">Details shown on the card</h5>
+        <label>Type (for example Video or PDF)</label>
         <input type="text" class="card-type" placeholder="e.g. Video, Publication, Course" />
         <label style="margin-top:0.6rem;">File type and size (optional)</label>
         <input type="text" class="card-file-info" placeholder="e.g. PDF, 21.5MB (leave blank to leave it out)" />

@@ -11,15 +11,21 @@ export function buildChangelogPanel() {
   panel.appendChild(makeEl("h2", "view-title", "What's changed"));
   panel.appendChild(makeEl("p", "panel-desc",
     "Every update to the page builder, newest first. You are on version " + BUILDER_VERSION + ". Each update says what is new or different, and what (if anything) you need to do."));
-  CHANGELOG.releases.forEach(rel => {
+  // The latest few stay open on the page; the older ones fold away so the page stays short.
+  const SHOWN = 3;
+  const older = makeEl("details", "release-older");
+  const olderSummary = makeEl("summary", "release-older-summary", "Older updates (" + Math.max(0, CHANGELOG.releases.length - SHOWN) + ")");
+  older.appendChild(olderSummary);
+  CHANGELOG.releases.forEach((rel, i) => {
     const section = makeEl("section", "release");
     section.appendChild(makeEl("h3", "release-title", "Version " + rel.version + " · " + plainDate(rel.date)));
     if (!rel.origin) section.appendChild(makeEl("p", "release-summary", rel.summary));
     rel.changes.forEach(c => {
       section.appendChild(changeCard(c, c.action === "none" ? null : PLAIN_ACTION[c.action], null, { plain: true }));
     });
-    panel.appendChild(section);
+    (i < SHOWN ? panel : older).appendChild(section);
   });
+  if (CHANGELOG.releases.length > SHOWN) panel.appendChild(older);
   // The schema and the passing check are maintainers' business (see changelog/SCHEMA.md
   // and `npm test`); editors only need to hear if the data is somehow broken.
   const errors = validateChangelog(CHANGELOG);

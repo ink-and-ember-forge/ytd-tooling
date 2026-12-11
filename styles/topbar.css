@@ -164,3 +164,9 @@
 
 /* "Open template" is a real link, so people can middle-click it or copy its address. */
 a.download-btn { text-decoration: none; }
+
+/* A small dot on the Base code menu until it has been opened once. */
+.menu-dot { position: absolute; top: -0.2rem; right: -0.2rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--burgundy, #a3195b); border: 2px solid #fff; box-sizing: border-box; }
+.menu-dot[hidden] { display: none; }
+
+@media (max-width: 1500px) { .menu-start { display: none; } } /* the dot carries the hint where the header is tight */
