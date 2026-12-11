@@ -1443,6 +1443,39 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.close();
   }
 
+  // 18. narrow windows: the form comes first, then the preview, and two buttons move between them
+  for (const [vw, vh] of [[980, 625], [390, 800]]) {
+    const c = await browser.newContext({ viewport: { width: vw, height: vh } });
+    await stubCdn(c);
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
+    const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (stacked " + vw + "): " + e.message));
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.click('#tabbar .tab-btn:has-text("Section")');
+    const pos = () => p.evaluate(() => { const t = (s) => document.querySelector("#panel-section " + s).getBoundingClientRect().top + scrollY; return { form: Math.round(t(".panel-form")), preview: Math.round(t(".preview-card")), field: Math.round(t(".panel-form input, .panel-form textarea")), vh: innerHeight, overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+    const m = await pos();
+    ok(`18 ${vw}px: the form comes before the preview`, m.form < m.preview, JSON.stringify(m));
+    ok(`18 ${vw}px: the first box to fill in is on screen when the page opens`, m.field < m.vh - 40, JSON.stringify(m));
+    ok(`18 ${vw}px: nothing overflows sideways`, m.overflowX <= 0, JSON.stringify(m));
+    ok(`18 ${vw}px: the jump button points down`, /↓/.test(await p.textContent("#panel-section .jump-preview-btn")));
+    await p.click("#panel-section .jump-preview-btn");
+    await p.waitForTimeout(900);
+    const down = await p.evaluate(() => { const r = document.querySelector("#panel-section .preview-card").getBoundingClientRect(); return { top: Math.round(r.top), vh: innerHeight }; });
+    ok(`18 ${vw}px: it takes you to the preview, clear of the pinned block row`, down.top >= 0 && down.top < down.vh / 2, JSON.stringify(down));
+    ok(`18 ${vw}px: Copy HTML is within reach there`, await p.isVisible("#panel-section .copy-html-btn"));
+    ok(`18 ${vw}px: and a button takes you back to the form`, await p.isVisible("#panel-section .jump-form-btn"));
+    await p.click("#panel-section .jump-form-btn");
+    await p.waitForTimeout(900);
+    const up = await p.evaluate(() => { const r = document.querySelector("#panel-section .panel-form").getBoundingClientRect(); return { top: Math.round(r.top), vh: innerHeight }; });
+    ok(`18 ${vw}px: back at the form`, up.top > -5 && up.top < up.vh / 2, JSON.stringify(up));
+    await c.close();
+  }
+  {
+    const w = await fresh(SEED);
+    ok("18 on a wide window neither jump button shows", !(await w.p.isVisible("#panel-section .jump-preview-btn")) && !(await w.p.isVisible("#panel-section .jump-form-btn")));
+    await w.c.close();
+  }
+
   // 15. "Suggest an improvement": on every screen and view, and the ClickUp form is only fetched when someone opens it
   for (const [vw, vh] of [[1400, 900], [390, 800]]) {
     const requested = [];

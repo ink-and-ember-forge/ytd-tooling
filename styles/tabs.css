@@ -216,7 +216,9 @@ body.view-other .rail-toggle { display: none; }
   .panel-split { display: none; }
   .panel-form, .panel-side { overflow: visible; }
   .panel-form { padding: 1rem; }
-  .panel-side { order: -1; padding: 1rem 1rem 0; }
+  .panel-side { padding: 0 1rem 1rem; }
+  /* The sticky block row would otherwise cover the top of whatever a jump scrolls to. */
+  .panel-form, .panel-side { scroll-margin-top: 4rem; }
   .panel-head { padding-left: 1rem; padding-right: 1rem; }
   .view { padding-left: 1rem; padding-right: 1rem; }
 }
@@ -243,10 +245,10 @@ body.view-other .rail-toggle { display: none; }
 }
 .desc-toggle[hidden] { display: none; }
 
-/* ---- "Jump to preview": only where the preview sits above the form (narrow windows) ----- */
-.jump-preview-btn { display: none; }
+/* ---- "Jump to preview" and "Back to the form": only where the form and the preview are stacked (narrow windows) ----- */
+.jump-preview-btn, .jump-form-btn { display: none; }
 @media (max-width: 1000px) {
-  .jump-preview-btn {
+  .jump-preview-btn, .jump-form-btn {
     display: inline-block;
     font-family: inherit;
     cursor: pointer;
@@ -258,6 +260,7 @@ body.view-other .rail-toggle { display: none; }
     font-size: 0.85rem;
     padding: 0.4rem 0.7rem;
   }
+  .jump-form-btn { align-self: flex-start; }
   /* Two pinned bars took too much of a small screen, so the header now scrolls away, as it already does on phones. */
   .topbar { position: static; }
   .rail { top: var(--thinqi-navbar-height, 0px); }
