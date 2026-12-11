@@ -172,3 +172,6 @@
 .upgrade-closeup-opened { margin: 0 0 0.5rem; padding: 0.3rem 0.6rem; background: #eef6ff; border-left: 4px solid var(--accent); border-radius: 4px; font-size: 0.88rem; }
 .upgrade-closeup-opened:empty { display: none; }
 .upgrade-closeup-summary { font-size: 1.05rem; }
+
+.release-older { margin-bottom: 2rem; }
+.release-older-summary { cursor: pointer; font-weight: 600; color: var(--accent); margin-bottom: 1rem; }

@@ -33,3 +33,7 @@ export function markTourOffered(id) {
   const data = read();
   write({ ...data, tours: { ...data.tours, [id]: true } });
 }
+
+// Has the Base code menu been opened once? Until then it carries a small "start here" dot.
+export const baseMenuSeen = () => !!read().baseMenuSeen;
+export function markBaseMenuSeen() { write({ ...read(), baseMenuSeen: true }); }

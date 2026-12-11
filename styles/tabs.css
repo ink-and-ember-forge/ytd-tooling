@@ -56,7 +56,11 @@ body.rail-collapsed .rail { display: none; }
   width: 100%;
   padding: 0.45rem 0.7rem;
   border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
+.tab-icon { width: 1.15rem; height: 1.15rem; flex: none; }
 .tab-btn:hover { background: var(--light-grey); color: var(--accent); }
 .tab-btn.active { background: #e6f4f1; color: var(--accent); box-shadow: inset 3px 0 0 var(--green); }
 

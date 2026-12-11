@@ -8,6 +8,7 @@ import { buildValidatePanel } from "./ui/validate-panel.js";
 import { initThemeToggle } from "./ui/theme.js";
 import { initTopbar } from "./ui/topbar.js";
 import { initTabs } from "./ui/tabs.js";
+import { blockIcon } from "./ui/block-icons.js";
 import { initLayout, initMenus } from "./ui/layout.js";
 import { getPref, setPref, flushAll, takePendingUndo, undoLastReplace } from "./ui/storage.js";
 import { restoreSplitWidth } from "./ui/splitter.js";
@@ -15,7 +16,7 @@ import { broadcastActive } from "./ui/preview.js";
 import { startTour } from "./ui/tour.js";
 import { buildTours } from "./ui/tours.js";
 import { showWhatsNew } from "./ui/whats-new.js";
-import { recordVisit, markVersionSeen, tourOffered, markTourOffered } from "./ui/visits.js";
+import { recordVisit, markVersionSeen, tourOffered, markTourOffered, baseMenuSeen, markBaseMenuSeen } from "./ui/visits.js";
 import { toast } from "./ui/toast.js";
 import { initFeedback } from "./ui/feedback.js";
 import { initDeveloperMode, turnOffDeveloperMode } from "./ui/developer.js";
@@ -50,7 +51,9 @@ groups.forEach(([name, blocks]) => {
     const tab = document.createElement("button");
     tab.type = "button";
     tab.className = "tab-btn";
-    tab.textContent = block.tabLabel || block.label;
+    const icon = blockIcon(block.id);
+    if (icon) tab.appendChild(icon);
+    tab.appendChild(document.createTextNode(block.tabLabel || block.label));
     tab.title = (block.description || "").split(/(?<=[a-z)”’]{2}[.!?])\s+(?=[A-Z])/)[0]; // first sentence; "e.g." is not the end of one
     tab.dataset.block = block.id;
     tab._panel = panel;
@@ -157,4 +160,14 @@ if (visit.firstVisit) {
     onClose: () => markVersionSeen(BUILDER_VERSION), // however it was closed, they have now seen it
     onSeeAll: () => modes.select(modeTabs.find((b) => b.dataset.view === "changelog")),
   });
+}
+
+// A small dot says "start here" on the Base code menu until it has been opened once.
+{
+  const menu = document.getElementById("menu-base");
+  const dot = menu && menu.querySelector(".menu-dot");
+  if (dot && !baseMenuSeen()) {
+    dot.hidden = false;
+    menu.addEventListener("toggle", () => { if (menu.open) { markBaseMenuSeen(); dot.hidden = true; } });
+  }
 }
