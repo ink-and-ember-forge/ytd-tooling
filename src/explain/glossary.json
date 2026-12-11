@@ -1,5 +1,5 @@
 {
-  "_about": "Plain-English notes for HTML attributes, shared by every block's Explain tab. A block's own explain.json can override any of these.",
+  "_about": "Plain-English notes for HTML attributes, shared by every block's explanation. A block's own explain.json can override any of these.",
   "class": "A label that says what kind of thing this is, so the style code knows how to make it look right. The same labels appear in the CSS tab.",
   "id": "A name for this one part of the page. Other parts point to it by that name, which is why the same text can appear more than once. No two parts of a page may have the same name.",
   "href": "Where the link goes when someone clicks it.",

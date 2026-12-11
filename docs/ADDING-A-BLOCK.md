@@ -8,8 +8,8 @@
 2. Set `group` (Structure, Content, Interactive or Links) and a plain-English `tabLabel`: they decide where the block appears in the tab bar. Write `fields` and `generateHTML` in `index.js`. Reuse helpers from `src/lib/` (`escapeHTML`, `slugify`, `uniqueSlug`, `indentLines`, `newTabAttrs`, `mediaInner`...). Always escape user text.
 3. Write `block.css`, indented as nested rules (it is placed inside `#page-container`). Use the theme variables (`--primary-colour`, `--secondary-colour`...).
 4. If it needs script, add `block.js` and uncomment the `js:` line in `index.js`. It is appended to the base script, so keep functions global and idempotent.
-5. Write `how-it-works.html`: plain-English HTML shown in the "ⓘ How it works" lightbox from the panel header. Layer it: a `<div class="guide-tldr">` "In 30 seconds" summary first, a `<div class="guide-try">` pointing at the Explain tab (if the block has one), short `<h4>` sections, then the technical detail inside a `<details><summary>Extra detail: …</summary>` fold. Use `<pre><code>` (with `&lt;` for angle brackets) for examples. Write all of it to [STYLEGUIDE.md](STYLEGUIDE.md): short sentences, a picture in the reader's head, no code word without a plain sentence beside it.
-6. **Teach the code (recommended): add `explain.json`** and load it in `index.js` (`explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json"))`). It turns on the **Explain** tab (the block's own generated code, annotated) and the **X-ray** on the preview. See [Writing an explain.json](#writing-an-explainjson) below.
+5. Write `how-it-works.html`: plain-English HTML shown in the "ⓘ How it works" lightbox from the panel header. Layer it: a `<div class="guide-tldr">` "In 30 seconds" summary first, a `<div class="guide-try">` pointing at the explanation in Get code (if the block has one), short `<h4>` sections, then the technical detail inside a `<details><summary>Extra detail: …</summary>` fold. Use `<pre><code>` (with `&lt;` for angle brackets) for examples. Write all of it to [STYLEGUIDE.md](STYLEGUIDE.md): short sentences, a picture in the reader's head, no code word without a plain sentence beside it.
+6. **Teach the code (recommended): add `explain.json`** and load it in `index.js` (`explain: JSON.parse(await loadBlockAsset(import.meta.url, "explain.json"))`). It turns on the explanation in the **Get code** lightbox (the block's own generated code, annotated, with notes beside it). See [Writing an explain.json](#writing-an-explainjson) below.
 7. Add fixtures to `test/fixtures.js`: several variants covering each branch of `generateHTML` (empty values, optional parts, special characters).
 8. Add an example section to `template/index.html` (and a table-of-contents entry). Paste the builder's output, so the template shows exactly what the tool produces. A test fails if a block has no example.
 9. Build and accept the new snapshot:
@@ -33,7 +33,7 @@ Everything a person reads follows [STYLEGUIDE.md](STYLEGUIDE.md). For a new bloc
 
 ## Writing an explain.json
 
-The Explain tab shows the block's real generated code. Hover a line and it lights up in the preview and says what it does; hover an attribute and it explains it and highlights every identical value (so "these two ids must match" is something you can see). You supply the words; the tool does the linking.
+The explanation (on the HTML tab of Get code) shows the block's real generated code. Click a part and it says what it does; click an attribute and it explains it and highlights every identical value (so "these two ids must match" is something you can see). You supply the words; the tool does the linking.
 
 ```json
 {

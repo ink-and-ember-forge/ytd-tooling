@@ -32,10 +32,10 @@ export function buildTours(ctx) {
         placement: "left",
       },
       {
-        target: active(".output-card"),
+        target: active(".get-code-btn"),
         title: "Copy the code",
-        body: "<p>This is the code for your block. The HTML tab is the part you paste into your thinqi page. Press <strong>Copy HTML</strong> to copy it.</p><p>Some blocks also have CSS and JS tabs. This is extra code that makes the block look and work properly. It goes into your page's base CSS and base JS.</p><p>Some blocks have an Explain tab too. It explains the code, bit by bit, in plain words.</p>",
-        placement: "left",
+        body: "<p>Press <strong>Copy HTML</strong> to copy the block. Paste it into your thinqi page.</p><p>The first time you use a block on a page, you also need its style code. Press <strong>Get code</strong> to see all of it. The small label on that button says what else the block needs, such as CSS. Each piece has its own Copy button and a line saying where to paste it.</p><p>Some blocks also explain their code, bit by bit, in plain words, beside it.</p>",
+        placement: "bottom",
       },
       {
         target: active(".panel-actions"),

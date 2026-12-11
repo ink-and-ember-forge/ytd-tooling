@@ -41,7 +41,7 @@ function build() {
 
 // `html` is the block's trusted how-it-works.html (our own file, not user input).
 // `onExplore` (optional): shows a "Explore it on my block" button that closes the lightbox
-// and calls this (used to jump to the Explain tab).
+// and calls this (used to open the Get code lightbox on the HTML tab).
 export function openGuide(title, html, { onExplore: explore } = {}) {
   if (!dialog) build();
   onExplore = explore || null;

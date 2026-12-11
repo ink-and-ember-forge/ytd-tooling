@@ -1,12 +1,12 @@
 // One block's tab: a form on the left; on the right a sticky live preview and
-// the generated code. Everything updates as you type; there is no Generate step.
+// the buttons for the generated code (Copy HTML, and Get code, which opens all of it in a lightbox). Everything updates as you type; there is no Generate step.
 // The form is autosaved to the browser and can be reset (with Undo).
 import { buildField, collectValue } from "./fields.js";
 import { getTheme, onThemeChange } from "./theme.js";
 import { buildPreviewDoc } from "../lib/preview-doc.js";
 import { BASE_CSS } from "../base/index.js";
 import { createPreview } from "./preview.js";
-import { createOutputPanel } from "./output-panel.js";
+import { createCodeDialog } from "./code-dialog.js";
 import { validateForm } from "./validation.js";
 import { snapshotForm, restoreForm } from "./form-state.js";
 import { getBlockState, setBlockState, clearBlockState, debounce, registerFlush } from "./storage.js";
@@ -63,28 +63,21 @@ export function buildBlockPanel(block) {
   const sideCol = panel.querySelector(".panel-side");
   initSplitter(panel.querySelector(".panel-split"), panel.querySelector(".panel-grid"));
 
-  // Blocks with an explain.json get an Explain tab (their own code, annotated) and an X-ray
-  // on the preview. The three pieces talk to each other through these callbacks.
-  let preview, output;
-  const explainPanel = block.explain
-    ? createExplainPanel(block, { onHighlight: (selected, over) => preview && preview.highlight(selected, over) })
-    : null;
+  // The code lives in the Get code lightbox. Blocks with an explain.json show it annotated, with the
+  // explanation beside it.
+  const explainPanel = block.explain ? createExplainPanel(block) : null;
+  const code = createCodeDialog(block, { explain: explainPanel });
+  panel.appendChild(code.el);
 
-  // Click-to-edit: clicking something in the preview reveals the field that produced it
-  // (while X-ray is on, clicking explains instead).
-  preview = createPreview(block.tabLabel || block.label, {
+  // Click-to-edit: clicking something in the preview reveals the field that produced it.
+  const preview = createPreview(block.tabLabel || block.label, {
     resolve: (el, pageRoot) => findControl(el, formCol, pageRoot),
     onPick: reveal,
-    xray: explainPanel ? { onHover: (i) => explainPanel.hover(i), onSelect: (i) => { explainPanel.select(i); explainPanel.openLarge(); } } : null,
+    onCopy: (button) => code.copyHtml(button),
+    onGetCode: () => code.open(),
+    extras: code.extras,
   });
-  output = createOutputPanel(block, {
-    explainOpen: explainPanel && (() => explainPanel.openLarge()),
-    // The Explain tab switches the X-ray on (numbers on the preview); leaving it switches X-ray off.
-    onTab: (key) => {
-      if (explainPanel && preview) preview.setXray(key === "explain");
-    },
-  });
-  sideCol.append(preview.el, output.el);
+  sideCol.append(preview.el);
   panel.querySelector(".jump-preview-btn").addEventListener("click", () => sideCol.scrollIntoView({ behavior: "smooth", block: "start" }));
 
   const fieldEls = block.fields.map((field) => {
@@ -98,7 +91,7 @@ export function buildBlockPanel(block) {
     const guideBtn = panel.querySelector(".guide-btn");
     guideBtn.hidden = false;
     guideBtn.addEventListener("click", () => openGuide(block.tabLabel || block.label, block.guide,
-      explainPanel ? { onExplore: () => output.selectTab("explain") } : {}));
+      explainPanel ? { onExplore: () => code.open("html") } : {}));
   }
 
   let restoring = true; // suppress refreshes while loading saved state
@@ -112,7 +105,7 @@ export function buildBlockPanel(block) {
 
   const save = debounce(() => setBlockState(block.id, snapshotForm(fieldEls)), 400);
   registerFlush(save.flush); // the last edit is saved even if the tab is closed straight away
-  const showPreview = debounce((html, model) => preview.setDoc(html, model), 120);
+  const showPreview = debounce((html) => preview.setDoc(html), 120);
 
   function refresh() {
     if (restoring) return;
@@ -120,18 +113,18 @@ export function buildBlockPanel(block) {
     try {
       const values = collect();
       const html = block.generateHTML(values);
-      output.update({
+      code.update({
         html,
         secondary: block.secondaryHTML ? block.secondaryHTML.generate(values) : null,
-        warnings: block.warnings ? block.warnings(values) : [],
       });
-      const model = explainPanel ? explainPanel.update(html) : null;
-      showPreview(buildPreviewDoc(block, html, block.css, block.js, getTheme(), BASE_CSS), model);
+      preview.setWarning((block.warnings ? block.warnings(values) : []).join(" "));
+      if (explainPanel) explainPanel.update(html);
+      showPreview(buildPreviewDoc(block, html, block.css, block.js, getTheme(), BASE_CSS));
     } catch (err) {
       // A field mid-edit (e.g. an incomplete media URL) shouldn't break the tool, and the next keystroke
       // will try again. But the code on screen is now out of date, so say so (and log it for developers).
       console.error("Block " + block.id + " could not build its code:", err);
-      output.showProblem();
+      preview.setWarning("The code is out of date. Something in this block couldn't be turned into code yet. Check the last box you changed.");
     }
   }
 

@@ -36,7 +36,7 @@ Because `generateHTML` is pure, it runs identically in the browser and in Node, 
 
 ## The builder UI (`src/ui/`)
 
-The Build view is a **workbench** that fills the window under a one-row header: a block rail on the left, then the selected block's panel (form | divider | preview and code). Each pane scrolls on its own, so the preview and the code never scroll out of view while you work on a long form. The block list shows by default above 1000px (160px wide below 1400px) and is remembered only when someone clicks **☰ Blocks** (`railChoice`; the tour and the automatic default never save it). Below 1000px it stacks, the rail becomes a row, and the page scrolls. (Layout: `styles/tabs.css`.)
+The Build view is a **workbench** that fills the window under a one-row header: a block rail on the left, then the selected block's panel (form | divider | preview). The code is one click away in the **Get code** lightbox. Each pane scrolls on its own, so the preview and its Copy HTML button never scroll out of view while you work on a long form. The block list shows by default above 1000px (160px wide below 1400px) and is remembered only when someone clicks **☰ Blocks** (`railChoice`; the tour and the automatic default never save it). Below 1000px it stacks, the rail becomes a row, and the page scrolls. (Layout: `styles/tabs.css`.)
 
 | File | Job |
 |------|-----|
@@ -47,15 +47,15 @@ The Build view is a **workbench** that fills the window under a one-row header: 
 | `list-actions.js` | Every list item: collapses to a one-line summary (one open at a time), moves up/down, duplicates, and removes with Undo. Generic: a new list block gets all of it for free. |
 | `pick.js` | **Click-to-edit.** Clicking something in the preview finds the form field that produced it (by comparing what was clicked with what is in the form, so no block needs special markup) and opens, scrolls to and focuses it. |
 | `validation.js` | Live hints: bad web addresses, empty list items. Never blocks output. |
-| `preview.js` / `output-panel.js` | The device-width preview (Desktop / Tablet / Phone) with hover/click-to-edit, and the HTML/CSS/JS tabs. The header keeps **Copy HTML** in view, and the code card collapses to give the preview the room. **The preview is never scaled: text is always its true size.** Desktop shows the real ~600px page column (see `lib/preview-doc.js`); if the pane is narrower than the page being shown, the preview scrolls sideways (and says so) instead of shrinking. Do not reintroduce `transform: scale()` or `zoom` here; the browser tests check for it. |
+| `preview.js` | The device-width preview (Desktop / Tablet / Phone) with hover/click-to-edit. Its header holds **Copy HTML** (one click, for every repeat use of a block) and **Get code**, whose badge ("+ CSS", "+ CSS, JS") says what else the block needs. The block's warnings show under the header. The preview gets the whole right-hand column. **The preview is never scaled: text is always its true size.** Desktop shows the real ~600px page column (see `lib/preview-doc.js`); if the pane is narrower than the page being shown, the preview scrolls sideways (and says so) instead of shrinking. Do not reintroduce `transform: scale()` or `zoom` here; the browser tests check for it. |
 | `popout.js` + `preview.html` | **Pop out preview**: the preview in its own window (second screen, or resize it to test real responsive behaviour). The builder sends the active block's preview over a `BroadcastChannel`; the window follows live edits and block switches. |
 | `splitter.js` | The draggable divider between form and preview (mouse, touch, arrow keys; double-click resets). Width is shared by all blocks and remembered. |
 | `storage.js` | Autosave to `localStorage`, plus project save/load as a JSON file. All wrapped in try/catch. |
 | `tabs.js` | Accessible tabs (roles, arrow keys) used for the block rail, code tabs and the Build / Upgrade / What's changed views. |
 | `upgrade-panel.js`, `changelog-panel.js` | The Upgrade and What's changed views. Upgrade is one page whose sections unlock after "Check my page": what was found (version, blocks), the author's own CSS tweaks (opt-in), what is changing, and the upgraded HTML / CSS / JS to copy with an automatic self-check. It only displays what `src/changelog/upgrade.js` returns. A page built before 3.1.0 is routed to `migrate-view.js` instead (see below). `upgrade-parts.js` holds what both flows share: the copy cards, the problems list and the before/after frame. |
-| `guide-dialog.js` | The "How it works" lightbox: one shared native `<dialog>` that shows a block's `how-it-works.html` (focus trap, Esc, click-outside and ✕ to close, focus returns to the button). Opened from the "ⓘ How it works" button in each panel header. For blocks with an Explain tab it ends with "Explore it on my block →". |
-| `explain-panel.js` | The **Explain** tab: the block's own generated code, annotated. Hovering a line lights it up in the preview and explains it; hovering an attribute explains it and highlights every identical value; clicking pins. Numbered badges match the X-ray chips. |
-| `preview.js` (X-ray) | The **X-ray** toggle: numbered chips and outlines over every explained part of the preview. It switches on with the Explain tab and off when you leave it. |
+| `guide-dialog.js` | The "How it works" lightbox: one shared native `<dialog>` that shows a block's `how-it-works.html` (focus trap, Esc, click-outside and ✕ to close, focus returns to the button). Opened from the "ⓘ How it works" button in each panel header. For blocks with an explanation it ends with "Explore it on my block →". |
+| `code-dialog.js` | The **Get code** lightbox: one native `<dialog>` per block, inside the block's own panel (`#code-dialog-<block id>`). Tabs HTML, Contents list (Section only), CSS and JS, each with a line saying where it is pasted; one Copy button in the header follows the tab. There is deliberately no "copy everything": the pieces are pasted in different places. For a block with an `explain.json` the HTML tab holds the annotated code with the explanation beside it; otherwise it is the plain code. Code on the left and notes on the right each scroll on their own. |
+| `explain-panel.js` | The explanation: the block's own generated code, annotated. It builds the panel (`el`) and `code-dialog.js` places it. Hovering a part previews it; clicking selects it and explains it; clicking an attribute explains it and highlights every identical value. It has no window of its own. |
 | `tour.js`, `tours.js` | **Guided tours.** `tour.js` is the engine (dimmed page, spotlight on one element, a card with Back / Next / Skip; arrow keys, Esc, focus kept in the card; a step whose target is hidden shows a centred card). `tours.js` is the content: steps are data (`target`, `title`, `body`), one list per view, keyed by the view's id. The header's **?** button runs the tour for the view showing and is hidden for views with none. Add a tour by adding a key. |
 | `visits.js`, `whats-new.js` | **Last visit and "what's new".** `visits.js` keeps `{ lastVisit, lastSeenVersion, tours }` under its own `localStorage` key (not the project data, so Reset everything and loading a project file don't touch it). `changelog/since.js` (`releasesSince`, pure) picks the releases newer than the stored version; `whats-new.js` shows them in a lightbox. The version is marked seen only when the lightbox is closed. A first visit counts as caught up and gets the tour offer instead. |
 | `developer.js` | **Developer mode.** Upgrade and Validate are built only when it is on. `?dev` in the address turns it on (remembered under its own key), `?dev=off` or the Project menu entry turns it off. |
@@ -63,23 +63,23 @@ The Build view is a **workbench** that fills the window under a one-row header: 
 
 Blocks choose where they appear in the tab bar with `group` and `tabLabel` (display only: the registry order still decides CSS order).
 
-### How the Explain tab links code to preview
+### How the explanation links the code to the preview's elements
 
 Nothing is added to the generated HTML. Instead:
 
 1. `lib/code-map.js` splits the HTML string into tokens without changing a character and numbers every element in document order. That number N is also the Nth element inside the preview's `#page-container`, so a line of code and the thing it draws can find each other. It is pure (no DOM) and is tested against every block's fixtures to prove the mapping is 1:1.
 2. `explain/engine.js` parses the same HTML and gives each element the first part from the block's `explain.json` whose selector matches (`partOf[N]`). Attribute notes come from the block's own list, then the shared `explain/glossary.json`.
-3. `explain-panel.js` renders the tokens as annotated code and `preview.js` draws the X-ray chips, both from that one model, and they pass hover/click events to each other by element number.
+3. `explain-panel.js` renders the tokens as annotated code and the explanation card from that one model.
 
-How the Explain tab behaves, which matters when you change `explain-panel.js` or the X-ray in `preview.js`:
+How the explanation behaves, which matters when you change `explain-panel.js`:
 
-- **The explainer lives in a lightbox, never in the side pane.** `createExplainPanel` builds its own `<dialog>` (id `explain-dialog-<block id>`, class `explain-dialog`) once and keeps the panel inside it. The Explain tab does not show the panel: choosing it opens the lightbox (`output-panel.js` calls `explainOpen`), and the tab body only says so, with a button to open it again. Code on the left, explanation on the right, each scrolling on its own.
-- **Click selects, hover previews.** Clicking a part in the code, a numbered chip in the preview, or an entry in the list of parts *selects* it: the card explains it, and it stays selected until another click, a second click on the same part, or "See all parts". Hovering only *previews* what a click would pick (a pale dashed outline in the code and the preview, and a hint above the code) and never changes the card, so the pointer can go to the card, scroll it and open its folds.
-- **Selected and hovered look different** in both places: selected is a strong fill with a solid underline (`is-range`, `is-tag`, `is-same` in the code; `data-xray-selected` in the preview); hovered is pale with a dashed underline (`is-over-range`, `is-over-tag`, `is-over-same`; `data-xray-over`). The selected part's number badge wears a ring and the card shows a "Selected" tag.
-- **The preview still matters.** X-ray (on while the Explain tab is the chosen tab) numbers the parts in the preview. Clicking a chip selects that part and opens the lightbox at it. Closing the lightbox leaves the selection outlined in the preview.
-- The explain dialog has its own class names (`explain-dialog-*`) on purpose: the guide, what's-new and feedback dialogs share `guide-*` classes, and tests and code look for "the" `.guide-dialog`.
+- **It lives in the Get code lightbox, on the HTML tab, never in the side pane.** The panel is built once per block (`createExplainPanel`) and `createCodeDialog` puts it in the HTML tab. Code on the left, explanation on the right, each scrolling on its own. Opening Get code from the "Explore it on my block" button in the guide opens it on the HTML tab.
+- **Click selects, hover previews.** Clicking a part in the code or an entry in the list of parts *selects* it: the card explains it, and it stays selected until another click, a second click on the same part, or "See all parts". Hovering only *previews* what a click would pick (a pale dashed outline in the code, and a hint above the code) and never changes the card, so the pointer can go to the card, scroll it and open its folds.
+- **Selected and hovered look different:** selected is a strong fill with a solid underline (`is-range`, `is-tag`, `is-same`); hovered is pale with a dashed underline (`is-over-range`, `is-over-tag`, `is-over-same`). The selected part's number badge wears a ring and the card shows a "Selected" tag.
+- The preview no longer shows numbered chips (the earlier X-ray was removed): the preview is for editing (click-to-edit), the lightbox is for understanding the code.
+- The code dialog has its own class names (`code-dialog-*`) on purpose: the guide, what's-new and feedback dialogs share `guide-*` classes, and tests and code look for "the" `.guide-dialog`.
 
-Only blocks with an `explain.json` have the tab (currently Accordion and Text around media). See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
+Only blocks with an `explain.json` have the explanation (currently Accordion and Text around media); the rest show their code plain. See [ADDING-A-BLOCK.md](ADDING-A-BLOCK.md#writing-an-explainjson).
 
 ## The words people read
 
@@ -92,7 +92,7 @@ Every word the builder shows is written to [STYLEGUIDE.md](STYLEGUIDE.md) (plain
 | "How it works" pages | `src/blocks/<id>/how-it-works.html` |
 | Explain notes | `src/blocks/<id>/explain.json`, shared attribute notes in `src/explain/glossary.json` |
 | Tour steps | `src/ui/tours.js` |
-| Menus, confirmations, messages | `index.html`, `src/ui/topbar.js`, `src/ui/output-panel.js`, `src/ui/toast.js` |
+| Menus, confirmations, messages | `index.html`, `src/ui/topbar.js`, `src/ui/code-dialog.js`, `src/ui/toast.js` |
 | What's changed and What's new | `changelog/changelog.json` (the words), `src/ui/plain-labels.js` (plain names for types, actions and scopes) |
 
 ## Version and changelog

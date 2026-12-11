@@ -10,7 +10,7 @@ Editors who build pages in thinqi. They are good at their subject and at writing
 
 The aim: **a ten-year-old could follow it.** If a sentence needs a second read, rewrite it.
 
-If someone wants to learn the technical side, that is what the Explain tab and the "Extra detail" parts of the guides are for. Those are optional. Nothing the editor must do should depend on them.
+If someone wants to learn the technical side, that is what the explanations in Get code and the "Extra detail" parts of the guides are for. Those are optional. Nothing the editor must do should depend on them.
 
 ## The ten rules
 
@@ -115,7 +115,7 @@ A title of two to four words, then two or three short paragraphs. Point at one t
 In this order:
 
 1. `guide-tldr`: "In 30 seconds". Two or three sentences, with a picture in the reader's head (a chest of drawers, a newspaper, an open book).
-2. `guide-try`: one line pointing at the Explain tab, if the block has one.
+2. `guide-try`: one line pointing at the explanation in Get code, if the block has one.
 3. Short sections, each with a plain heading ("Why matching names matter"). Show the real code, then say what it means in plain words.
 4. `<details>` named "Extra detail: …" for anything technical. Optional reading only.
 

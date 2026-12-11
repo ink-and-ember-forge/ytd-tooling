@@ -48,6 +48,13 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   // Developer mode is on too: the Upgrade and Validate views (sections 8-11) are hidden without it. Frames without storage (the sandboxed preview) are skipped.
   await ctx.addInitScript(() => { try { if (!localStorage.getItem("gwella-builder:visit")) localStorage.setItem("gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })); localStorage.setItem("gwella-builder:developer", "1"); } catch (e) { /* no storage here */ } });
   const page = await ctx.newPage();
+  // The code lives in the Get code lightbox: open it (on a tab, if one is named) and close it again.
+  const codeOpen = (panel) => page.$eval(`${panel} .code-dialog`, (d) => d.open);
+  const openCode = async (panel, tab) => {
+    if (!(await codeOpen(panel))) { await page.click(`${panel} .get-code-btn`); await page.waitForTimeout(150); }
+    if (tab) await page.click(`${panel} .output-tab:text-is("${tab}")`);
+  };
+  const closeCode = async (panel) => { if (await codeOpen(panel)) { await page.keyboard.press("Escape"); await page.waitForTimeout(250); } };
   const errors = [];
   page.on("pageerror", e => errors.push("pageerror: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("console: " + m.text()); });
@@ -80,11 +87,13 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("7 no Generate button", (await page.$$(".generate-btn")).length === 0);
   await page.fill("#panel-section .text-field-input", "Putting into practice");
   ok("7 output live", (await page.inputValue("#out-section-html textarea")).includes('<section id="putting-into-practice">'));
-  await page.click('#panel-section .output-tab:has-text("Contents list")');
+  await openCode("#panel-section", "Contents list");
   ok("7 secondary tab", (await page.inputValue("#out-section-secondary textarea")).includes('href="#putting-into-practice"'));
+  await closeCode("#panel-section");
 
   // the Section checkbox: ticking it adds the class live, un-ticking removes it, and it survives a reload
-  await page.click('#panel-section .output-tab:has-text("HTML")');
+  await openCode("#panel-section", "HTML");
+  await closeCode("#panel-section");
   ok("section: tight-heading is off by default", !(await page.inputValue("#out-section-html textarea")).includes("tight-heading"));
   await page.check("#panel-section .checkbox-field-input");
   ok("section: ticking the box adds class=\"tight-heading\" to the H2", (await page.inputValue("#out-section-html textarea")).includes('<h2 class="tight-heading">'));
@@ -662,7 +671,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("preview: gets the larger share of the width by default", side0 > 600 && side0 > form0, `preview ${Math.round(side0)}px, form ${Math.round(form0)}px`);
   const stageH = await page.$eval("#panel-two-column .preview-stage", (e) => e.getBoundingClientRect().height);
   const vh = await page.evaluate(() => window.innerHeight);
-  const copyBottom = await page.$eval("#panel-two-column .head-copy", (e) => e.getBoundingClientRect().bottom);
+  const copyBottom = await page.$eval("#panel-two-column .copy-html-btn", (e) => e.getBoundingClientRect().bottom);
   const stageBottom = await page.$eval("#panel-two-column .preview-stage", (e) => e.getBoundingClientRect().bottom);
   ok("preview: the preview, and Copy HTML, are both on screen without scrolling", stageBottom <= vh && copyBottom <= vh && stageH > 200, `stage ${Math.round(stageH)}px tall, ends at ${Math.round(stageBottom)}/${vh}px`);
   const containerMax = () => page.$eval("#panel-two-column .live-preview", (f) => getComputedStyle(f.contentDocument.getElementById("page-container")).maxWidth);
@@ -788,13 +797,14 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await popup.waitForEvent("close", { timeout: 5000 }).catch(() => {});
   ok("pop-out: 'Bring it back' closes the window and restores the preview", popup.isClosed() && !(await page.isVisible("#panel-resource-cards .popout-note")));
 
-  // code card collapses; Copy HTML stays in reach
-  const stage0 = await page.$eval("#panel-resource-cards .preview-stage", (e) => e.getBoundingClientRect().height);
-  await page.click("#panel-resource-cards .collapse-btn");
-  const stage1 = await page.$eval("#panel-resource-cards .preview-stage", (e) => e.getBoundingClientRect().height);
-  ok("code: collapsing hides the code but keeps Copy HTML visible", !(await page.isVisible("#panel-resource-cards .output-bodies")) && (await page.isVisible("#panel-resource-cards .head-copy")));
-  ok("code: collapsing gives the preview the room", stage1 > stage0 + 80, `${Math.round(stage0)} -> ${Math.round(stage1)}px`);
-  await page.click("#panel-resource-cards .collapse-btn");
+  // the code is in a lightbox; Copy HTML stays on the page, and Get code says what else the block needs
+  ok("code: no code box is taking room from the preview", (await page.$$("#panel-resource-cards .panel-side .output-bodies")).length === 0 && (await page.isVisible("#panel-resource-cards .copy-html-btn")) && (await page.isVisible("#panel-resource-cards .get-code-btn")));
+  ok("code: Get code says the block also needs CSS", /\+ CSS/.test(await page.textContent("#panel-resource-cards .get-code-btn")));
+  ok("code: the badge names what each block needs besides its HTML (Section: contents list; Icon panels: CSS and JS)", /\+ contents list/.test(await page.textContent("#panel-section .get-code-btn")) && /\+ CSS, JS/.test(await page.textContent("#panel-icon-toggle .get-code-btn")));
+  await openCode("#panel-resource-cards");
+  ok("code: Get code opens a lightbox that holds the code", (await page.$eval("#panel-resource-cards .code-dialog", (d) => d.open && d.matches(":modal"))) && (await page.isVisible("#panel-resource-cards .code-dialog .output-body:not([hidden]) textarea")));
+  await closeCode("#panel-resource-cards");
+  ok("code: Escape closes it", !(await codeOpen("#panel-resource-cards")));
 
   // rail toggle
   await page.click("#rail-toggle");
@@ -840,46 +850,40 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1400, height: 900 });
 
-  // ---- Explain tab + X-ray (pilot blocks: Accordion, Text around media) ----------------------------
-  const tabNames = (panel) => page.$$eval(`${panel} .output-tab`, (t) => t.map((x) => x.textContent));
-  const xrayOn = (panel) => page.$eval(`${panel} .xray-btn`, (b) => b.getAttribute("aria-pressed") === "true");
+  // ---- The explanation on the HTML tab of the Get code lightbox (pilot blocks: Accordion, Text around media) ----------------
+  const D = "#code-dialog-accordion";
+  const dialogOpen = (sel = D) => page.evaluate((s) => { const d = document.querySelector(s); return d.open && d.matches(":modal"); }, sel);
   await page.click('#tabbar .tab-btn:has-text("Buttons")');
-  ok("explain: blocks without an explain.json show no Explain tab (pilot)", !(await tabNames("#panel-buttons")).includes("Explain"));
+  ok("explain: blocks without an explain.json show their code plain, with nothing to explain (pilot)", (await page.$$("#panel-buttons .explain-panel")).length === 0);
   await page.click('#tabbar .tab-btn:has-text("Accordion")');
-  ok("explain: the Accordion has an Explain tab", (await tabNames("#panel-accordion")).includes("Explain"));
+  ok("explain: the Accordion has an explanation", (await page.$$("#panel-accordion .explain-panel")).length === 1);
+  ok("explain: there is no X-ray button any more", (await page.$$(".xray-btn")).length === 0);
   await page.fill("#panel-accordion .text-field-input", "Demo group");
   const arows = await page.$$("#panel-accordion .bullet-row input");
   await arows[0].fill("Getting started");
   await arows[1].fill("Staying safe");
   await page.waitForTimeout(500);
-  ok("explain: X-ray is off until you ask for it", !(await xrayOn("#panel-accordion")));
-  await page.click('#panel-accordion .output-tab:has-text("Explain")');
-  await page.waitForTimeout(600);
-  const D = "#explain-dialog-accordion";
-  const dialogOpen = (sel = D) => page.evaluate((s) => { const d = document.querySelector(s); return d.open && d.matches(":modal"); }, sel);
-  ok("explain: choosing the Explain tab opens the explanation in a lightbox, not in the side pane", (await dialogOpen()) && (await page.isVisible("#panel-accordion .explain-open")) && (await page.$$("#panel-accordion .explain-code")).length === 0);
-  ok("explain: opening it switches the X-ray on", await xrayOn("#panel-accordion"));
+  ok("explain: nothing of it shows on the page itself, only in the lightbox", (await page.$$("#panel-accordion .panel-side .explain-code")).length === 0);
+  await openCode("#panel-accordion");
+  await page.waitForTimeout(400);
+  ok("explain: Get code opens the explanation beside the code, in a lightbox", await dialogOpen());
   const codeText = await page.textContent(`${D} .explain-code`);
   ok("explain: it shows YOUR code (your names and titles)", codeText.includes("accordion-demo-group") && codeText.includes("Getting started") && codeText.includes("collapse-staying-safe"));
-  const apv = page.frameLocator("#panel-accordion .live-preview");
-  ok("explain: X-ray puts numbered chips on the preview", (await apv.locator(".xray-chip").count()) >= 5, String(await apv.locator(".xray-chip").count()));
-  ok("explain: code and X-ray use the same numbers", (await page.$$eval(`${D} .explain-code .tk-badge`, (b) => b.map((x) => x.textContent))).includes("4") && (await apv.locator(".xray-chip", { hasText: /^4$/ }).count()) >= 1);
   const labelNow = () => page.evaluate((s) => { const l = document.querySelector(s + " .explain-label"); return l ? l.textContent : "(overview)"; }, D);
   const count = (sel) => page.$$eval(`${D} ${sel}`, (e) => e.length);
 
-  // HOVER only previews what a click would pick: a dashed outline in the code and the preview, and a hint
+  // HOVER only previews what a click would pick: a dashed outline in the code, and a hint
   await page.hover(`${D} .explain-code .tk-tag[data-el="3"] >> nth=0`);
   await page.waitForTimeout(150);
-  ok("explain: hovering a part only previews it (dashed, in the code and the preview), and the explanation does not change",
-    (await count(".is-over-tag")) >= 2 && (await count(".is-tag")) === 0 && (await apv.locator("button.accordion-button[data-xray-over]").count()) === 1 && (await apv.locator("[data-xray-selected]").count()) === 0 && (await labelNow()) === "(overview)");
+  ok("explain: hovering a part only previews it (dashed), and the explanation does not change",
+    (await count(".is-over-tag")) >= 2 && (await count(".is-tag")) === 0 && (await labelNow()) === "(overview)");
   ok("explain: and the hint above the code says what a click would pick", /Click to read about .The title you click./.test(await page.textContent(`${D} .explain-hint`)));
 
   // CLICK selects it, and the card explains it
   await page.click(`${D} .explain-code .tk-tag[data-el="3"] >> nth=0`);
   ok("explain: clicking a part explains it in plain English, and says it is selected", (await labelNow()) === "The title you click" && (await page.textContent(`${D} .explain-what`)).includes("real button") && /selected/i.test(await page.textContent(`${D} .explain-state`)));
   ok("explain: the card has layered detail (how it's built, extra detail)", (await count(".explain-more")) === 2);
-  ok("explain: a selected part is outlined solidly in the code and the preview, and no longer shown as a hover",
-    (await count(".is-tag")) >= 2 && (await count(".is-over-tag")) === 0 && (await apv.locator("button.accordion-button[data-xray-selected]").count()) === 1 && (await apv.locator("[data-xray-over]").count()) === 0);
+  ok("explain: a selected part is outlined solidly in the code, and no longer shown as a hover", (await count(".is-tag")) >= 2 && (await count(".is-over-tag")) === 0);
 
   // hovering another part while one is selected keeps the selection, and the two look different
   await page.hover(`${D} .explain-code .tk-tag[data-el="5"] >> nth=0`);
@@ -937,26 +941,23 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     const ov = (sel) => getComputedStyle(d.querySelector(sel)).overflowY;
     return { title: d.querySelector("h2").textContent, sideBySide: card.left >= code.right - 2, cardH: Math.round(card.height), codeH: Math.round(code.height), codeOv: ov(".explain-code"), cardOv: ov(".explain-card"), vh: innerHeight };
   }, D);
-  ok("explain: the lightbox shows the code and the explanation side by side, each scrolling on its own", /Accordion/.test(big.title) && big.sideBySide && /auto|scroll/.test(big.codeOv) && /auto|scroll/.test(big.cardOv) && big.cardH > 400 && big.codeH > 400, JSON.stringify(big));
+  ok("explain: the lightbox shows the code and the explanation side by side, each scrolling on its own", /Accordion/.test(big.title) && big.sideBySide && /auto|scroll/.test(big.codeOv) && /auto|scroll/.test(big.cardOv) && big.cardH > 300 && big.codeH > 300, JSON.stringify(big));
 
-  // closing leaves the Explain tab with a button to open it again, and the part stays selected
+  // the other pieces: the CSS tab is plain code with where to paste it, and Copy follows the tab
+  const headCopyOf = (panel) => page.evaluate((sel) => { const b = document.querySelector(sel + " .head-copy"); return { text: b.textContent, shown: b.offsetParent !== null }; }, panel);
+  const accordionTabs = await page.$$eval("#panel-accordion .output-tab", (t) => t.map((x) => x.textContent));
+  ok("explain: the Accordion's tabs are HTML and CSS (the explanation is on the HTML tab)", accordionTabs.join(",") === "HTML,CSS", accordionTabs.join(","));
+  await page.click('#panel-accordion .output-tab:text-is("CSS")');
+  ok("explain: the CSS tab shows plain code, and Copy says Copy CSS", (await page.isVisible("#panel-accordion .output-body:not([hidden]) textarea")) && (await headCopyOf("#panel-accordion")).text === "Copy CSS");
+  await page.click('#panel-accordion .output-tab:text-is("HTML")');
+  ok("explain: back on HTML the explanation shows again, and Copy says Copy HTML", (await page.isVisible(`${D} .explain-code`)) && (await headCopyOf("#panel-accordion")).text === "Copy HTML");
+
+  // closing leaves nothing behind on the page
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
-  ok("explain: closing the lightbox leaves the tab with a button to open it again, and the part stays selected in the preview", !(await dialogOpen()) && (await page.isVisible("#panel-accordion .explain-open")) && (await apv.locator("[data-xray-selected]").count()) === 1);
-  await page.click("#panel-accordion .explain-open");
-  ok("explain: the button opens it again with the same part selected", (await dialogOpen()) && (await labelNow()) === "The hidden box");
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(300);
-
-  // the preview: hovering previews that part in the code; clicking a numbered chip opens the explanation at that part
-  const headBox = await apv.locator("h3.accordion-header").nth(1).boundingBox();
-  await page.mouse.move(headBox.x + 250, headBox.y + 4);
-  await page.mouse.move(headBox.x + 300, headBox.y + 4, { steps: 4 });
-  await page.waitForTimeout(200);
-  ok("explain: hovering the preview previews that part in the code, without changing the explanation", (await count(".is-over-tag")) >= 2 && (await labelNow()) === "The hidden box");
-  await apv.locator(".xray-chip", { hasText: /^3$/ }).first().click();
-  await page.waitForTimeout(400);
-  ok("explain: clicking a numbered chip in the preview opens the explanation at that part", (await dialogOpen()) && (await labelNow()) === "The heading");
+  ok("explain: Escape closes the lightbox and the page is as it was", !(await dialogOpen()) && (await page.isVisible("#panel-accordion .get-code-btn")));
+  await page.click("#panel-accordion .get-code-btn");
+  ok("explain: opening it again keeps the part that was selected", (await dialogOpen()) && (await labelNow()) === "The hidden box");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
 
@@ -965,35 +966,30 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.waitForTimeout(600);
   ok("explain: editing the form updates the explained code", (await page.textContent(`${D} .explain-code`)).includes("A brand new title"));
 
-  // leaving the tab switches X-ray off (and click-to-edit comes back)
-  await page.click('#panel-accordion .output-tab:has-text("HTML")');
-  await page.waitForTimeout(400);
-  ok("explain: leaving the Explain tab switches the X-ray off", !(await xrayOn("#panel-accordion")) && (await apv.locator(".xray-chip").count()) === 0);
-
-  // the lightbox leads into it
+  // the guide leads into it
   await page.click("#panel-accordion .guide-btn");
-  ok("explain: the guide is layered: a 30-second summary, a pointer to Explain, and a Deep dive fold", (await page.isVisible(".guide-tldr")) && (await page.isVisible(".guide-try")) && (await page.textContent(".guide-body details summary")).includes("Extra detail") && !(await page.$eval(".guide-body details", (d) => d.open)));
+  ok("explain: the guide is layered: a 30-second summary, a pointer to the explanation, and a Deep dive fold", (await page.isVisible(".guide-tldr")) && (await page.isVisible(".guide-try")) && (await page.textContent(".guide-body details summary")).includes("Extra detail") && !(await page.$eval(".guide-body details", (d) => d.open)));
   ok("explain: the Extra detail opens to show the detail", await (async () => { await page.click(".guide-body details summary"); return (await page.textContent(".guide-body details")).includes("aria-expanded"); })());
   ok("explain: the How it works lightbox offers to explore on your block", await page.isVisible(".guide-explore"));
   await page.click(".guide-explore");
-  ok("explain: 'Explore it on my block' closes the guide and opens the explanation, with X-ray on", (await page.evaluate(() => !document.querySelector(".guide-dialog").open)) && (await dialogOpen()) && (await xrayOn("#panel-accordion")) && (await page.$eval('#panel-accordion .output-tab:has-text("Explain")', (t) => t.getAttribute("aria-selected"))) === "true");
+  ok("explain: 'Explore it on my block' closes the guide and opens the explanation", (await page.evaluate(() => !document.querySelector(".guide-dialog").open)) && (await dialogOpen()) && (await page.$eval('#panel-accordion .output-tab:text-is("HTML")', (t) => t.getAttribute("aria-selected"))) === "true");
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   await page.click('#tabbar .tab-btn:has-text("Buttons")');
   await page.click("#panel-buttons .guide-btn");
-  ok("explain: blocks without Explain do not offer the button", !(await page.isVisible(".guide-explore")));
+  ok("explain: blocks without an explanation do not offer the button", !(await page.isVisible(".guide-explore")));
   await page.keyboard.press("Escape");
 
   // the visual pilot
   await page.click('#tabbar .tab-btn:has-text("Text around media")');
-  ok("explain: Text around media has an Explain tab", (await tabNames("#panel-image-text-section")).includes("Explain"));
+  ok("explain: Text around media has an explanation", (await page.$$("#panel-image-text-section .explain-panel")).length === 1);
   await page.fill("#panel-image-text-section .media-image-url", "https://example.org/pic.png");
   await page.click("#panel-image-text-section .ql-editor");
   await page.keyboard.type("Some words beside the picture.");
   await page.waitForTimeout(600);
-  await page.click('#panel-image-text-section .output-tab:has-text("Explain")');
+  await openCode("#panel-image-text-section");
   await page.waitForTimeout(400);
-  const D2 = "#explain-dialog-image-text-section";
+  const D2 = "#code-dialog-image-text-section";
   const legend = await page.$$eval(`${D2} .legend-label`, (l) => l.map((x) => x.textContent));
   ok("explain: Text around media explains its parts (wrapper, picture, text, paragraph)", ["The wrapper", "The picture", "Your text", "A paragraph"].every((n) => legend.includes(n)), legend.join(" | "));
   await page.click(`${D2} .explain-code .tk-tag[data-el="1"] >> nth=0`);
@@ -1001,7 +997,6 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("explain: the picture part teaches the float idea", (await page.textContent(`${D2} .explain-what`)).includes("float"));
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
-  await page.click('#panel-image-text-section .output-tab:has-text("HTML")');
 
   // screenshots
   await page.click('#tabbar .tab-btn:has-text("Resource cards")');
@@ -1185,19 +1180,18 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await page.click('.mode-btn[data-view="build"]');
   ok("12 and Build shows it again", await page.isVisible("#tour-btn"));
 
-  // the one Copy button follows the tab: the same large header button for HTML, CSS and JS, hidden on Explain
-  const headCopyOf = (panel) => page.evaluate((sel) => { const b = document.querySelector(sel + " .head-copy"); return { text: b.textContent, shown: b.offsetParent !== null }; }, panel);
+  // the one Copy button in the lightbox follows the tab: HTML, contents list, CSS and JS each get their own
   await page.click('#tabbar .tab-btn:has-text("Accordion")');
-  const accordionTabs = await page.$$eval("#panel-accordion .output-tab", (t) => t.map((x) => x.textContent));
-  for (const name of accordionTabs) {
+  await openCode("#panel-accordion");
+  for (const name of await page.$$eval("#panel-accordion .output-tab", (t) => t.map((x) => x.textContent))) {
     await page.click(`#panel-accordion .output-tab:text-is("${name}")`);
-    if (name === "Explain") { await page.keyboard.press("Escape"); await page.waitForTimeout(250); } // that tab opens the lightbox: close it to carry on
     const h = await headCopyOf("#panel-accordion");
-    const expected = name === "Explain" ? null : name === "Contents list" ? "Copy contents list" : "Copy " + name;
-    ok(`12b accordion ${name} tab: ${expected ? "header button reads " + expected : "no copy button"}`, expected ? h.shown && h.text === expected : !h.shown, JSON.stringify(h));
+    const expected = name === "Contents list" ? "Copy contents list" : "Copy " + name;
+    ok(`12b accordion ${name} tab: header button reads ${expected}`, h.shown && h.text === expected, JSON.stringify(h));
   }
-  ok("12b no small inline Copy buttons are left in the code card, and the CSS tab exists", (await page.$$("#panel-accordion .output-wrap .copy-btn")).length === 0 && accordionTabs.includes("CSS"));
+  ok("12b no small inline Copy buttons are left in the code box", (await page.$$("#panel-accordion .output-wrap .copy-btn")).length === 0);
   await page.click('#panel-accordion .output-tab:text-is("HTML")');
+  await closeCode("#panel-accordion");
 
   // 13. developer mode: Upgrade and Validate are hidden unless ?dev has been used
   const modesOf = (p) => p.$$eval(".mode-btn", (b) => b.map((x) => x.dataset.view));
@@ -1362,6 +1356,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   {
     // the "Contents list" tab and the narrow-screen preview note read as plain words
     const w = await fresh(SEED);
+    await w.p.click("#panel-section .get-code-btn");
     await w.p.click('#panel-section .output-tab:has-text("Contents list")');
     const heading = await w.p.textContent("#panel-section .output-body:not([hidden]) .output-heading");
     ok("14 the Section contents tab heading shows real brackets, not &lt;", heading.includes('<nav id="table-of-contents">') && !heading.includes("&lt;"), heading);
@@ -1428,17 +1423,23 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     }
   }
 
-  // 17. measuring stick for the code box (Phase 0): how tall is it at common laptop sizes? Reported, not judged yet.
-  for (const [vw, vh] of [[1280, 650], [1100, 700], [980, 625]]) {
+  // 17. laptop-sized windows: the preview gets real room, Copy HTML and Get code are in reach, and the code in the lightbox is readable
+  // (the old code box was squeezed to 20px tall at 1280x650 and 1100x700)
+  for (const [vw, vh] of [[1280, 650], [1100, 700]]) {
     const c = await browser.newContext({ viewport: { width: vw, height: vh } });
     await stubCdn(c);
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
     const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (laptop " + vw + "): " + e.message));
     await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
     await p.click('#tabbar .tab-btn:has-text("Section")');
-    const m = await p.evaluate(() => { const t = document.querySelector("#panel-section .output-body:not([hidden]) textarea"); const r = t.getBoundingClientRect(); const f = document.querySelector("#panel-section .panel-form input, #panel-section .panel-form textarea"); return { code: Math.round(r.height), top: Math.round(r.top), formFirstFieldTop: Math.round(f.getBoundingClientRect().top), vh: innerHeight }; });
-    console.log(`MEASURE ${vw}x${vh}: code box ${m.code}px tall; first form field at y=${m.formFirstFieldTop}`);
-    ok(`17 ${vw}x${vh}: measured the code box`, m.code >= 0);
+    await p.fill("#panel-section .text-field-input", "Laptop check");
+    const m = await p.evaluate(() => { const r = (s) => document.querySelector("#panel-section " + s).getBoundingClientRect(); return { stage: Math.round(r(".preview-stage").height), copyBottom: Math.round(r(".copy-html-btn").bottom), codeBottom: Math.round(r(".get-code-btn").bottom), vh: innerHeight }; });
+    ok(`17 ${vw}x${vh}: the preview is tall enough to use`, m.stage >= 250, JSON.stringify(m));
+    ok(`17 ${vw}x${vh}: Copy HTML and Get code are on screen without scrolling`, m.copyBottom <= m.vh && m.codeBottom <= m.vh, JSON.stringify(m));
+    await p.click("#panel-section .get-code-btn");
+    const box = await p.evaluate(() => Math.round(document.querySelector("#panel-section .output-body:not([hidden]) textarea").getBoundingClientRect().height));
+    ok(`17 ${vw}x${vh}: the code in the lightbox is a readable height`, box >= 250, box + "px");
     await c.close();
   }
 
