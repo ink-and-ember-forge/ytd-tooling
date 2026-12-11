@@ -1,38 +1,36 @@
-/* Side pane cards: live preview and generated code. Together they fill the pane's height
-   (preview a little taller than the code), so neither needs scrolling to reach. */
-.preview-card,
-.output-card {
+/* Side pane: the live preview card fills it. The code is in the Get code lightbox (styles/explain.css). */
+.preview-card {
   background: #fff;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 0.7rem 1rem 0.9rem;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  flex: 1 1 0;
+  min-height: 240px;
 }
-.preview-card { flex: 1.5 1 0; min-height: 240px; }
-.output-card { flex: 1 1 0; min-height: 200px; }
 
-/* Collapsed code card: just its header (with Copy HTML) so the preview gets the pane. */
-.output-card.is-collapsed { flex: none; min-height: 0; padding-bottom: 0.7rem; }
-.output-card.is-collapsed .card-head { margin-bottom: 0; }
-.output-card.is-collapsed .output-tabs,
-.output-card.is-collapsed .output-bodies,
-.output-card.is-collapsed .output-warning { display: none; }
-
-.head-copy { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
-.collapse-btn {
+/* The two code buttons in the preview's header. */
+.card-tools .copy-html-btn { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
+.get-code-btn {
   font-family: inherit;
   cursor: pointer;
-  border: 1px solid var(--line);
+  border: 1px solid var(--accent);
   background: #fff;
   color: var(--accent);
-  font-size: 0.9rem;
-  line-height: 1;
-  padding: 0.3rem 0.55rem;
+  font-weight: 600;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.65rem;
   border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
-.collapse-btn:hover { background: var(--light-grey); }
+.get-code-btn:hover { background: var(--accent); color: #fff; }
+.code-badge { font-size: 0.68rem; font-weight: 700; background: #e6f4f1; color: #00695c; border-radius: 999px; padding: 0.05rem 0.45rem; }
+.code-badge[hidden] { display: none; }
+.get-code-btn:hover .code-badge { background: #fff; }
+.head-copy { padding: 0.3rem 0.7rem; font-size: 0.78rem; }
 
 .card-head {
   display: flex;
@@ -151,6 +149,7 @@
 .output-wrap { position: relative; flex: 1; min-height: 0; }
 .output-wrap textarea { height: 100%; resize: none; }
 .output-warning {
+  flex: none;
   margin: 0 0 0.6rem;
   padding: 0.6rem 0.8rem;
   border-radius: 6px;
@@ -165,8 +164,5 @@
 /* Stacked layout (narrow windows): the page scrolls, so give each card a fixed height. */
 @media (max-width: 1000px) {
   .preview-card { flex: none; }
-  .output-card { flex: none; }
   .preview-stage { flex: none; height: 420px; }
-  .output-wrap { flex: none; }
-  .output-wrap textarea { height: 220px; }
 }

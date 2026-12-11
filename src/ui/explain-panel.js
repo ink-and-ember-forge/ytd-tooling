@@ -1,15 +1,13 @@
 // The Explain tab: the block's own generated code, annotated.
 //
-// CLICK a part (in the code, on a numbered chip in the preview, or in the list of parts) to select it:
+// CLICK a part (in the code, or in the list of parts) to select it:
 // the card then explains it, and it stays selected until you click another part, click it again, or
-// use "See all parts". HOVER only previews what a click would pick: a light dashed outline in the code and
-// in the preview, and a hint. It never changes the explanation, so you can move to the card, scroll
+// use "See all parts". HOVER only previews what a click would pick: a light dashed outline in the code and a hint. It never changes the explanation, so you can move to the card, scroll
 // it and open its folds. Clicking an attribute explains it and lights up every identical value (so
 // "these two names must match" is something you SEE).
 //
-// The explainer lives in a lightbox (code on the left, explanation on the right, each scrolling on its
-// own), never in the side pane: openLarge() shows it. The Explain tab opens it, and so does a click on a
-// numbered chip in the preview.
+// The explainer has no window of its own: `el` is placed by the Get code lightbox (code-dialog.js), on the HTML
+// tab, with the code on the left and the explanation on the right, each scrolling on its own.
 //
 // Works from three things: the generated HTML, the block's explain.json, and code-map.js.
 import { analyse, attributeNote } from "../explain/engine.js";
@@ -32,10 +30,10 @@ function richText(text) {
 const DEFAULT_INTRO = "This is the code for your block, exactly as you will paste it. Click any part to read what it does. Hovering over a part shows what a click would pick.";
 const DEFAULT_HINT = "Click a part of the code to read about it.";
 
-export function createExplainPanel(block, { onHighlight } = {}) {
+export function createExplainPanel(block) {
   const explain = block.explain;
   const el = document.createElement("div");
-  el.className = "explain-panel";
+  el.className = "explain-panel is-large";
   el.innerHTML = `
     <div class="explain-bar">
       <p class="explain-hint"></p>
@@ -232,14 +230,10 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     else hintEl.textContent = selected >= 0 ? "Click another part to read about it." : DEFAULT_HINT;
   }
 
-  // Tells the preview which part is selected and which is hovered (it draws them differently too).
-  const notify = () => { if (onHighlight) onHighlight(selected >= 0 ? selected : null, hovered >= 0 ? hovered : null); };
-
   function refresh(reveal) {
     paint();
     renderCard();
     updateHint();
-    notify();
     if (reveal && selected >= 0 && analysis) {
       const first = spans[analysis.map.elements[selected].open];
       if (first && first[0]) first[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -252,7 +246,6 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     hoveredAttr = hovered >= 0 ? attr : null;
     paint();
     updateHint();
-    notify();
   }
 
   const sameAttr = (a, b) => !!a && !!b && a.name === b.name && a.value === b.value;
@@ -306,43 +299,10 @@ export function createExplainPanel(block, { onHighlight } = {}) {
     const { index } = target(e);
     if (index !== null) select(index, attrAt(e.target, index));
   });
-  // ---- the lightbox: the explainer's only home -------------------------------------------
-  el.classList.add("is-large");
-  const dialog = document.createElement("dialog");
-  dialog.id = "explain-dialog-" + block.id;
-  dialog.className = "explain-dialog";
-  const titleId = "explain-dialog-title-" + block.id;
-  dialog.setAttribute("aria-labelledby", titleId);
-  dialog.innerHTML = `
-    <div class="explain-dialog-card">
-      <header class="explain-dialog-head">
-        <h2 id="${titleId}"></h2>
-        <button type="button" class="explain-dialog-close" aria-label="Close">×</button>
-      </header>
-      <div class="explain-dialog-body"></div>
-    </div>`;
-  dialog.querySelector("h2").textContent = "Explain: " + (block.tabLabel || block.label);
-  dialog.querySelector(".explain-dialog-body").appendChild(el);
-  dialog.querySelector(".explain-dialog-close").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // a click on the backdrop
-  dialog.addEventListener("close", () => hover(-1)); // the pointer has gone: nothing is hovered any more
-  document.body.appendChild(dialog);
-
-  function openLarge() {
-    if (dialog.open) return;
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", ""); // very old browsers: shown, but not modal
-    codeEl.focus({ preventScroll: true }); // so the arrow keys and Page Down scroll the code
-    if (selected >= 0 && analysis) {
-      const first = spans[analysis.map.elements[selected].open];
-      if (first && first[0]) first[0].scrollIntoView({ block: "center" });
-    }
-  }
-
   // ---- public ---------------------------------------------------------------
   return {
     el,
-    // Rebuild for new HTML. Returns the model the preview's X-ray needs.
+    // Rebuild for new HTML.
     update(html) {
       analysis = analyse(html, explain);
       if (!analysis || selected >= analysis.map.elements.length) selected = -1;
@@ -353,11 +313,9 @@ export function createExplainPanel(block, { onHighlight } = {}) {
       paint();
       renderCard();
       updateHint();
-      notify();
-      return analysis ? { partOf: analysis.partOf, labels: explain.parts.map((p) => p.label) } : null;
     },
-    hover: (index) => hover(index),   // from the preview's X-ray (null: the pointer left)
-    select: (index) => select(index), // from a click on a numbered chip in the preview
-    openLarge,
+    // The lightbox calls this when it opens, so the arrow keys and Page Down scroll the code.
+    focusCode() { codeEl.focus({ preventScroll: true }); },
+    clearHover() { hover(-1); },
   };
 }
