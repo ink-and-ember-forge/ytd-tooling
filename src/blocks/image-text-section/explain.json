@@ -75,5 +75,59 @@
     "src": "The web address of the picture or video. This is the address you typed in.",
     "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it.",
     "class": "A label that says what kind of thing this is, so the style code knows how to make it look right. `media-large` is the “Large” picture option."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.image-text-section > img, \\.image-text-section > iframe$",
+      "label": "The picture or video",
+      "what": "Floats the picture or video to the right so the text wraps around it, with rounded corners and space on its left and underneath.",
+      "how": "`float: right` is what lets the text flow round it. `max-width: 275px` stops it growing too wide."
+    },
+    {
+      "match": "^\\.image-text-section > iframe$",
+      "label": "A video's shape",
+      "what": "Keeps a video in a wide 16 by 9 shape and removes the border the browser adds."
+    },
+    {
+      "match": "^\\.image-text-section > img\\.media-large$",
+      "label": "A larger picture",
+      "what": "If you chose a large picture, it is allowed to be wider, up to 45% of the width."
+    },
+    {
+      "match": "^\\.image-text-section > div$",
+      "label": "The text",
+      "what": "Lets the text shrink to fit next to the picture instead of pushing past the edge."
+    },
+    {
+      "match": "^\\.image-text-section::after$",
+      "label": "Ending the wrap",
+      "what": "Adds an invisible bar at the end, so the next block on the page starts below the picture and not beside it.",
+      "how": "`clear: both` tells the page to wait until the floated picture has finished."
+    },
+    {
+      "match": "^\\.image-text-section h3$",
+      "label": "The heading",
+      "what": "Colours the heading with your theme's main colour and sets its size and weight."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.image-text-section$",
+      "label": "The section on a phone",
+      "what": "Removes the space above the section on a narrow screen."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.image-text-section > img, \\.image-text-section > iframe$",
+      "label": "The picture or video on a phone",
+      "what": "On a narrow screen the picture or video stops floating. It goes above the text, full width and centred."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.image-text-section > img$",
+      "label": "A phone picture's shape",
+      "what": "Crops the picture to a wide shape, keeping the top of it, so a tall picture does not fill the whole screen."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.image-text-section > img\\.media-large$",
+      "label": "A large picture on a phone",
+      "what": "A large picture keeps floating to the right on a phone, but smaller, so the text still wraps around it."
+    }
+  ]
 }

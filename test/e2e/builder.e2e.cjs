@@ -854,9 +854,9 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const D = "#code-dialog-accordion";
   const dialogOpen = (sel = D) => page.evaluate((s) => { const d = document.querySelector(s); return d.open && d.matches(":modal"); }, sel);
   await page.click('#tabbar .tab-btn:has-text("Buttons")');
-  ok("explain: every block has an explanation, Buttons included", (await page.$$("#panel-buttons .explain-panel")).length === 1);
+  ok("explain: every block has an explanation, Buttons included", (await page.$$("#panel-buttons #out-buttons-html .explain-panel")).length === 1);
   await page.click('#tabbar .tab-btn:has-text("Accordion")');
-  ok("explain: the Accordion has an explanation", (await page.$$("#panel-accordion .explain-panel")).length === 1);
+  ok("explain: the Accordion has an explanation", (await page.$$("#panel-accordion #out-accordion-html .explain-panel")).length === 1);
   ok("explain: there is no X-ray button any more", (await page.$$(".xray-btn")).length === 0);
   await page.fill("#panel-accordion .text-field-input", "Demo group");
   const arows = await page.$$("#panel-accordion .bullet-row input");
@@ -926,7 +926,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   // the list of parts
   await page.click(`${D} .explain-unpin`);
   ok("explain: 'See all parts' goes back to the overview", (await page.isVisible(`${D} .explain-legend`)) && !(await page.isVisible(`${D} .explain-unpin`)));
-  ok("explain: the overview lists every part, numbered", (await count(".legend-item")) === 7);
+  ok("explain: the overview lists every part, numbered", (await count("#out-accordion-html .legend-item")) === 7);
   await page.hover(`${D} .legend-item >> nth=2`);
   ok("explain: hovering a part in the list previews it in the code, without explaining it", (await count(".is-over-tag")) >= 2 && (await labelNow()) === "(overview)");
   await page.click(`${D} .legend-item >> nth=2`);
@@ -948,7 +948,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const accordionTabs = await page.$$eval("#panel-accordion .output-tab", (t) => t.map((x) => x.textContent));
   ok("explain: the Accordion's tabs are HTML and CSS (the explanation is on the HTML tab)", accordionTabs.join(",") === "HTML,CSS", accordionTabs.join(","));
   await page.click('#panel-accordion .output-tab:text-is("CSS")');
-  ok("explain: the CSS tab shows plain code, and Copy says Copy CSS", (await page.isVisible("#panel-accordion .output-body:not([hidden]) textarea")) && (await headCopyOf("#panel-accordion")).text === "Copy CSS");
+  ok("explain: the CSS tab explains the style code too, and Copy says Copy CSS", (await page.isVisible("#panel-accordion #out-accordion-css .explain-code")) && (await headCopyOf("#panel-accordion")).text === "Copy CSS");
   await page.click('#panel-accordion .output-tab:text-is("HTML")');
   ok("explain: back on HTML the explanation shows again, and Copy says Copy HTML", (await page.isVisible(`${D} .explain-code`)) && (await headCopyOf("#panel-accordion")).text === "Copy HTML");
 
@@ -982,7 +982,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
 
   // the visual pilot
   await page.click('#tabbar .tab-btn:has-text("Text around media")');
-  ok("explain: Text around media has an explanation", (await page.$$("#panel-image-text-section .explain-panel")).length === 1);
+  ok("explain: Text around media has an explanation", (await page.$$("#panel-image-text-section #out-image-text-section-html .explain-panel")).length === 1);
   await page.fill("#panel-image-text-section .media-image-url", "https://example.org/pic.png");
   await page.click("#panel-image-text-section .ql-editor");
   await page.keyboard.type("Some words beside the picture.");
@@ -1533,6 +1533,47 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     ok("19 an empty preview says what to do, outside the page it previews", /Nothing to show yet/.test(empty) && empty.indexOf("Nothing to show yet") > empty.indexOf("</div>"));
     await p.click('.mode-btn[data-view="changelog"]');
     ok("19 What's changed shows the latest releases and folds the older ones away", (await p.$$(".release")).length > 3 && (await p.$$eval(".view .release", (r) => r.filter((x) => !x.closest("details")).length)) === 3 && !(await p.$eval(".release-older", (d) => d.open)));
+    await c.close();
+  }
+
+  // 20. the CSS and JS explanations: the same way as the HTML one, with links between them
+  {
+    const c = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await stubCdn(c);
+    await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })]);
+    const p = await c.newPage();
+    p.on("pageerror", (e) => errors.push("pageerror (css/js explain): " + e.message));
+    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.click('#tabbar .tab-btn:has-text("Accordion")');
+    await p.fill("#panel-accordion .text-field-input", "Demo group");
+    const rows = await p.$$("#panel-accordion .bullet-row input");
+    await rows[0].fill("Getting started");
+    await rows[1].fill("Staying safe");
+    await p.waitForTimeout(500);
+    await p.click("#panel-accordion .get-code-btn");
+    await p.click('#code-dialog-accordion .output-tab:text-is("CSS")');
+    const CSSB = "#out-accordion-css";
+    ok("20 the CSS tab shows the style code with its explanation beside it", (await p.isVisible(`${CSSB} .explain-code`)) && (await p.isVisible(`${CSSB} .explain-card`)));
+    const shown = await p.$eval(`${CSSB} .explain-code`, (e) => e.textContent.replace(/\s+/g, " "));
+    ok("20 the code shown is the real CSS, with nothing lost", shown.includes("transform: rotate(90deg)") && shown.includes("padding: 1rem 0;") && (await p.$eval(`${CSSB} textarea`, (t) => t.value)).includes(".accordion-button"));
+    await p.hover(`${CSSB} .explain-code .tk-plain[data-chunk="8"] >> nth=0`);
+    ok("20 hovering a rule only previews it (the card does not change)", /Click to read about/.test(await p.textContent(`${CSSB} .explain-hint`)) && (await p.$$(`${CSSB} .explain-code .is-over-range`)).length > 0 && !(await p.isVisible(`${CSSB} .explain-label`)));
+    await p.click(`${CSSB} .explain-code .tk-plain[data-chunk="8"] >> nth=0`);
+    ok("20 clicking a rule explains it, and says what it styles", (await p.textContent(`${CSSB} .explain-label`)) === "The arrow" && /accordion-button::before/.test(await p.textContent(`${CSSB} .explain-tag`)) && (await p.textContent(`${CSSB} .explain-attr`)).includes("The title you click"));
+    await p.click(`${CSSB} .explain-attr .legend-item`);
+    ok("20 picking a part it styles jumps to that part on the HTML tab", (await p.$eval('#code-dialog-accordion .output-tab[aria-selected="true"]', (t) => t.textContent)) === "HTML" && (await p.textContent("#out-accordion-html .explain-label")) === "The title you click");
+    await p.click('#code-dialog-accordion .output-tab:text-is("CSS")');
+    await p.click(`${CSSB} .explain-code .tk-plain[data-chunk="8"] >> nth=0`);
+    ok("20 clicking it again lets go", !(await p.isVisible(`${CSSB} .explain-label`)));
+    await p.keyboard.press("Escape");
+    ok("20 a block with no JS has no JS tab", (await p.$$('#code-dialog-accordion .output-tab:text-is("JS")')).length === 0);
+    await p.click('#tabbar .tab-btn:has-text("Icon panels")');
+    await p.click("#panel-icon-toggle .get-code-btn");
+    await p.click('#code-dialog-icon-toggle .output-tab:text-is("JS")');
+    const JSB = "#out-icon-toggle-js";
+    await p.click(`${JSB} .explain-code .tk-plain[data-chunk="1"] >> nth=0`);
+    ok("20 the JS tab explains each function", (await p.textContent(`${JSB} .explain-label`)) === "Opening a panel with the keyboard" && /openAccordionKey/.test(await p.textContent(`${JSB} .explain-tag`)));
+    ok("20 Copy JS still copies the real code", (await p.textContent("#code-dialog-icon-toggle .head-copy")) === "Copy JS" && (await p.$eval(`${JSB} textarea`, (t) => t.value)).includes("function openAccordion("));
     await c.close();
   }
 

@@ -75,6 +75,12 @@ function textsOf(block) {
       add(`Explain "${p.label}" how`, proseOfText(p.how));
       add(`Explain "${p.label}" deep`, proseOfText(p.deep), "deep");
     });
+    for (const kind of ["css", "js"]) (block.explain[kind] || []).forEach((p) => {
+      add(`Explain ${kind} "${p.label}" label`, p.label, "label");
+      add(`Explain ${kind} "${p.label}" what`, proseOfText(p.what));
+      add(`Explain ${kind} "${p.label}" how`, proseOfText(p.how));
+      add(`Explain ${kind} "${p.label}" deep`, proseOfText(p.deep), "deep");
+    });
     Object.entries(block.explain.attributes || {}).forEach(([k, v]) => add(`Explain attribute ${k}`, proseOfText(v)));
   }
   return out;

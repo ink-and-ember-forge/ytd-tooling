@@ -4,7 +4,7 @@
 // and has its own Copy button in the header (there is deliberately no "copy everything": the pieces are
 // pasted in different places, so one combined blob would be wrong everywhere).
 //
-// When the block has an explain.json, the HTML tab shows the annotated code with the explanation beside it
+// When the block has an explain.json, the HTML, CSS and JS tabs show the annotated code with the explanation beside it
 // (explain-panel.js builds that; we only place it). Without one, the HTML tab is the plain code, full width.
 //
 // The dialog is added inside the block's own panel, so everything about one block stays together.
@@ -12,8 +12,10 @@ import { initTabs } from "./tabs.js";
 import { copyToClipboard } from "../lib/dom.js";
 import { toast } from "./toast.js";
 
-// `explain` (optional): the explain panel; its `el` goes on the HTML tab.
-export function createCodeDialog(block, { explain } = {}) {
+// `explain` (optional): the HTML explain panel; its `el` goes on the HTML tab.
+// `explainCss`, `explainJs` (optional): the same for the CSS and JS tabs.
+export function createCodeDialog(block, { explain, explainCss, explainJs } = {}) {
+  const panels = { html: explain, css: explainCss, js: explainJs };
   const name = block.tabLabel || block.label;
   const outputs = [
     { key: "html", tab: "HTML", copy: "Copy HTML", heading: block.htmlOutputLabel || "Code for this block. Paste it into the main part of your page (.content-body)." },
@@ -68,7 +70,7 @@ export function createCodeDialog(block, { explain } = {}) {
     const body = document.createElement("div");
     body.className = "output-body";
     body.id = `out-${block.id}-${o.key}`;
-    const explained = o.key === "html" && explain;
+    const explained = panels[o.key];
     body.innerHTML = `
       <p class="output-heading"></p>
       <div class="output-wrap"><textarea rows="8" readonly spellcheck="false"></textarea></div>
@@ -81,7 +83,7 @@ export function createCodeDialog(block, { explain } = {}) {
       // The annotated code replaces the plain box. The box stays (hidden) so Copy has the exact text.
       body.classList.add("output-body--explain");
       body.querySelector(".output-wrap").hidden = true;
-      body.insertBefore(explain.el, body.querySelector(".output-wrap"));
+      body.insertBefore(explained.el, body.querySelector(".output-wrap"));
     }
     bodies.appendChild(body);
     areas[o.key] = area;
@@ -95,6 +97,7 @@ export function createCodeDialog(block, { explain } = {}) {
   const tabsApi = initTabs({ tabs, panelFor: (t) => t._body, onSelect: (t) => {
     current = outputs.find((o) => o.key === t._key);
     headCopy.dataset.copyLabel = headCopy.textContent = current.copy;
+    if (dialog.open && panels[current.key]) panels[current.key].focusCode(); // so the arrow keys scroll the code
   } });
 
   async function copyText(text, label, button) {
@@ -109,7 +112,7 @@ export function createCodeDialog(block, { explain } = {}) {
 
   dialog.querySelector(".code-dialog-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // a click on the backdrop
-  dialog.addEventListener("close", () => explain && explain.clearHover()); // the pointer has gone: nothing is hovered any more
+  dialog.addEventListener("close", () => Object.values(panels).forEach((p) => p && p.clearHover())); // the pointer has gone: nothing is hovered any more
 
   return {
     el: dialog,
@@ -120,7 +123,7 @@ export function createCodeDialog(block, { explain } = {}) {
       if (dialog.open) return;
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", ""); // very old browsers: shown, but not modal
-      if (explain && current.key === "html") explain.focusCode(); // so the arrow keys and Page Down scroll the code
+      if (panels[current.key]) panels[current.key].focusCode(); // so the arrow keys and Page Down scroll the code
     },
     // The Copy HTML button on the main page.
     copyHtml(button) { return copyText(areas.html.value, "HTML", button); },
@@ -131,6 +134,7 @@ export function createCodeDialog(block, { explain } = {}) {
       if (areas.secondary) areas.secondary.value = secondary;
       if (areas.css) areas.css.value = block.css;
       if (areas.js) areas.js.value = block.js;
+      if (explainCss) explainCss.update(html);
     },
   };
 }

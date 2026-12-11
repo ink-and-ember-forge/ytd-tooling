@@ -73,5 +73,68 @@
   "attributes": {
     "src": "The web address of the picture or video. This is the address you typed in.",
     "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.flex-section$",
+      "label": "The two columns",
+      "what": "Puts the two columns side by side, centred up and down, with a wide gap between them.",
+      "how": "`display: flex` puts the children side by side."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.flex-section$",
+      "label": "The columns on a phone",
+      "what": "On a narrow screen the columns stack, one above the other."
+    },
+    {
+      "match": "^\\.text-content$",
+      "label": "The text column",
+      "what": "Gives the text column an equal share of the width, and lets it shrink so long words cannot push it wide."
+    },
+    {
+      "match": "^\\.video-content$",
+      "label": "The second column",
+      "what": "Gives the second column an equal share too, with its content pushed to the right."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.video-content$",
+      "label": "The second column on a phone",
+      "what": "On a narrow screen the second column goes first, centred, above the text."
+    },
+    {
+      "match": "^\\.video-content img$",
+      "label": "A picture in the second column",
+      "what": "Sets the picture's width, with rounded corners."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.video-content img$",
+      "label": "That picture on a phone",
+      "what": "Crops it to a wide shape and lets it fill the width."
+    },
+    {
+      "match": "^\\.video-content iframe$",
+      "label": "A video in the second column",
+      "what": "Fills the column in a wide 16 by 9 shape, with rounded corners and no border."
+    },
+    {
+      "match": "^\\.flex-section \\.video-content:has\\(> \\.buttons\\)$",
+      "label": "A column of buttons",
+      "what": "If the second column holds a Buttons block, the column gets a fixed width and starts level with the text."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.flex-section \\.video-content:has\\(> \\.buttons\\)$",
+      "label": "A column of buttons on a phone",
+      "what": "On a narrow screen the buttons come after the text and fill the width."
+    },
+    {
+      "match": "^\\.flex-section \\.video-content:has\\(> \\.buttons\\) > \\.buttons$",
+      "label": "The buttons in that column",
+      "what": "Gives the buttons a fixed width, so they are the same width in every group of this kind."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.flex-section \\.video-content:has\\(> \\.buttons\\) > \\.buttons$",
+      "label": "The buttons in that column on a phone",
+      "what": "On a narrow screen the buttons use the full width."
+    }
+  ]
 }

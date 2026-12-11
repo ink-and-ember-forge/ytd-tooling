@@ -67,5 +67,102 @@
   ],
   "attributes": {
     "aria-label": "A name for screen readers. A link with no words inside it needs one, or a screen reader says nothing useful. For a link that opens a new tab, it also says so."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.nav-cards-grid$",
+      "label": "The row of cards",
+      "what": "Lays the cards out in a grid of three equal columns, with a space between them.",
+      "how": "`display: grid` turns the box into a grid. `grid-template-columns: repeat(3, 1fr)` makes three columns of equal width. `gap` is the space between the cards."
+    },
+    {
+      "match": "^\\.nav-cards-grid\\.nav-cards-grid--numbered$",
+      "label": "The row of numbered cards",
+      "what": "Numbered cards are narrower, so as many as will fit go on each line, and the line is centred.",
+      "how": "`repeat(auto-fit, minmax(185px, 210px))` means: make as many columns as fit, each between 185 and 210 pixels wide."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.nav-cards-grid",
+      "label": "The cards on a phone",
+      "what": "On a narrow screen the cards stack into a single column, one under another.",
+      "how": "The `@media (max-width: 768px)` line means “only when the screen is 768 pixels wide or less”. Inside it, `grid-template-columns: 1fr` makes one column."
+    },
+    {
+      "match": "^@supports",
+      "label": "Lining up the buttons in a row",
+      "what": "Where the browser can do it, every card in a row shares the same rows for icon, text and button. The buttons then sit level with each other.",
+      "how": "`@supports` means “only if the browser understands this”. Browsers that do not still work: their buttons sit at the bottom of each card instead.",
+      "deep": "`subgrid` lets a card use the rows of the grid it sits in, so three cards with different amounts of text still line up row by row."
+    },
+    {
+      "match": "^\\.nav-card$",
+      "label": "One card",
+      "what": "The coloured box for one card. It has a background colour, a thick line along the top, rounded bottom corners and space inside.",
+      "how": "The colours come from your theme (`var(--primary-colour)` and `var(--secondary-colour)`), so the card changes with “Building for” at the top of the builder."
+    },
+    {
+      "match": "^\\.nav-card \\.nav-card__icon$",
+      "label": "The round icon",
+      "what": "A coloured circle that holds the icon, centred above the text."
+    },
+    {
+      "match": "^\\.nav-card \\.nav-card__icon img$",
+      "label": "The icon picture",
+      "what": "Sets the icon to the same small size in every card."
+    },
+    {
+      "match": "^\\.nav-card p$",
+      "label": "The description",
+      "what": "The card's text: its spacing underneath, its colour and a slightly heavier weight."
+    },
+    {
+      "match": "^\\.nav-card \\.nav-card__button$",
+      "label": "The button",
+      "what": "Turns the link into a wide coloured button with rounded corners, pushed to the bottom of the card.",
+      "how": "`margin-top: auto` pushes the button down so it sits at the bottom, however much text there is. `!important` makes sure the page's own link colours do not win."
+    },
+    {
+      "match": "^\\.nav-card \\.nav-card__button:hover$",
+      "label": "The button when the mouse is over it",
+      "what": "The button gets a little darker when the mouse is over it.",
+      "how": "`color-mix(...)` blends your theme colour with 15% black."
+    },
+    {
+      "match": "^\\.nav-card:has\\(",
+      "label": "The ring for keyboard users",
+      "what": "When someone tabs to a numbered card, a ring appears round the whole card, so they can see where they are.",
+      "how": "In a numbered card the whole card is the link. `:has(...)` lets the card notice that the link inside it has keyboard focus."
+    },
+    {
+      "match": "^\\.nav-card\\.nav-card--numbered$",
+      "label": "One numbered card",
+      "what": "A numbered card is narrower, has less space inside, and lifts when the mouse is over it. The whole card is clickable.",
+      "how": "`cursor: pointer` shows the hand. `transition` makes the lift smooth instead of sudden."
+    },
+    {
+      "match": "^\\.nav-card\\.nav-card--numbered:hover$",
+      "label": "A numbered card when the mouse is over it",
+      "what": "The card moves up a few pixels and gets a soft shadow."
+    },
+    {
+      "match": "^\\.nav-card\\.nav-card--numbered h3$",
+      "label": "The numbered heading",
+      "what": "The heading text on a numbered card: size, weight and colour."
+    },
+    {
+      "match": "^\\.nav-card\\.nav-card--numbered \\.nav-card__number$",
+      "label": "The number",
+      "what": "Colours the number at the start of the heading with your theme's main colour."
+    },
+    {
+      "match": "^\\.nav-card\\.nav-card--numbered \\.nav-card__icon-plain",
+      "label": "The picture under a numbered card",
+      "what": "The picture sits at the bottom of the card, with some space above it, at a set size."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.nav-card\\.nav-card--numbered",
+      "label": "Numbered cards on a phone",
+      "what": "On a narrow screen each numbered card becomes a row: the heading on the left and the picture on the right."
+    }
+  ]
 }

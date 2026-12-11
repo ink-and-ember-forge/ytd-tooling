@@ -55,6 +55,24 @@ The explanation (on the HTML tab of Get code) shows the block's real generated c
 - Layers: `what` is always shown; `how` ("How it's built") and `deep` ("Extra detail for developers") sit in folds. Write `what` for a complete beginner, in the plain style of [STYLEGUIDE.md](STYLEGUIDE.md).
 - Attributes: common ones (`class`, `id`, `href`, `src`, `alt`, `aria-*`, `data-bs-*`...) are already explained in `src/explain/glossary.json`. Add to your own `attributes` only for ones specific to your block, or to override the glossary.
 - **Tests keep it honest** (`test/explain.test.js`): every element your block can output must belong to a part, no selector may be stale, and every attribute needs a note. If you change a block's HTML and a test complains, update the `explain.json`.
+### Explaining the CSS and JS
+
+If the block has `block.css` or `block.js`, add `"css"` and `"js"` lists to the same file. A part here has a `match` (a regular expression) instead of a `selector`, and the same `label`, `what`, `how` and `deep`:
+
+```json
+"css": [
+  { "match": "^\\.my-block$", "label": "The block", "what": "Adds space above and below." },
+  { "match": "^@media \\(max-width: 768px\\) \\| \\.my-block$", "label": "The block on a phone", "what": "..." }
+],
+"js": [
+  { "match": "^openMyBlock$", "label": "Opening it", "what": "..." }
+]
+```
+
+- For CSS, `match` is tested against each rule's **full selector with the nesting worked out**, with its `@media` or `@supports` line in front and a bar after it: `.accordion .accordion-button:hover .accordion-button-text`, or `@media (max-width: 768px) | .nav-cards-grid`. The first part that matches wins. Run `node -e` on `splitCSS` and `ruleKey` from `src/lib/code-chunks.js` to see the exact text for your rule.
+- For JS, `match` is tested against each top-level function's **name**.
+- A rule's card also lists which parts of the block's HTML it styles (worked out from the real HTML), and each is a button that jumps to it on the HTML tab. You write nothing for that.
+- The tests fail if a rule that sets anything, or any function, has no part, and if a part matches nothing.
 - The wording is partly checked by `test/styleguide.test.js` (banned words, code names, sentence length). The rest is for you: read it aloud as a beginner would.
 
 ## Colours

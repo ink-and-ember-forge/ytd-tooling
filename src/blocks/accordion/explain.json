@@ -56,5 +56,72 @@
     "aria-expanded": "Tells screen readers whether the box is open. Bootstrap changes it for you on each click.",
     "aria-controls": "Tells screen readers which box this button controls.",
     "aria-labelledby": "Tells screen readers that this box is described by its heading."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.accordion$",
+      "label": "The whole accordion",
+      "what": "Adds space above and below the whole accordion."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-header$",
+      "label": "The heading",
+      "what": "Removes the heading's usual space, so the titles sit close together."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-item$",
+      "label": "One item",
+      "what": "Removes the border Bootstrap draws round each item, so the items look like plain links.",
+      "how": "`!important` makes this win over Bootstrap's own border."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button$",
+      "label": "The title you click",
+      "what": "Makes the button look like a plain bold link: your theme's colour, no background and no box shadow.",
+      "how": "Bootstrap gives the button a grey box and padding. These lines undo that, and `!important` makes sure ours win."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button \\.accordion-button-text$",
+      "label": "The title text",
+      "what": "Underlines the title, so it looks like a link."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button:hover \\.accordion-button-text$",
+      "label": "The title when the mouse is over it",
+      "what": "Takes the underline away while the mouse is over the title."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button:focus-visible$",
+      "label": "The ring for keyboard users",
+      "what": "When someone tabs to a title, a clear ring appears round it, so they can see where they are.",
+      "how": "Bootstrap's own focus glow was removed above, so this puts a visible ring back."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button::after$",
+      "label": "Hiding Bootstrap's arrow",
+      "what": "Hides the arrow Bootstrap adds at the right-hand end of the title. The block uses its own arrow instead."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button::before$",
+      "label": "The arrow",
+      "what": "Draws a small arrow before the title, pointing right, and makes it slightly larger.",
+      "how": "`::before` adds a made-up piece of content before the title. `content: \"▸\"` is the arrow itself. `transition` makes it turn smoothly."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button:not\\(\\.collapsed\\)$",
+      "label": "The title when its box is open",
+      "what": "Keeps the title looking the same when its box is open, with no background or shadow.",
+      "how": "Bootstrap takes the `collapsed` class off a button when its box opens. `:not(.collapsed)` picks out the open ones."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-button:not\\(\\.collapsed\\)::before$",
+      "label": "The arrow when open",
+      "what": "Turns the arrow a quarter turn, so it points down while the box is open."
+    },
+    {
+      "match": "^\\.accordion \\.accordion-body$",
+      "label": "The opened box",
+      "what": "Sets the space above and below the text inside the box, with none at the sides."
+    }
+  ]
 }

@@ -316,6 +316,8 @@ export function createExplainPanel(block) {
     },
     // The lightbox calls this when it opens, so the arrow keys and Page Down scroll the code.
     focusCode() { codeEl.focus({ preventScroll: true }); },
+    // Pick a part from outside (the CSS explainer's "styles these parts" links).
+    select(index) { if (analysis && index >= 0 && index < analysis.map.elements.length && index !== selected) select(index); },
     clearHover() { hover(-1); },
   };
 }
