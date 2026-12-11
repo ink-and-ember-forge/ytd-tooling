@@ -36,7 +36,7 @@ Because `generateHTML` is pure, it runs identically in the browser and in Node, 
 
 ## The builder UI (`src/ui/`)
 
-The Build view is a **workbench** that fills the window under a one-row header: a block rail on the left, then the selected block's panel (form | divider | preview). The code is one click away in the **Get code** lightbox. Each pane scrolls on its own, so the preview and its Copy HTML button never scroll out of view while you work on a long form. The block list shows by default above 1000px (160px wide below 1400px) and is remembered only when someone clicks **☰ Blocks** (`railChoice`; the tour and the automatic default never save it). Below 1000px it stacks, the rail becomes a row, and the page scrolls. (Layout: `styles/tabs.css`.)
+The Build view is a **workbench** that fills the window under a one-row header: a block rail on the left, then the selected block's panel (form | divider | preview). The code is one click away in the **Get code** lightbox. Each pane scrolls on its own, so the preview and its Copy HTML button never scroll out of view while you work on a long form. The block list shows by default above 1000px (160px wide below 1400px) and is remembered only when someone clicks **☰ Blocks** (`railChoice`; the tour and the automatic default never save it). Below 1000px it stacks (form first, then the preview, so the first thing to do is the first thing seen), the rail becomes a row, and the page scrolls. Two buttons move between the stacked parts: **↓ Jump to preview** in the panel header and **↑ Back to the form** under the preview. (Layout: `styles/tabs.css`.)
 
 | File | Job |
 |------|-----|

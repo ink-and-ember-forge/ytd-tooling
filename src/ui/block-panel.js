@@ -29,7 +29,7 @@ export function buildBlockPanel(block) {
         <p class="panel-desc"></p>
       </div>
       <div class="panel-actions">
-        <button type="button" class="jump-preview-btn">↑ Jump to preview</button>
+        <button type="button" class="jump-preview-btn">↓ Jump to preview</button>
         <button type="button" class="guide-btn" hidden>ⓘ How it works</button>
         <button type="button" class="reset-btn">Reset this block</button>
       </div>
@@ -78,7 +78,14 @@ export function buildBlockPanel(block) {
     extras: code.extras,
   });
   sideCol.append(preview.el);
+  // On a narrow window the form comes first and the preview below it: one button goes down, one comes back up.
   panel.querySelector(".jump-preview-btn").addEventListener("click", () => sideCol.scrollIntoView({ behavior: "smooth", block: "start" }));
+  const backBtn = document.createElement("button");
+  backBtn.type = "button";
+  backBtn.className = "jump-form-btn";
+  backBtn.textContent = "↑ Back to the form";
+  backBtn.addEventListener("click", () => formCol.scrollIntoView({ behavior: "smooth", block: "start" }));
+  sideCol.appendChild(backBtn);
 
   const fieldEls = block.fields.map((field) => {
     const el = buildField(field);
