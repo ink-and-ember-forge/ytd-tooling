@@ -25,7 +25,7 @@
   word-break: break-word;
   color: #222;
 }
-.explain-code [data-el] { cursor: pointer; }
+.explain-code [data-el], .explain-code [data-chunk] { cursor: pointer; }
 .tk-punct { color: #6b6b6b; }
 .tk-tag { color: #1f4f9a; font-weight: 600; }
 .tk-attr { color: #8a4b00; }
@@ -177,3 +177,6 @@
   border-radius: 999px;
   padding: 0.1rem 0.5rem;
 }
+
+/* the CSS and JS explainers: the buttons that jump to the part of the HTML a rule styles */
+.explain-styles { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.4rem; }

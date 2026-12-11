@@ -4,7 +4,8 @@ import "./setup.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { BLOCKS } from "../src/blocks/index.js";
-import { analyse, attributeNote, validateExplain, GLOSSARY } from "../src/explain/engine.js";
+import { analyse, analyseCSS, analyseJS, styledElements, attributeNote, validateExplain, GLOSSARY } from "../src/explain/engine.js";
+import { splitCSS, splitJS } from "../src/lib/code-chunks.js";
 import { FIXTURES } from "./fixtures.js";
 
 const withExplain = Object.values(BLOCKS).filter((b) => b.explain);
@@ -60,6 +61,64 @@ for (const block of withExplain) {
     assert.deepEqual([...missing], [], "add these to the block's explain.json \"attributes\", or to src/explain/glossary.json if every block could use them");
   });
 }
+
+// ---- the CSS and JS notes ----------------------------------------------------------------
+for (const block of withExplain) {
+  if (block.css) {
+    test(`every style rule ${block.id} has is explained`, () => {
+      const { rules, partOf } = analyseCSS(block.css, block.explain);
+      rules.forEach((r, i) => { if (r.hasDeclarations) assert.ok(partOf[i] >= 0, `the rule "${r.context.join(" ")} ${r.resolved}" has no part. Add one to "css" in explain.json`); });
+    });
+    test(`every css part of ${block.id}'s explain.json matches a real rule (no stale patterns)`, () => {
+      const { partOf } = analyseCSS(block.css, block.explain);
+      (block.explain.css || []).forEach((p, i) => assert.ok(partOf.includes(i), `css part "${p.label}" (${p.match}) matches no rule. Is it stale?`));
+    });
+  } else test(`${block.id} has no CSS, so it has no css notes`, () => assert.ok(!block.explain.css));
+  if (block.js) {
+    test(`every function ${block.id} has is explained`, () => {
+      const { functions, partOf } = analyseJS(block.js, block.explain);
+      assert.ok(functions.length > 0, "no functions found in the JS");
+      functions.forEach((f, i) => assert.ok(partOf[i] >= 0, `the function ${f.name} has no part. Add one to "js" in explain.json`));
+    });
+    test(`every js part of ${block.id}'s explain.json matches a real function (no stale patterns)`, () => {
+      const { partOf } = analyseJS(block.js, block.explain);
+      (block.explain.js || []).forEach((p, i) => assert.ok(partOf.includes(i), `js part "${p.label}" (${p.match}) matches no function. Is it stale?`));
+    });
+  } else test(`${block.id} has no JS, so it has no js notes`, () => assert.ok(!block.explain.js));
+}
+
+test("splitting CSS and JS loses nothing: a rule's own pieces plus the rules inside it are its whole text", () => {
+  for (const block of withExplain) {
+    if (block.css) splitCSS(block.css).forEach((r) => {
+      const children = splitCSS(block.css).filter((c) => c.parent === r.id);
+      const own = r.segments.reduce((n, [a, b]) => n + (b - a), 0);
+      assert.equal(own + children.reduce((n, c) => n + (c.end - c.start), 0) + (r.text.length - (r.end - r.start)), r.text.length, `${block.id}: ${r.selector}`);
+    });
+    if (block.js) splitJS(block.js).forEach((f) => assert.ok(f.text.startsWith("function ") && f.text.endsWith("}"), `${block.id}: ${f.name}`));
+  }
+});
+
+test("CSS nesting is worked out: &, children, lists and @media", () => {
+  const rules = splitCSS(`.a, .b { color: red; &:hover { color: blue; } .c { margin: 0; @media (max-width: 1px) { margin: 1px; } } > img { width: 1px; } }`);
+  const keys = rules.filter((r) => r.hasDeclarations).map((r) => (r.context.length ? r.context.join(" ") + " | " : "") + r.resolved);
+  assert.deepEqual(keys, [".a, .b", ".a:hover, .b:hover", ".a .c, .b .c", "@media (max-width: 1px) | .a .c, .b .c", ".a > img, .b > img"]);
+});
+
+test("braces inside comments and strings do not confuse the splitter", () => {
+  const rules = splitCSS(`/* } { */ .a::before { content: "}"; } .b { color: red; }`);
+  assert.deepEqual(rules.filter((r) => r.hasDeclarations).map((r) => r.resolved), [".a::before", ".b"]);
+  assert.deepEqual(splitJS(`function a(x) { if (x === "}") { return 1; } // }\n return 2; }\nfunction b() {}`).map((f) => f.name), ["a", "b"]);
+});
+
+test("a style rule can say which parts of the block's HTML it styles", () => {
+  const accordion = Object.values(BLOCKS).find((b) => b.id === "accordion");
+  const html = outputs(accordion)[0];
+  const rule = splitCSS(accordion.css).find((r) => r.resolved === ".accordion .accordion-button:hover .accordion-button-text");
+  const { partOf, map } = analyse(html, accordion.explain);
+  const labels = styledElements(rule, html).map((i) => accordion.explain.parts[partOf[i]].label);
+  assert.ok(labels.length > 0 && labels.every((l) => l === "The title text"), labels.join());
+  assert.ok(map.elements.length > 0);
+});
 
 test("the shared glossary has notes for the attributes blocks commonly use", () => {
   for (const name of ["class", "id", "href", "src", "alt", "target", "rel", "aria-*", "data-bs-*"]) assert.ok(GLOSSARY[name], name);

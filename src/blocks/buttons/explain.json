@@ -23,5 +23,34 @@
   ],
   "attributes": {
     "aria-label": "A name for screen readers. For a link that opens a new tab, it also says so."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.buttons$",
+      "label": "The row of buttons",
+      "what": "Puts the buttons in a row, centred, with a gap between them. If there is no room, they drop to the next line.",
+      "how": "`display: flex` and `flex-wrap: wrap` make the row, and let it wrap."
+    },
+    {
+      "match": "^\\.buttons a$",
+      "label": "One button",
+      "what": "Turns each link into a coloured button: a set width, rounded corners and bold text in a colour that reads well on your theme.",
+      "how": "`!important` makes sure the page's own link colours do not win."
+    },
+    {
+      "match": "^\\.buttons a:hover$",
+      "label": "A button when the mouse is over it",
+      "what": "The button gets a little darker."
+    },
+    {
+      "match": "^\\.flex-section \\.buttons, ",
+      "label": "Buttons inside a column layout",
+      "what": "When the buttons sit inside Equal columns or Media beside text, they stack in one column and fill its width."
+    },
+    {
+      "match": "^\\.flex-section \\.buttons a, ",
+      "label": "A button inside a column layout",
+      "what": "Lets each button fill the full width of its column."
+    }
+  ]
 }

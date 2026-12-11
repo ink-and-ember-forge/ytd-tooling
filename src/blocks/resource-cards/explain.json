@@ -64,5 +64,60 @@
   ],
   "attributes": {
     "aria-label": "A name for screen readers. The link's words are inside the card, so this gives the whole card one clear name. For a link that opens a new tab, it also says so."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.cards-grid$",
+      "label": "The grid of cards",
+      "what": "Lays the cards out in two columns of equal width, with the same gap between them.",
+      "how": "`align-items: stretch` makes every card in a row as tall as the tallest one."
+    },
+    {
+      "match": "^@media \\(max-width: 576px\\) \\| \\.cards-grid$",
+      "label": "The grid on a phone",
+      "what": "On a narrow screen the cards stack in one column, a little narrower than the page and centred."
+    },
+    {
+      "match": "^\\.cards-grid \\.card$",
+      "label": "One card",
+      "what": "The box for one card: rounded corners, a shadow, and its content stacked top to bottom.",
+      "how": "`transition` makes the change smooth when the mouse is over the card."
+    },
+    {
+      "match": "^\\.cards-grid \\.card:hover$",
+      "label": "A card when the mouse is over it",
+      "what": "The card lifts a few pixels and its shadow grows."
+    },
+    {
+      "match": "^@media \\(max-width: 576px\\) \\| \\.cards-grid \\.card$",
+      "label": "A card on a phone",
+      "what": "Stops a card growing wider than 300 pixels on a narrow screen."
+    },
+    {
+      "match": "^\\.cards-grid \\.card:has\\(",
+      "label": "The ring for keyboard users",
+      "what": "When someone tabs to a card, a clear ring appears round the whole card.",
+      "how": "The whole card is the link. `:has(...)` lets the card notice that the link inside it has keyboard focus."
+    },
+    {
+      "match": "^\\.cards-grid \\.card > div$",
+      "label": "The card's text area",
+      "what": "The part under the picture. It has space inside, a minimum height, and spreads its content from top to bottom."
+    },
+    {
+      "match": "^\\.cards-grid \\.card > div > a$",
+      "label": "The card's title link",
+      "what": "Colours the title with your theme colour and leaves space under it."
+    },
+    {
+      "match": "^\\.cards-grid \\.card p$",
+      "label": "The type and length line",
+      "what": "Puts the type (like Video) at one end of the line and the length at the other."
+    },
+    {
+      "match": "^\\.cards-grid \\.resource-card__img$",
+      "label": "The card picture",
+      "what": "Makes the picture fill the top of the card, cropped to fit, with rounded top corners."
+    }
+  ]
 }

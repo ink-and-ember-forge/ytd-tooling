@@ -24,5 +24,35 @@
       "label": "One point",
       "what": "One line of your list. Add or remove a point in the builder and one of these appears or goes."
     }
+  ],
+  "css": [
+    {
+      "match": "^#at-a-glance$",
+      "label": "The At a glance box",
+      "what": "The shaded box with a coloured line along its bottom edge and rounded top corners.",
+      "how": "The style is attached to the box's name (`#at-a-glance`), because a page has only one At a glance box."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| #at-a-glance$",
+      "label": "The box on a phone",
+      "what": "On a narrow screen the box moves down the page, after the main text, instead of sitting at the top.",
+      "how": "`order: 2` changes where the box comes in the page's layout, without changing the code order."
+    },
+    {
+      "match": "^#at-a-glance #at-a-glance-heading$",
+      "label": "The box's heading",
+      "what": "The heading's size, weight and colour, with no extra space above it."
+    },
+    {
+      "match": "^#at-a-glance ul$",
+      "label": "The list",
+      "what": "Removes the extra space above the list, so it sits close under the heading."
+    },
+    {
+      "match": "^#at-a-glance ul li \\+ li$",
+      "label": "The space between bullets",
+      "what": "Adds a little space above every bullet except the first.",
+      "how": "`li + li` means “a bullet that comes straight after another bullet”, which is every bullet but the first."
+    }
   ]
 }

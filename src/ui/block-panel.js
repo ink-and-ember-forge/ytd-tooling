@@ -16,6 +16,7 @@ import { openOnly } from "./list-actions.js";
 import { findControl, reveal } from "./pick.js";
 import { openGuide } from "./guide-dialog.js";
 import { createExplainPanel } from "./explain-panel.js";
+import { createChunkExplainPanel } from "./chunk-explain-panel.js";
 
 export function buildBlockPanel(block) {
   const panel = document.createElement("div");
@@ -66,7 +67,11 @@ export function buildBlockPanel(block) {
   // The code lives in the Get code lightbox. Blocks with an explain.json show it annotated, with the
   // explanation beside it.
   const explainPanel = block.explain ? createExplainPanel(block) : null;
-  const code = createCodeDialog(block, { explain: explainPanel });
+  // The CSS and JS explainers can send you to the part of the HTML a rule styles.
+  const jump = (elementNumber) => { code.open("html"); explainPanel.select(elementNumber); };
+  const explainCss = block.explain && block.explain.css ? createChunkExplainPanel(block, "css", { onJump: jump }) : null;
+  const explainJs = block.explain && block.explain.js ? createChunkExplainPanel(block, "js") : null;
+  const code = createCodeDialog(block, { explain: explainPanel, explainCss, explainJs });
   panel.appendChild(code.el);
 
   // Click-to-edit: clicking something in the preview reveals the field that produced it.

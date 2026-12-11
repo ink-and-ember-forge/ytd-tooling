@@ -60,5 +60,107 @@
     "role": "Tells screen readers what kind of thing this is. Here `button` means “you can press me”.",
     "src": "The web address of the picture. This is the address you typed in.",
     "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.data-icons-grid$",
+      "label": "The row of tiles",
+      "what": "Lays the tiles out in three equal columns, with a gap between them and space above and below.",
+      "how": "`display: grid` and `repeat(3, 1fr)` make three equal columns."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.data-icons-grid$",
+      "label": "The tiles on a phone",
+      "what": "On a narrow screen the tiles stack in one column."
+    },
+    {
+      "match": "^\\.data-icons-grid h5$",
+      "label": "The tile label",
+      "what": "Sets the size, weight and colour of the label under each icon."
+    },
+    {
+      "match": "^\\.data-icon-trigger$",
+      "label": "The clickable tile",
+      "what": "Shows the hand pointer over a tile, so people know it can be clicked."
+    },
+    {
+      "match": "^\\.data-icon-trigger:focus-visible$",
+      "label": "The keyboard ring, step one",
+      "what": "Removes the browser's own focus outline from the tile. The ring is drawn on the card instead, in the next part.",
+      "how": "The tile is a plain box, not a real button, so the browser's own ring would not look right."
+    },
+    {
+      "match": "^\\.data-icon-trigger:focus-visible \\.data-icon-card$",
+      "label": "The ring for keyboard users",
+      "what": "When someone tabs to a tile, a clear ring appears round its card."
+    },
+    {
+      "match": "^\\.data-icon-card$",
+      "label": "The tile card",
+      "what": "The bordered, rounded box that holds the icon and its label, with everything centred inside it.",
+      "how": "`height: 100%` makes every card in a row as tall as the tallest one."
+    },
+    {
+      "match": "^\\.data-icon-card:hover$",
+      "label": "The tile when the mouse is over it",
+      "what": "The card lifts a few pixels and gets a soft shadow."
+    },
+    {
+      "match": "^\\.data-icon-card\\.active$",
+      "label": "The tile that is open",
+      "what": "The card whose panel is open gets a thick border in your theme colour and a deeper shadow.",
+      "how": "The JS code adds the `active` class when a tile is clicked and takes it off when it closes."
+    },
+    {
+      "match": "^\\.data-icon-card img$",
+      "label": "The icon",
+      "what": "Sets the icon's width."
+    },
+    {
+      "match": "^\\.content-display$",
+      "label": "The panel",
+      "what": "The box that opens under the tiles. It starts hidden, and has a border in your theme colour.",
+      "how": "`display: none` hides it. The JS code shows it. `scroll-margin-top` leaves room so the clicked tile stays in view above the panel."
+    },
+    {
+      "match": "^\\.content-display\\.active$",
+      "label": "The panel when open",
+      "what": "Shows the panel that has the `active` class, which the JS code adds."
+    },
+    {
+      "match": "^\\.content-display-inner-grid$",
+      "label": "Inside the panel",
+      "what": "Puts the text on the left, taking three quarters of the width, and the picture on the right."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.content-display-inner-grid$",
+      "label": "Inside the panel on a phone",
+      "what": "On a narrow screen the text and picture stack in one column."
+    },
+    {
+      "match": "^@media \\(max-width: 768px\\) \\| \\.content-display-inner-grid img$",
+      "label": "The panel picture on a phone",
+      "what": "On a narrow screen the picture comes first, above the text."
+    },
+    {
+      "match": "^\\.content-display-inner-grid img$",
+      "label": "The panel picture",
+      "what": "Sets the picture's width and centres it in its column."
+    }
+  ],
+  "js": [
+    {
+      "match": "^openAccordion$",
+      "label": "Opening and closing a panel",
+      "what": "Runs when a tile is clicked. It opens that tile's panel, closes any other panel that was open, and marks the right tile as the open one.",
+      "how": "It works in four steps. First, it closes the panel and tile that were open before, if they are not the one just clicked. Second, if the clicked panel was already open, it closes it and stops. Third, otherwise it shows the panel and marks the tile as open. Fourth, on a phone it moves the panel to sit straight under the tile, then scrolls it into view.",
+      "deep": "The open state is kept in three places that must agree: the `active` class on the tile and the panel, the panel's `display` style, and `aria-expanded` on the tile for screen readers. The scroll is smooth unless the visitor has asked their device for less movement."
+    },
+    {
+      "match": "^openAccordionKey$",
+      "label": "Opening a panel with the keyboard",
+      "what": "Runs when a key is pressed on a tile. Enter or Space does the same as a click. Any other key is ignored.",
+      "how": "The tile is a plain box, not a real button, so the browser does not do this for us. Space is also stopped from scrolling the page."
+    }
+  ]
 }

@@ -51,5 +51,13 @@
       "what": "A paragraph of text. The editor starts a new one every time you press Enter."
     }
   ],
-  "attributes": {}
+  "attributes": {},
+  "css": [
+    {
+      "match": "hero-text__intro",
+      "label": "The intro paragraph",
+      "what": "Makes the first paragraph a quarter larger than the text below it, so it reads as an introduction.",
+      "how": "`font-size: 1.25em` means 1.25 times the size of the text around it."
+    }
+  ]
 }

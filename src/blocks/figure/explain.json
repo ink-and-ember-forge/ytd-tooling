@@ -23,5 +23,22 @@
   "attributes": {
     "src": "The web address of the picture. This is the address you typed in.",
     "alt": "A short description of the picture, for people who can't see it. Screen readers read it out, and it shows if the picture can't load. If the picture is only decoration, leave it empty so screen readers skip it."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.figure-block$",
+      "label": "The figure",
+      "what": "Adds space above and below the picture and its caption."
+    },
+    {
+      "match": "^\\.figure-block img$",
+      "label": "The picture",
+      "what": "Makes the picture fill the width, with rounded corners and its natural proportions."
+    },
+    {
+      "match": "^\\.figure-block figcaption$",
+      "label": "The caption",
+      "what": "Makes the caption a little smaller than the text, in a softer colour, with space above it."
+    }
+  ]
 }

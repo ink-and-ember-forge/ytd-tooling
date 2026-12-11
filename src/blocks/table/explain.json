@@ -53,5 +53,30 @@
     "scope": "Says whether a heading names a column (`col`) or a row (`row`), so screen readers can say which heading goes with each cell.",
     "tabindex": "`0` lets the keyboard reach this part, so people who do not use a mouse can scroll the table.",
     "role": "Tells screen readers what kind of thing this is. Here `region` means “a named area of the page”."
-  }
+  },
+  "css": [
+    {
+      "match": "^\\.table-scroll$",
+      "label": "The scrolling box",
+      "what": "Holds the table. A table too wide for the page scrolls sideways inside this box, instead of making the whole page wider.",
+      "how": "The look of the table itself (header, dividers and striped rows) comes from the Base CSS, so every table on the page looks the same.",
+      "deep": "`overflow-x: auto` adds a sideways scrollbar only when the table needs one."
+    },
+    {
+      "match": "^\\.table-scroll:focus-visible$",
+      "label": "The ring for keyboard users",
+      "what": "When someone tabs to the box, a ring appears round it, so they can see it and scroll it with the arrow keys.",
+      "how": "A box that scrolls needs to be reachable with the keyboard, and the ring shows where the keyboard is."
+    },
+    {
+      "match": "^\\.table-scroll table$",
+      "label": "The table",
+      "what": "Removes the table's usual space above and below, because the box already has it."
+    },
+    {
+      "match": "^\\.table-scroll th, ",
+      "label": "The cells",
+      "what": "Gives every cell a minimum width, so columns do not squeeze to nothing before the box starts to scroll."
+    }
+  ]
 }
