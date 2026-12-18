@@ -16,3 +16,4 @@
 - `v4/dist/` is generated from `v4/src/`: edit `src/`, then `npm run build:v4`. Never edit `dist/` or a pinned page link by hand. A tagged version must never change.
 - Inside a major version a release may add classes, custom properties and `window` functions but never remove them (`v4/contract/`, checked by `npm run test:v4`).
 - The `ytd-templating` repo is frozen while v4 is built here: do not change it.
+- `v4/builder/` is the page builder's core: pure modules, no DOM. Read `v4/docs/builder-core.md`. A new block must be parseable (its `parse` undoes `generateHTML`) and may only write classes the release defines; `npm run test:v4` checks both.

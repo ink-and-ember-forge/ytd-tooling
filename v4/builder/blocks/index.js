@@ -1,0 +1,15 @@
+// The block registry. `placement: "content"` blocks are offered in the library; "internal" ones only exist inside another block.
+import text from "./text.js";
+import section from "./section.js";
+import heroText from "./hero-text.js";
+import mediaText from "./media-text.js";
+import { accordion, accordionItem } from "./accordion.js";
+import resourceCards from "./resource-cards.js";
+import buttons from "./buttons.js";
+import imageText from "./image-text.js";
+import html from "./html.js";
+
+// The order is the order the importer tries blocks in: the most specific first.
+export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, resourceCards, buttons, imageText, text, html];
+export const BLOCKS = Object.fromEntries(BLOCK_LIST.map((b) => [b.id, b]));
+export const LIBRARY = BLOCK_LIST.filter((b) => b.placement === "content");

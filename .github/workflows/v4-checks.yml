@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci # the builder tests read pages with linkedom
       - name: Built files, page links, page checks, class contract and tagged releases
         run: npm run test:v4
       - name: CDN integrity hashes match the live files

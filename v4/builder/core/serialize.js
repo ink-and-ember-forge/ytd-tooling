@@ -1,0 +1,100 @@
+// Page model in, HTML out. Pure: no DOM, so it runs the same in the browser and in Node.
+import { BLOCKS } from "../blocks/index.js";
+import { createIds } from "./ids.js";
+import { esc } from "../blocks/util.js";
+import { VENDOR, REPO } from "./vendor.js";
+
+// Writes one block and everything inside it. A block may `resolve` first (claim its ids, list itself for the contents), then
+// offer a `scope` to its children (an accordion tells its items its name), then write itself around their output.
+export function renderNode(node, ctx, registry = BLOCKS) {
+  const def = registry[node.type];
+  if (!def) throw new Error(`Unknown block "${node.type}"`);
+  const info = def.resolve ? def.resolve(node, ctx) : {};
+  const childCtx = def.scope ? def.scope(info, ctx) : ctx;
+  const inner = node.children.map((c) => renderNode(c, childCtx, registry)).join(def.joinChildren ?? "");
+  return def.generateHTML(node.values, ctx, inner, info);
+}
+
+export function newContext() {
+  return { ids: createIds(), toc: [] };
+}
+
+const li = (s) => `<li>${s}</li>`;
+
+function breadcrumb(page) {
+  const { meta } = page;
+  const parents = meta.breadcrumb.map((b) => li(`<a href="${esc(b.url)}">${esc(b.label)}</a>`)).join("");
+  return `<nav aria-label="breadcrumb" id="breadcrumb-nav"><ol id="breadcrumb-nav__list">${parents}${li(esc(meta.crumb || meta.title))}</ol></nav>`;
+}
+
+const banner = (b) => `<header class="header"><img id="header-img" src="${esc(b.src)}" alt="${esc(b.alt)}" /></header>`;
+
+const subnav = (s) =>
+  `<nav class="subnav" aria-label="${esc(s.label)}"><ul class="subnav__list standard-container">${s.items
+    .map((i) => li(`<a href="${esc(i.url)}"${i.current ? ' aria-current="page"' : ""}>${esc(i.label)}</a>`))
+    .join("")}</ul></nav>`;
+
+const toc = (entries) =>
+  `<nav id="table-of-contents" aria-labelledby="table-of-contents-heading"><p id="table-of-contents-heading">Table of Contents</p><ul>${entries
+    .map((e) => li(`<a href="#${e.id}" class="toc-link">${esc(e.label)}</a>`))
+    .join("")}</ul></nav>`;
+
+const glance = (g) => `<div id="at-a-glance"><h2 id="at-a-glance-heading">${esc(g.heading)}</h2><ul>${g.items.map((i) => li(esc(i))).join("")}</ul></div>`;
+
+const BACK_TO_TOP = '<button class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-circle-chevron-up" aria-hidden="true"></i><span>Back to Top</span></button>';
+
+// Just the page: <div id="page-container"> ... </div>.
+export function renderPage(page, registry = BLOCKS) {
+  const ctx = newContext();
+  const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list
+  const { shell, meta } = page;
+  const withToc = shell.toc && ctx.toc.length > 0;
+  const grid = ["main-grid", shell.width === "wide" ? "main-grid--wide" : "", "standard-container", withToc ? "" : "no-toc"].filter(Boolean).join(" ");
+  const parts = [
+    `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
+    breadcrumb(page),
+    shell.top === "banner" && page.banner ? banner(page.banner) : "",
+    page.subnav ? subnav(page.subnav) : "",
+    `<div class="${grid}">`,
+    withToc ? toc(ctx.toc) : "",
+    '<div class="content-column">',
+    `<h1 id="header-h1">${esc(meta.title)}</h1>`,
+    page.atAGlance ? glance(page.atAGlance) : "",
+    '<div class="content-body">',
+    content,
+    `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(meta.updated)}</span>.</p>`,
+    "</div></div></div>",
+    BACK_TO_TOP,
+    "</div>",
+  ];
+  return parts.filter((p) => p !== "").join("\n");
+}
+
+// The tags a page needs besides its own code. `version` is the page's data-base-version: "4" floats to the newest 4.x.x (no integrity
+// hash, because the file changes); "4.0.0" pins that release and carries its hash from releases.json.
+export function assetTags(version, releases) {
+  const cdn = (v) => `https://cdn.jsdelivr.net/gh/${REPO}@${v}/v4/dist/ytd-template`;
+  let css, js;
+  if (/^\d+$/.test(version)) {
+    if (!Object.keys(releases).some((r) => r.split(".")[0] === version)) throw new Error(`No ${version}.x.x release exists`);
+    css = `<link href="${cdn(version)}.css" rel="stylesheet" crossorigin="anonymous" />`;
+    js = `<script src="${cdn(version)}.js" crossorigin="anonymous"></script>`;
+  } else {
+    const r = releases[version];
+    if (!r) throw new Error(`No release ${version} exists`);
+    css = `<link href="${cdn(`v${version}`)}.css" rel="stylesheet" integrity="${r.css}" crossorigin="anonymous" />`;
+    js = `<script src="${cdn(`v${version}`)}.js" integrity="${r.js}" crossorigin="anonymous"></script>`;
+  }
+  const lib = (v, tag) => (tag === "link" ? `<link href="${v.url}" rel="stylesheet" integrity="${v.integrity}" crossorigin="anonymous" />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`);
+  return {
+    head: [css, lib(VENDOR.bootstrapCss, "link"), lib(VENDOR.fontAwesomeCss, "link")].join("\n"),
+    scriptsBefore: lib(VENDOR.bootstrapJs, "script"), // Bootstrap's JS before the page; it must load once only
+    scriptsAfter: js,
+  };
+}
+
+// What to paste into the platform: the style tags, Bootstrap's script, the page, then the page's own script.
+export function pageForPlatform(page, releases, registry = BLOCKS) {
+  const t = assetTags(page.baseVersion, releases);
+  return [t.head, t.scriptsBefore, renderPage(page, registry), t.scriptsAfter].join("\n");
+}

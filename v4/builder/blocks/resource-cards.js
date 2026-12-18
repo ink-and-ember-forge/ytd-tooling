@@ -1,0 +1,64 @@
+import { esc } from "./util.js";
+import { kidsOf, has, textOf } from "../core/dom.js";
+
+const isCard = (el) => has(el, "card") && has(el, "card--link") && kidsOf(el).length === 2 && kidsOf(el)[0].tagName === "IMG" && has(kidsOf(el)[1], "card__body");
+
+// A grid of cards that are each one link to a resource: a picture, a title and a line of facts.
+export default {
+  id: "resource-cards",
+  label: "Resource cards",
+  description: "Cards that each link to one resource, with a picture, a title and a line of facts.",
+  group: "Links",
+  placement: "content",
+  accepts: null,
+  uses: ["card-grid", "card"],
+  fields: [
+    {
+      type: "select", id: "variant", label: "Layout",
+      options: [{ value: "", label: "As many across as fit" }, { value: "list", label: "One under another" }],
+    },
+    {
+      type: "list", id: "cards", label: "Cards", addLabel: "+ Add card",
+      item: [
+        { type: "text", id: "title", label: "Title" },
+        { type: "text", id: "url", label: "Web address" },
+        { type: "picture", id: "image", label: "Picture" },
+        { type: "text", id: "kind", label: "Kind", help: "For example PDF, Article or Video." },
+        { type: "text", id: "detail", label: "Detail", help: "For example 4 minutes, or PDF, 180KB." },
+        { type: "text", id: "keywords", label: "Search words (optional)", help: "Words people can type to find this card. Leave blank to use the title and kind." },
+      ],
+    },
+  ],
+  defaults: () => ({ variant: "", cards: [{ title: "", url: "", image: "", kind: "", detail: "", keywords: "" }] }),
+  generateHTML: (v) => {
+    const cards = v.cards
+      .map((c) => {
+        const filter = esc((c.keywords || `${c.title} ${c.kind}`).trim().toLowerCase());
+        return `<div class="card card--link" data-filter="${filter}"><img src="${esc(c.image)}" alt="" class="card__img" /><div class="card__body"><a href="${esc(c.url)}" class="stretched-link card__title" aria-label="${esc(c.title)}"><strong>${esc(c.title)} <i class="fa-solid fa-up-right-from-square"></i></strong></a><p class="card__meta"><strong>${esc(c.kind)}</strong><span>${esc(c.detail)}</span></p></div></div>`;
+      })
+      .join("");
+    return `<div class="card-grid${v.variant ? ` card-grid--${v.variant}` : ""}">${cards}</div>`;
+  },
+  match: (el) => has(el, "card-grid") && kidsOf(el).length > 0 && kidsOf(el).every(isCard),
+  parse: (el) => ({
+    values: {
+      variant: [...el.classList].find((c) => c.startsWith("card-grid--"))?.slice(11) ?? "",
+      cards: kidsOf(el).map((card) => {
+        const [img, body] = kidsOf(card);
+        const a = kidsOf(body).find((e) => e.tagName === "A");
+        const meta = kidsOf(body).find((e) => has(e, "card__meta"));
+        const title = textOf(a.querySelector("strong"));
+        const kind = textOf(meta?.querySelector("strong"));
+        const filter = card.getAttribute("data-filter") ?? "";
+        return {
+          title,
+          url: a.getAttribute("href") ?? "",
+          image: img.getAttribute("src") ?? "",
+          kind,
+          detail: textOf(meta?.querySelector("span")),
+          keywords: filter === `${title} ${kind}`.trim().toLowerCase() ? "" : filter,
+        };
+      }),
+    },
+  }),
+};
