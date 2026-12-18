@@ -84,11 +84,9 @@ const server = http.createServer((req, res) => {
     const row = page.locator(".tr-row", { hasText: "Back to Top" }).first();
     await row.locator("textarea").fill("Yn ôl i'r brig");
     assert.ok(await row.evaluate((e) => e.dataset.state === "done"));
-    // a bad paste is refused and changes nothing
-    await page.locator(".tr-paste summary").click();
-    await page.locator("#tr-paste").fill("one line only");
-    await page.getByRole("button", { name: "Fill in the boxes" }).click();
-    assert.match(await page.locator(".tr-paste [role=status]").textContent(), /Nothing was changed/);
+    assert.equal(await page.locator(".tr-paste").count(), 0, "there is no bulk paste");
+    assert.ok((await page.locator(".tr-grouphead").count()) >= 3, "sentences are grouped by page section");
+    assert.equal(await page.locator(".tr-grouphead", { hasText: "Top of the page" }).count(), 1);
     await page.getByRole("button", { name: "Get Welsh code" }).click();
     const cy = await page.locator("dialog textarea").first().inputValue();
     assert.ok(cy.includes('lang="cy"') && cy.includes("Yn ôl i'r brig") && !cy.includes("<!--ytd:"));

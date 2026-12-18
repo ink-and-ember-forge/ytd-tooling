@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseHTML } from "linkedom";
 import { sentences, checkTags, scan, translateRoot, ATTRIBUTES } from "../builder/translate/segments.js";
-import { analyse, setWelsh, setWhole, fillFromLines, welshForPlatform, welshPageHtml } from "../builder/translate/translate.js";
+import { analyse, bySection, keyOf, setWelsh, setWhole, welshForPlatform, welshPageHtml } from "../builder/translate/translate.js";
 import { TERMS } from "../builder/translate/terms.js";
 import { newPage, addNode } from "../builder/core/page.js";
 import { renderPage } from "../builder/core/serialize.js";
@@ -92,7 +92,7 @@ test("every piece of text on every template and every test page is found", () =>
   }
 });
 
-test("the Welsh page of a project: translations are kept on the page, the same English shares one Welsh, and bulk paste is all or nothing", () => {
+test("the Welsh page of a project: translations are kept on the page and the same English shares one Welsh", () => {
   let page = newPage("information");
   page.meta.title = "Hello world";
   page = addNode(page, null, "section").page;
@@ -103,20 +103,49 @@ test("the Welsh page of a project: translations are kept on the page, the same E
   assert.equal(a.done >= 1, true);
   assert.match(welshPageHtml(page, { parse }), /<h1 id="header-h1">Helo fyd<\/h1>/);
   assert.match(welshForPlatform(page, releases, { parse }), /lang="cy"/);
-  const bad = fillFromLines(page, a.rows, "only one");
-  assert.equal(bad.ok, false);
-  const all = fillFromLines(page, a.rows, a.rows.map((r) => toX(r.source)).join("\n"));
-  assert.equal(all.ok, true);
-  assert.equal(analyse(all.page, { parse }).missing, 0);
-  assert.equal(setWelsh(page, "Hello world", "  ").translations.memory["Hello world"], undefined);
-  const whole = setWhole(page, "x", true);
-  assert.equal(whole.translations.whole.x, true);
+  assert.equal(setWelsh(page, "Hello world", "  ").translations.memory["hello world"], undefined);
+  assert.equal(setWhole(page, "x", true).translations.whole.x, true);
 });
 
-test("the terms list has no duplicates", () => {
+test("a phrase is listed once, whatever its capitals, and its Welsh is used wherever it appears", () => {
+  let page = newPage("information");
+  page = addNode(page, null, "section", { values: { title: "Same words" } }).page;
+  page = addNode(page, null, "section", { values: { title: "same WORDS" } }).page;
+  page = addNode(page, null, "section", { values: { title: "Other" } }).page;
+  let a = analyse(page, { parse });
+  assert.equal(a.rows.filter((r) => keyOf(r.source) === "same words").length, 1, "one row for both headings");
+  const row = a.rows.find((r) => keyOf(r.source) === "same words");
+  assert.equal(row.count >= 2, true);
+  assert.deepEqual(row.variants, ["same WORDS"]);
+  page = setWelsh(page, "Same words", "Yr un geiriau");
+  const html = welshPageHtml(page, { parse });
+  assert.equal((html.match(/Yr un geiriau/g) ?? []).length >= 2, true, "both headings and the contents-list links use it");
+  // an older save that kept the Welsh under the exact English still works
+  const old = { ...page, translations: { memory: { "Other": "Arall" }, whole: {} } };
+  assert.match(welshPageHtml(old, { parse }), /Arall/);
+});
+
+test("rows are grouped by the part of the page they are in, each phrase in the first part it appears", () => {
+  let page = newPage("information");
+  page.meta.title = "Top title";
+  page = addNode(page, null, "section", { values: { title: "First part" } }).page;
+  page = addNode(page, null, "section", { values: { title: "Second part" } }).page;
+  const groups = bySection(analyse(page, { parse }).rows);
+  const labels = groups.map((g) => g.label);
+  assert.equal(labels[0], "Top of the page");
+  assert.ok(labels.includes("First part") && labels.includes("Second part") && labels.includes("Bottom of the page"));
+  assert.ok(labels.indexOf("First part") < labels.indexOf("Second part"));
+  const bottom = groups.find((g) => g.label === "Bottom of the page");
+  assert.ok(bottom.rows.some((r) => r.source.startsWith("Webpage last updated")));
+  // the same phrase is not listed twice across groups (a section heading sits in its own section, not at the contents list)
+  const all = groups.flatMap((g) => g.rows.map((r) => keyOf(r.source)));
+  assert.equal(new Set(all).size, all.length);
+});
+
+test("the terms list has no duplicates, ignoring capitals", () => {
   const seen = new Set();
   for (const t of TERMS) {
-    const key = `${t.group}|${t.en}`;
+    const key = keyOf(t.en);
     assert.ok(!seen.has(key), key);
     seen.add(key);
   }
