@@ -56,7 +56,7 @@ const GLUE = `
 const lib = (v, kind) =>
   kind === "css" ? `<link rel="stylesheet" href="${v.url}" integrity="${v.integrity}" crossorigin="anonymous" />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`;
 
-export function previewDocument(page, { scroll = 0, selected = "page" } = {}) {
+export function previewDocument(page, { scroll = 0, selected = "page", bodyHtml = null } = {}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><base href="${baseHref}" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="stylesheet" href="${dist("ytd-template.css")}" />
 ${lib(VENDOR.bootstrapCss, "css")}
@@ -65,7 +65,7 @@ ${lib(VENDOR.fontAwesomeCss, "css")}
 </head><body>
 <div class="public-site-header preview-chrome">The platform's own header (not part of your page)</div>
 ${lib(VENDOR.bootstrapJs, "js")}
-${renderPage(page, BLOCKS, { mark: true })}
+${bodyHtml ?? renderPage(page, BLOCKS, { mark: true })}
 <script src="${dist("ytd-template.js")}"></script>
 <script>window.__ytdScroll=${Number(scroll) || 0};window.__ytdSelected=${JSON.stringify(selected)};${GLUE}</script>
 </body></html>`;
@@ -86,6 +86,7 @@ export function createPreview(root, store, onSelect) {
   const switcher = root.querySelector(".device-switch");
   let scroll = 0;
   let timer;
+  let provider = null; // when set, the preview shows this HTML (the Welsh page) instead of the editable page
 
   DEVICES.forEach(([label, width], i) => {
     const b = document.createElement("button");
@@ -102,7 +103,11 @@ export function createPreview(root, store, onSelect) {
   });
 
   const selected = () => (store.selection === "page" ? "page" : store.selection);
-  const render = () => { frame.srcdoc = previewDocument(store.page, { scroll, selected: selected() }); };
+  const render = () => {
+    let bodyHtml = null;
+    try { bodyHtml = provider ? provider() : null; } catch (e) { bodyHtml = `<p style="padding:1rem">The Welsh preview could not be made: ${String(e.message).replace(/[<&]/g, "")}</p>`; }
+    frame.srcdoc = previewDocument(store.page, { scroll, selected: selected(), bodyHtml });
+  };
   const schedule = () => { clearTimeout(timer); timer = setTimeout(render, 150); };
 
   window.addEventListener("message", (e) => {
@@ -114,6 +119,7 @@ export function createPreview(root, store, onSelect) {
   return {
     render,
     schedule,
+    useHtml(fn) { provider = fn; render(); },
     highlight(scrollTo = true) { frame.contentWindow?.postMessage({ ytd: "highlight", uid: selected(), scroll: scrollTo }, "*"); },
   };
 }

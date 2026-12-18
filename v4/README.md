@@ -24,6 +24,7 @@ The existing `npm test` covers v3 only and does not run these.
 
 ## Docs
 
+- [Welsh translation](docs/translation.md): the Translate view and the Welsh copy of a page. [Welsh terms to agree](docs/welsh-terms.md) is the list for the translation team.
 - [The page builder's interface](docs/builder-ui.md): the template picker, outline, forms, preview and Get code (`builder/ui/`).
 - [The page builder's core](docs/builder-core.md): the page model, the block library, shells and the lossless importer (`builder/`).
 - [Releasing](docs/release-workflow.md): the release process and the class contract.

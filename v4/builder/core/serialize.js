@@ -83,7 +83,7 @@ function renderProgramme(page, registry, mark) {
     nav,
     '<div class="standard-container standard-container--narrow">',
     content,
-    `<p class="timestamp">Webpage last updated on ${esc(page.meta.updated)}.</p>`,
+    `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(page.meta.updated)}</span>.</p>`,
     "</div>",
     BACK_TO_TOP.replace("</i><span>", "</i> <span>"), // the Programme template has a space here
     "</div>",

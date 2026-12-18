@@ -15,6 +15,10 @@
 <header class="topbar">
   <h1>Page builder <span class="badge">version 4 preview</span></h1>
   <div class="topbar-actions">
+    <div class="only-workbench mode-switch" role="group" aria-label="What to work on">
+      <button type="button" id="mode-edit" aria-pressed="true">Edit</button>
+      <button type="button" id="mode-translate" aria-pressed="false">Welsh translation</button>
+    </div>
     <div class="only-workbench undo-group" role="group" aria-label="Undo and redo">
       <button type="button" class="btn-secondary" id="undo" disabled>Undo</button>
       <button type="button" class="btn-secondary" id="redo" disabled>Redo</button>
@@ -34,6 +38,7 @@
       </div>
     </details>
     <button type="button" class="btn-primary only-workbench" id="get-code">Get code</button>
+    <button type="button" class="btn-primary only-workbench" id="get-welsh-code" hidden>Get Welsh code</button>
     <a class="link-v3" href="../../index.html">Version 3 builder</a>
   </div>
 </header>
@@ -43,13 +48,14 @@
 
   <div id="workbench" class="workbench" hidden>
     <nav class="outline pane" id="outline" aria-label="Page outline"></nav>
-    <section class="form-pane pane" aria-labelledby="form-title">
+    <section class="form-pane pane" id="form-pane" aria-labelledby="form-title">
       <header class="pane-head">
         <h2 id="form-title"></h2>
         <p id="form-desc" class="help"></p>
       </header>
       <div id="form"></div>
     </section>
+    <section class="translate-pane pane" id="translate" aria-labelledby="tr-title" hidden></section>
     <section class="preview-pane pane" id="preview" aria-label="Preview"></section>
   </div>
 </main>
