@@ -116,11 +116,24 @@ const spans = (text, n) => {
 
 export function scan(root, { whole = {} } = {}) {
   const units = [];
+  // Which part of the page a unit is in: a titled <section>, the top (before the first section), the bottom (date and back to top), or
+  // loose between sections.
+  let current = null; // { id, label }
+  let seen = 0; // sections met so far
+  const place = () => current ?? (seen ? { id: "loose", label: "Outside the sections" } : { id: "top", label: "Top of the page" });
+  const placeOf = (el) => {
+    if (tag(el) === "section" && el.firstElementChild && tag(el.firstElementChild) === "h2") {
+      seen++;
+      return { id: `s${seen}`, label: collapse(el.firstElementChild.textContent).trim() || "Untitled section" };
+    }
+    if (el.classList.contains("timestamp") || el.classList.contains("back-to-top")) return { id: "bottom", label: "Bottom of the page" };
+    return null;
+  };
 
   const attrUnits = (el) => {
     for (const [name, kind] of ATTRIBUTES) {
       const value = el.getAttribute?.(name);
-      if (value && hasWords(value)) units.push({ type: "attr", el, name, kind, context: tag(el), source: collapse(value).trim() });
+      if (value && hasWords(value)) units.push({ type: "attr", section: place(), el, name, kind, context: tag(el), source: collapse(value).trim() });
     }
   };
 
@@ -132,12 +145,15 @@ export function scan(root, { whole = {} } = {}) {
   };
   const hiddenUnit = (el) => {
     const raw = collapse(el.textContent);
-    if (hasWords(raw)) units.push({ type: "hidden", el, kind: phraseKind(el)[0], context: phraseKind(el)[1], source: raw.trim(), lead: /^\s/.test(raw), trail: /\s$/.test(raw) });
+    if (hasWords(raw)) units.push({ type: "hidden", section: place(), el, kind: phraseKind(el)[0], context: phraseKind(el)[1], source: raw.trim(), lead: /^\s/.test(raw), trail: /\s$/.test(raw) });
   };
 
   const visit = (el) => {
+    const saved = current;
+    const here = placeOf(el);
+    if (here) current = here;
     attrUnits(el);
-    if (isHidden(el)) return hiddenUnit(el);
+    if (isHidden(el)) { hiddenUnit(el); current = saved; return; }
     let run = null;
     const flush = () => {
       if (run) finishRun(run, el);
@@ -145,12 +161,12 @@ export function scan(root, { whole = {} } = {}) {
     };
     for (const child of el.childNodes) {
       if (child.nodeType === 3) {
-        if (!run) { run = { type: "run", nodes: [] }; units.push(run); }
+        if (!run) { run = { type: "run", nodes: [], section: place() }; units.push(run); }
         run.nodes.push(child);
       } else if (child.nodeType === 1) {
         if (SKIP.has(tag(child))) continue;
         if (inlineTree(child)) {
-          if (!run) { run = { type: "run", nodes: [] }; units.push(run); }
+          if (!run) { run = { type: "run", nodes: [], section: place() }; units.push(run); }
           run.nodes.push(child);
           within(child);
         } else {
@@ -160,6 +176,7 @@ export function scan(root, { whole = {} } = {}) {
       }
     }
     flush();
+    current = saved;
   };
 
   const finishRun = (run, parent) => {
@@ -262,7 +279,7 @@ export function translateRoot(root, lookup, { whole = {}, lang = "cy" } = {}) {
   // first the single phrases (attributes, hidden text), so that copies made of inline elements already carry them
   for (const u of units.filter((x) => x.type !== "run")) {
     const welsh = lookup(u.source);
-    const row = { source: u.source, welsh: welsh ?? "", state: welsh ? "done" : "missing", kind: u.kind, context: u.context };
+    const row = { source: u.source, welsh: welsh ?? "", state: welsh ? "done" : "missing", kind: u.kind, context: u.context, section: u.section };
     rows.push({ unit: u, row });
     if (!welsh) continue;
     if (u.type === "attr") u.el.setAttribute(u.name, welsh);
@@ -275,7 +292,7 @@ export function translateRoot(root, lookup, { whole = {}, lang = "cy" } = {}) {
     for (const part of u.parts) {
       const welsh = lookup(part);
       const problem = welsh ? checkTags(part, welsh) : null;
-      const row = { source: part, welsh: welsh ?? "", state: !welsh ? "missing" : problem ? "problem" : "done", problem, kind: u.kind, context: u.context, whole: u.parts.length === 1 && sentences(u.source).length > 1 ? u.source : undefined, runSource: u.source, runParts: u.parts.length };
+      const row = { source: part, welsh: welsh ?? "", state: !welsh ? "missing" : problem ? "problem" : "done", problem, kind: u.kind, context: u.context, section: u.section, whole: u.parts.length === 1 && sentences(u.source).length > 1 ? u.source : undefined, runSource: u.source, runParts: u.parts.length };
       rows.push({ unit: u, row });
       if (row.state === "done") { pieces.push(welsh); anyDone = true; } else pieces.push(part); // untranslated stays English, so the page never has a hole
     }

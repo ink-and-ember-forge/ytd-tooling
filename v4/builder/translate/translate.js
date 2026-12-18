@@ -8,16 +8,20 @@ import { TERMS } from "./terms.js";
 export const emptyTranslations = () => ({ memory: {}, whole: {} });
 export const translationsOf = (page) => page.translations ?? emptyTranslations();
 
-const standard = Object.fromEntries(TERMS.filter((t) => t.cy).map((t) => [t.en, t.cy]));
-export const isStandard = (english) => english in standard;
+// The same words in different capitals are one phrase: "Back to Top" and "Back to top" share one row and one Welsh.
+export const keyOf = (english) => english.replace(/\s+/g, " ").trim().toLowerCase();
+
+const standard = Object.fromEntries(TERMS.filter((t) => t.cy).map((t) => [keyOf(t.en), t.cy]));
+export const isStandard = (english) => keyOf(english) in standard;
 
 // Sets (or, when blank, clears) the Welsh for one English sentence. The same English anywhere on the page shares it.
 export function setWelsh(page, english, welsh) {
   const t = translationsOf(page);
   const memory = { ...t.memory };
   const clean = welsh.replace(/\s+/g, " ").trim();
-  if (clean) memory[english] = clean;
-  else delete memory[english];
+  delete memory[english]; // an older save may have kept it under the exact English
+  if (clean) memory[keyOf(english)] = clean;
+  else delete memory[keyOf(english)];
   return { ...page, translations: { ...t, memory } };
 }
 
@@ -32,7 +36,7 @@ export function setWhole(page, paragraph, on) {
 
 const lookupFor = (page) => {
   const { memory } = translationsOf(page);
-  return (english) => memory[english]?.trim() || standard[english];
+  return (english) => memory[keyOf(english)]?.trim() || memory[english]?.trim() || standard[keyOf(english)];
 };
 
 function welshRoot(page, parse, registry) {
@@ -42,15 +46,42 @@ function welshRoot(page, parse, registry) {
   return { root, rows };
 }
 
-// One row per different English sentence, in page order, with how many times it appears.
+// One row per different English phrase (ignoring capitals). It is listed in the first titled section it appears in (so a section's heading
+// sits in its own section, not up in the contents list), or, if it is in no section, the first place it appears. The row says how many
+// times the phrase appears and where else, so nothing is translated twice.
 function unique(rows) {
-  const seen = new Map();
+  const home = new Map(); // key -> the occurrence the row is listed at
+  const stats = new Map();
   for (const r of rows) {
-    const known = seen.get(r.source);
-    if (known) { known.count++; if (r.state === "problem") known.state = "problem"; continue; }
-    seen.set(r.source, { ...r, count: 1, standard: isStandard(r.source) });
+    const key = keyOf(r.source);
+    const best = home.get(key);
+    if (!best || (!best.section.id.startsWith("s") && r.section.id.startsWith("s"))) home.set(key, r);
+    const st = stats.get(key) ?? { count: 0, sections: [], variants: [], problem: false };
+    stats.set(key, st);
+    st.count++;
+    st.problem ||= r.state === "problem";
+    if (!st.sections.some((x) => x.id === r.section.id)) st.sections.push(r.section);
+    if (!st.variants.includes(r.source)) st.variants.push(r.source);
   }
-  return [...seen.values()];
+  const out = [];
+  for (const r of rows) {
+    const key = keyOf(r.source);
+    if (home.get(key) !== r) continue;
+    const st = stats.get(key);
+    out.push({ ...r, state: st.problem ? "problem" : r.state, count: st.count, alsoIn: st.sections.filter((x) => x.id !== r.section.id), variants: st.variants.filter((v) => v !== r.source), standard: isStandard(r.source) });
+  }
+  return out;
+}
+
+// The rows grouped by the part of the page they first appear in, in page order.
+export function bySection(rows) {
+  const groups = [];
+  for (const r of rows) {
+    let g = groups.find((x) => x.id === r.section.id);
+    if (!g) groups.push((g = { id: r.section.id, label: r.section.label, rows: [] }));
+    g.rows.push(r);
+  }
+  return groups;
 }
 
 export function analyse(page, { parse, registry = BLOCKS }) {
@@ -74,13 +105,4 @@ export function welshForPlatform(page, releases, { parse, registry = BLOCKS }) {
 
 export function welshPageHtml(page, { parse, registry = BLOCKS }) {
   return welshRoot(page, parse, registry).root.outerHTML;
-}
-
-// Fills the table from lines pasted out of the translation document: one line per row, in order. All or nothing.
-export function fillFromLines(page, rows, text) {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== "");
-  if (lines.length !== rows.length) return { ok: false, message: `You pasted ${lines.length} line${lines.length === 1 ? "" : "s"}, but the page has ${rows.length} sentence${rows.length === 1 ? "" : "s"} to translate. Nothing was changed. Check that each sentence is on its own line, with no blank lines inside one.` };
-  let next = page;
-  rows.forEach((r, i) => { next = setWelsh(next, r.source, lines[i]); });
-  return { ok: true, page: next };
 }

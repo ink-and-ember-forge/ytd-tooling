@@ -1,9 +1,11 @@
-// The Translate view: every sentence of the page beside a box for its Welsh. The Welsh is copied in from the Welsh translation team's
-// document; nothing here translates anything. The page, with the Welsh swapped in, shows in the preview.
-import { analyse, setWelsh, setWhole, fillFromLines, translationsOf } from "../translate/translate.js";
+// The Translate view: the sentences of the page beside a box for their Welsh, grouped by the part of the page they are in. The Welsh is
+// copied in from the Welsh translation team's document; nothing here translates anything. The page, with the Welsh swapped in,
+// shows in the preview.
+import { analyse, bySection, setWelsh, setWhole, translationsOf } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 
 const STATE = { done: "Done", missing: "To do", problem: "Needs checking" };
+
 function h(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) (k in node ? (node[k] = v) : node.setAttribute(k, v));
@@ -27,14 +29,17 @@ function englishWithTags(source) {
 export function createTranslate(root, store, { onChange }) {
   let filter = "all";
   let analysis = null;
-  const rowEls = new Map(); // English -> { li, area, badge, problem }
+  let groups = [];
+  const rowEls = new Map(); // lower-case English -> { li, area, badge, problem }
+  const groupEls = []; // { group, el, count }
 
   const run = () => analyse(store.page, { parse: parseHtml });
+  const keyOf = (r) => r.source.toLowerCase().replace(/\s+/g, " ");
 
   const summaryText = () => `${analysis.done} of ${analysis.total} done${analysis.problems ? `, ${analysis.problems} need${analysis.problems === 1 ? "s" : ""} checking` : ""}`;
 
   const paintRow = (r) => {
-    const e = rowEls.get(r.source);
+    const e = rowEls.get(keyOf(r));
     if (!e) return;
     e.li.dataset.state = r.state;
     e.badge.textContent = r.standard && r.state === "done" ? "Standard wording" : STATE[r.state];
@@ -42,10 +47,13 @@ export function createTranslate(root, store, { onChange }) {
     e.problem.hidden = !r.problem;
     e.area.setAttribute("aria-invalid", r.state === "problem" ? "true" : "false");
   };
+  const shows = (r) => filter === "all" || (filter === "todo" && r.state === "missing") || (filter === "check" && r.state === "problem") || (filter === "done" && r.state === "done");
   const applyFilter = () => {
-    for (const r of analysis.rows) {
-      const e = rowEls.get(r.source);
-      e.li.hidden = !(filter === "all" || (filter === "todo" && r.state === "missing") || (filter === "check" && r.state === "problem") || (filter === "done" && r.state === "done"));
+    for (const r of analysis.rows) rowEls.get(keyOf(r)).li.hidden = !shows(r);
+    for (const g of groupEls) {
+      const mine = analysis.rows.filter((r) => g.group.rows.some((x) => keyOf(x) === keyOf(r)));
+      g.el.hidden = !mine.some(shows);
+      g.count.textContent = `${mine.filter((r) => r.state === "done").length} of ${mine.length} done`;
     }
   };
   const paintSummary = () => {
@@ -65,63 +73,63 @@ export function createTranslate(root, store, { onChange }) {
 
   const draw = () => {
     analysis = run();
+    groups = bySection(analysis.rows);
     rowEls.clear();
+    groupEls.length = 0;
     root.replaceChildren();
 
     const filterSelect = h("select", { id: "tr-filter", onchange: (e) => { filter = e.target.value; applyFilter(); } },
       ...[["all", "All sentences"], ["todo", "Still to do"], ["check", "Needs checking"], ["done", "Done"]].map(([v, t]) => h("option", { value: v, textContent: t, selected: v === filter })));
 
-    const pasteMessage = h("p", { className: "help", role: "status" });
-    const pasteArea = h("textarea", { id: "tr-paste", rows: 6 });
-    const paste = h("details", { className: "tr-paste" },
-      h("summary", { textContent: "Paste a whole translation" }),
-      h("p", { className: "help", textContent: "Copy the Welsh column from the translation document, with one sentence on each line, in the same order as the English below. The number of lines must match the number of sentences. If it doesn't, nothing is changed." }),
-      h("label", { htmlFor: "tr-paste", textContent: "The Welsh, one sentence per line" }),
-      pasteArea,
-      h("button", { type: "button", className: "btn-secondary", textContent: "Fill in the boxes", onclick: () => {
-        const result = fillFromLines(store.page, analysis.rows, pasteArea.value);
-        pasteMessage.textContent = result.ok ? `Filled in ${analysis.rows.length} sentences.` : result.message;
-        if (!result.ok) return;
-        store.apply(() => result.page, { source: "translate-bulk" });
-        pasteArea.value = "";
-      } }),
-      pasteMessage);
+    let n = 0;
+    const body = h("div", { className: "tr-body" },
+      h("p", { className: "help", textContent: "Numbered tags such as <1>…</1> mark a link, bold text or similar. Keep every tag in the Welsh, around the Welsh words that match. Put the Welsh date in the Date box. Each phrase is listed once, in the first part of the page it appears in (capitals don't matter), and its Welsh is used everywhere else." }));
 
-    const list = h("ol", { className: "tr-rows" });
-    analysis.rows.forEach((r, i) => {
-      const area = h("textarea", { id: `tr-${i}`, rows: Math.max(2, Math.min(8, Math.ceil(r.source.length / 48))), lang: "cy", value: r.welsh });
-      area.addEventListener("input", () => {
-        store.apply((p) => setWelsh(p, r.source, area.value), { key: `tr-${r.source}`, source: "translate" });
-        refresh();
-        onChange();
-      });
-      const badge = h("span", { className: "tr-badge" });
-      const problem = h("p", { className: "tr-problem", role: "alert" });
-      const meta = [r.kind, r.context !== r.kind ? r.context : null, r.count > 1 ? `appears ${r.count} times` : null].filter(Boolean).join(" · ");
-      const piece = r.runParts > 1
-        ? h("label", { className: "check tr-piece" }, h("input", { type: "checkbox", onchange: () => { store.apply((p) => setWhole(p, r.runSource, true), { source: "translate-split" }); } }), "Keep this whole paragraph as one piece")
-        : r.whole
-          ? h("label", { className: "check tr-piece" }, h("input", { type: "checkbox", checked: true, onchange: () => { store.apply((p) => setWhole(p, r.whole, false), { source: "translate-split" }); } }), "Keep this whole paragraph as one piece")
-          : null;
-      const li = h("li", { className: "tr-row" },
-        h("div", { className: "tr-source" }, h("span", { className: "tr-meta", textContent: meta }), englishWithTags(r.source), piece),
-        h("div", { className: "tr-target" },
-          h("label", { htmlFor: `tr-${i}` }, h("span", { className: "visually-hidden", textContent: "Welsh for: " }), "Welsh ", badge),
-          area, problem));
-      rowEls.set(r.source, { li, area, badge, problem });
-      list.append(li);
-    });
+    for (const group of groups) {
+      const list = h("ol", { className: "tr-rows" });
+      const count = h("span", { className: "tr-groupcount" });
+      const headingId = `tr-group-${group.id}`;
+      const el = h("section", { className: "tr-group", "aria-labelledby": headingId },
+        h("h3", { id: headingId, className: "tr-grouphead" }, group.label, count), list);
+      groupEls.push({ group, el, count });
+
+      for (const r of group.rows) {
+        const i = n++;
+        const area = h("textarea", { id: `tr-${i}`, rows: Math.max(2, Math.min(8, Math.ceil(r.source.length / 48))), lang: "cy", value: r.welsh });
+        area.addEventListener("input", () => {
+          store.apply((p) => setWelsh(p, r.source, area.value), { key: `tr-${r.source.toLowerCase()}`, source: "translate" });
+          refresh();
+          onChange();
+        });
+        const badge = h("span", { className: "tr-badge" });
+        const problem = h("p", { className: "tr-problem", role: "alert" });
+        const where = r.alsoIn.length ? `also in: ${r.alsoIn.map((s) => s.label).join(", ")}` : null;
+        const meta = [r.kind, r.context !== r.kind ? r.context : null, r.count > 1 ? `appears ${r.count} times` : null, where].filter(Boolean).join(" · ");
+        const piece = r.runParts > 1
+          ? h("label", { className: "check tr-piece" }, h("input", { type: "checkbox", onchange: () => { store.apply((p) => setWhole(p, r.runSource, true), { source: "translate-split" }); } }), "Keep this whole paragraph as one piece")
+          : r.whole
+            ? h("label", { className: "check tr-piece" }, h("input", { type: "checkbox", checked: true, onchange: () => { store.apply((p) => setWhole(p, r.whole, false), { source: "translate-split" }); } }), "Keep this whole paragraph as one piece")
+            : null;
+        const variants = r.variants.length ? h("span", { className: "tr-meta", textContent: `Also written: ${r.variants.join(" · ")}` }) : null;
+        const li = h("li", { className: "tr-row" },
+          h("div", { className: "tr-source" }, h("span", { className: "tr-meta", textContent: meta }), englishWithTags(r.source), variants, piece),
+          h("div", { className: "tr-target" },
+            h("label", { htmlFor: `tr-${i}` }, h("span", { className: "visually-hidden", textContent: "Welsh for: " }), "Welsh ", badge),
+            area, problem));
+        rowEls.set(keyOf(r), { li, area, badge, problem });
+        list.append(li);
+      }
+      body.append(el);
+    }
 
     root.append(
       h("div", { className: "pane-head" },
         h("h2", { id: "tr-title", textContent: "Welsh translation", tabIndex: -1 }),
-        h("p", { className: "help", textContent: "Copy each sentence's Welsh from the translation document into its box. Everything a reader or a screen reader meets is listed, in page order. A sentence with no Welsh yet stays in English on the Welsh page." }),
+        h("p", { className: "help", textContent: "Copy each sentence's Welsh from the translation document into its box. Everything a reader or a screen reader meets is listed, grouped by the part of the page it is in. A sentence with no Welsh yet stays in English on the Welsh page." }),
         h("p", { className: "tr-summary", role: "status" }),
         h("progress", { className: "tr-progress", "aria-label": "Sentences translated", max: 1, value: 0 }),
         h("div", { className: "tr-tools" }, h("label", { htmlFor: "tr-filter", textContent: "Show: " }), filterSelect)),
-      h("div", { className: "tr-body" },
-        h("p", { className: "help", textContent: "Numbered tags such as <1>…</1> mark a link, bold text or similar. Keep every tag in the Welsh, around the Welsh words that match. Put the Welsh date in the Date box." }),
-        paste, list));
+      body);
     analysis.rows.forEach(paintRow);
     paintSummary();
     applyFilter();

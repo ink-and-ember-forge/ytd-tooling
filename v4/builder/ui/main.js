@@ -119,7 +119,7 @@ store.subscribe((type, detail) => {
     if (type === "page") {
       paintTheme();
       paintButtons();
-      if (!String(detail.source).startsWith("translate") || detail.source === "translate-bulk" || detail.source === "translate-split") translate.draw();
+      if (!String(detail.source).startsWith("translate") || detail.source === "translate-split") translate.draw();
       preview.schedule();
     }
     return;
