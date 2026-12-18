@@ -69,7 +69,7 @@ const server = http.createServer((req, res) => {
     await page.locator("#new-page").click();
     await page.locator("button.template-card", { hasText: "Programme page" }).click();
     assert.equal(await page.locator("#form-title").textContent(), "Page settings");
-    assert.equal(await page.locator(".outline-root > li > .outline-item").count(), 12);
+    assert.equal(await page.locator(".outline-root > li > .outline-head > .outline-item").count(), 12);
     assert.equal(await page.locator(".add-block--page").count(), 0);
     await page.locator(".outline-item", { hasText: "What is the programme format?" }).click();
     assert.equal(await page.getByRole("button", { name: "Remove" }).count(), 0);
@@ -94,6 +94,47 @@ const server = http.createServer((req, res) => {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Edit", exact: true }).click();
     assert.equal(await page.locator("#translate").isHidden(), true);
+  });
+  await step("blocks can be dragged in the outline: re-order, into and out of a section, onto a closed section", async () => {
+    await page.locator("#menu-project summary").click();
+    await page.locator("#new-page").click();
+    await page.locator("button.template-card").first().click();
+    const addTop = async (name) => { await page.getByRole("button", { name: /^\+ add block$/i }).last().click(); await page.locator(".library-block", { hasText: name }).first().click(); };
+    for (let i = 0; i < 3; i++) await addTop(/^Section/);
+    const order = () => page.locator(".outline-root > .outline-block").evaluateAll((els) => els.map((e) => e.dataset.uid));
+    const [a, b, c] = await order();
+    assert.ok(await page.locator(".outline-root > .outline-block").first().evaluate((e) => getComputedStyle(e).borderLeftWidth !== "0px"), "each block is drawn as its own card");
+    const grip = (uid) => page.locator(`li[data-uid="${uid}"] > .outline-head .outline-grip`);
+    const head = (uid) => page.locator(`li[data-uid="${uid}"] > .outline-head`);
+    // re-order: drag the last section above the first
+    await grip(c).dragTo(head(a), { targetPosition: { x: 80, y: 4 } });
+    assert.deepEqual(await order(), [c, a, b]);
+    // put a text block in the first section, then drag it into the last one
+    await page.locator(`li[data-uid="${c}"] > .outline-children > .outline-add .add-block`).click();
+    await page.locator(".library-block", { hasText: /^Text/ }).first().click();
+    const inner = await page.locator(`li[data-uid="${c}"] .outline-block`).first().getAttribute("data-uid");
+    await grip(inner).dragTo(page.locator(`li[data-uid="${b}"] > .outline-children .add-block`));
+    assert.equal(await page.locator(`li[data-uid="${b}"] .outline-block`).count(), 1);
+    assert.equal(await page.locator(`li[data-uid="${c}"] .outline-block`).count(), 0);
+    // a block carries what is inside it: drag section b (holding the text) above c
+    await grip(b).dragTo(head(c), { targetPosition: { x: 80, y: 4 } });
+    assert.deepEqual(await order(), [b, c, a]);
+    assert.equal(await page.locator(`li[data-uid="${b}"] .outline-block`).count(), 1);
+    // a closed section: fold it shut, drop onto it, it opens with the block inside
+    await page.locator(`li[data-uid="${a}"] > .outline-head .outline-toggle`).click();
+    assert.ok(await page.locator(`li[data-uid="${a}"]`).evaluate((e) => e.classList.contains("is-collapsed")));
+    await grip(inner).dragTo(head(a));
+    assert.equal(await page.locator(`li[data-uid="${a}"] .outline-block`).count(), 1);
+    assert.equal(await page.locator(`li[data-uid="${a}"]`).evaluate((e) => e.classList.contains("is-collapsed")), false);
+    // a block that can't go there is refused: a section can't be dropped inside a section
+    await grip(c).dragTo(page.locator(`li[data-uid="${a}"] > .outline-children .add-block`));
+    assert.deepEqual(await order(), [b, c, a]);
+    // the keyboard does the same: move out, then back into the block above
+    await page.locator(`li[data-uid="${a}"] .outline-block .outline-item`).click();
+    await page.getByRole("button", { name: "Move out", exact: true }).click();
+    assert.equal(await page.locator(".outline-root > .outline-block").count(), 4);
+    await page.locator("#undo").click();
+    assert.equal(await page.locator(`li[data-uid="${a}"] .outline-block`).count(), 1);
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();

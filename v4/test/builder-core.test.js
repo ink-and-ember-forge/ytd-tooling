@@ -9,6 +9,7 @@ import { BLOCKS, BLOCK_LIST, LIBRARY } from "../builder/blocks/index.js";
 import { SHELLS } from "../builder/core/shells.js";
 import { newPage, addNode, moveNode, removeNode, duplicateNode, updateValues, canContain, findNode, walk } from "../builder/core/page.js";
 import { renderPage, renderNode, newContext, assetTags, pageForPlatform } from "../builder/core/serialize.js";
+import { resolveDrop, outdent, indent } from "../builder/core/drag.js";
 import { importPage } from "../builder/core/import.js";
 import { canonical, canonicalSelf } from "../builder/core/dom.js";
 import { VENDOR } from "../builder/core/vendor.js";
@@ -213,4 +214,31 @@ test("canonical() ignores layout but not content", () => {
   assert.notEqual(canonical(parse("<p>a&rsquo;</p>")), canonical(parse("<p>a'</p>")));
   assert.equal(canonical(parse("<p>a&rsquo;</p>")), canonical(parse("<p>a’</p>")));
   assert.equal(canonicalSelf(a.firstElementChild), '<p class="x" id="y">Hello <b>there</b></p>');
+});
+
+test("drag and drop: where a block may land, and where it may not", () => {
+  let p = newPage("information");
+  const add = (parent, type) => { const r = addNode(p, parent, type); p = r.page; return r.uid; };
+  const s1 = add(null, "section"), s2 = add(null, "section"), t = add(s1, "text");
+  // before / after / inside
+  assert.deepEqual(resolveDrop(p, s2, { uid: s1, zone: "before" }), { parentUid: null, index: 0 });
+  assert.deepEqual(resolveDrop(p, t, { uid: s2, zone: "end" }), { parentUid: s2, index: 0 });
+  assert.deepEqual(resolveDrop(p, t, { uid: null, zone: "end" }), { parentUid: null, index: 2 });
+  // no change = no drop; into itself = no drop; a section can't go inside a section
+  assert.equal(resolveDrop(p, s1, { uid: s2, zone: "before" }), null);
+  assert.equal(resolveDrop(p, s1, { uid: s1, zone: "start" }), null);
+  assert.equal(resolveDrop(p, s2, { uid: s1, zone: "end" }), null);
+  // the answer is exactly what moveNode accepts, and the block brings its children
+  const d = resolveDrop(p, s1, { uid: s2, zone: "after" });
+  const moved = moveNode(p, s1, d.parentUid, d.index);
+  assert.deepEqual(moved.children.map((n) => n.uid), [s2, s1]);
+  assert.equal(findNode(moved, t).parent.uid, s1);
+  // keyboard moves
+  assert.deepEqual(outdent(p, t), { parentUid: null, index: 1 });
+  assert.equal(outdent(p, s1), null);
+  assert.equal(indent(p, s1), null);
+  // a fixed layout has no free blocks
+  const prog = newPage("programme");
+  const first = prog.children[0].uid;
+  assert.equal(resolveDrop(prog, first, { uid: prog.children[1].uid, zone: "after" }), null);
 });
