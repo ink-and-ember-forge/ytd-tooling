@@ -44,6 +44,7 @@ const server = http.createServer((req, res) => {
   });
   await step("add block opens the library and adds a section", async () => {
     await page.getByRole("button", { name: /add block/i }).first().click();
+    assert.ok((await page.locator(".library-block svg").count()) >= 3);
     await page.locator(".library-block", { hasText: /^Section/ }).first().click();
     assert.equal(await page.locator("#form-title").textContent(), "Section");
   });

@@ -10,6 +10,8 @@ import { renderPage } from "../builder/core/serialize.js";
 import { settingsToValues, applySettings, changeShell } from "../builder/core/settings.js";
 import { checkPage } from "../builder/core/checks.js";
 import { templateThumbnail } from "../builder/ui/thumbnail.js";
+import { BLOCK_LIST } from "../builder/blocks/index.js";
+import { blockThumbnail } from "../builder/ui/block-thumbnail.js";
 import { createStore, pageFromFile, STORAGE_KEY } from "../builder/ui/store.js";
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
@@ -64,4 +66,8 @@ test("words on screen avoid unhelpful button labels", () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../builder");
   const text = ["index.html", "ui/picker.js", "ui/outline.js", "ui/export.js", "ui/library.js", "ui/main.js"].map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
   assert.doesNotMatch(text, />\s*(Submit|Click here|Utilise)\b/);
+});
+
+test("every block has a library picture in both themes", () => {
+  for (const b of BLOCK_LIST) for (const theme of ["gwella", "ytydysgu"]) assert.match(blockThumbnail(b.id, theme), /^<svg[\s\S]*<\/svg>$/, b.id);
 });

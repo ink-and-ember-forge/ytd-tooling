@@ -1,6 +1,7 @@
 // The block library: a dialog opened by an Add block button. It lists only the blocks that can go where the button is.
 import { BLOCK_LIST } from "../blocks/index.js";
 import { canContain } from "../core/page.js";
+import { blockThumbnail } from "./block-thumbnail.js";
 
 const GROUP_ORDER = ["Structure", "Text", "Links", "Interactive", "Advanced"];
 
@@ -15,7 +16,7 @@ export function createLibrary() {
     </form>
     <label class="visually-hidden" for="library-search">Search the blocks</label>
     <input id="library-search" type="search" placeholder="Search the blocks, for example button or picture" />
-    <div class="library-list" role="list"></div>
+    <div class="library-list"></div>
     <p class="library-empty" hidden>No block matches that. Try a different word.</p>`;
   document.body.append(dialog);
   const search = dialog.querySelector("#library-search");
@@ -23,6 +24,7 @@ export function createLibrary() {
   const empty = dialog.querySelector(".library-empty");
   let choices = [];
   let onPick = null;
+  let theme = "gwella";
 
   const draw = () => {
     const q = search.value.trim().toLowerCase();
@@ -33,20 +35,23 @@ export function createLibrary() {
       const blocks = choices.filter((b) => b.group === group && (!q || `${b.label} ${b.description} ${group}`.toLowerCase().includes(q)));
       if (!blocks.length) continue;
       const section = document.createElement("section");
-      section.setAttribute("role", "listitem");
+      section.className = "library-group";
       const h = document.createElement("h3");
       h.textContent = group;
       section.append(h);
+      const grid = document.createElement("div");
+      grid.className = "library-grid";
+      section.append(grid);
       for (const b of blocks) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "library-block";
         btn.dataset.block = b.id;
-        btn.innerHTML = `<strong></strong><span></span>`;
-        btn.firstChild.textContent = b.label;
-        btn.lastChild.textContent = b.description;
+        btn.innerHTML = `<span class="thumb">${blockThumbnail(b.id, theme)}</span><strong></strong><span class="use"></span>`;
+        btn.querySelector("strong").textContent = b.label;
+        btn.querySelector(".use").textContent = b.description;
         btn.addEventListener("click", () => { dialog.close(); onPick?.(b.id); });
-        section.append(btn);
+        grid.append(btn);
         shown++;
       }
       list.append(section);
@@ -59,6 +64,7 @@ export function createLibrary() {
   return {
     // Show the blocks that fit inside `parentUid` (null = the page's content). `pick(blockId)` runs when one is chosen.
     open(page, parentUid, pick) {
+      theme = page.theme;
       choices = BLOCK_LIST.filter((b) => canContain(page, parentUid, b.id));
       onPick = pick;
       search.value = "";
