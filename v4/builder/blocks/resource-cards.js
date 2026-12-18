@@ -22,14 +22,14 @@ export default {
       item: [
         { type: "text", id: "title", label: "Title" },
         { type: "text", id: "url", label: "Web address" },
-        { type: "picture", id: "image", label: "Picture" },
+        { type: "text", id: "image", label: "Picture web address" },
         { type: "text", id: "kind", label: "Kind", help: "For example PDF, Article or Video." },
         { type: "text", id: "detail", label: "Detail", help: "For example 4 minutes, or PDF, 180KB." },
         { type: "text", id: "keywords", label: "Search words (optional)", help: "Words people can type to find this card. Leave blank to use the title and kind." },
       ],
     },
   ],
-  defaults: () => ({ variant: "", cards: [{ title: "", url: "", image: "", kind: "", detail: "", keywords: "" }] }),
+  defaults: () => ({ variant: "", cards: [{ title: "Card title", url: "#placeholder", image: "", kind: "Article", detail: "", keywords: "" }] }),
   generateHTML: (v) => {
     const cards = v.cards
       .map((c) => {

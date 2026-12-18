@@ -27,7 +27,7 @@ export default {
       ],
     },
   ],
-  defaults: () => ({ align: "", items: [{ label: "", url: "", newTab: false, outline: false }] }),
+  defaults: () => ({ align: "", items: [{ label: "Button text", url: "#placeholder", newTab: false, outline: false }] }),
   generateHTML: (v) => {
     const items = v.items
       .map((b) => {

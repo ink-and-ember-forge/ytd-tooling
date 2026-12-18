@@ -1,0 +1,156 @@
+// Puts the builder together: the template picker, then the workbench (outline, form, preview), with undo, autosave and project files.
+import { createStore, pageFromFile } from "./store.js";
+import { newPage, findNode, updateValues } from "../core/page.js";
+import { BLOCKS } from "../blocks/index.js";
+import { renderFields } from "./fields.js";
+import { buildSettings } from "./settings.js";
+import { createOutline } from "./outline.js";
+import { createLibrary } from "./library.js";
+import { createPreview } from "./preview.js";
+import { createExport } from "./export.js";
+import { drawPicker } from "./picker.js";
+import { toast } from "./toast.js";
+
+const releases = await (await fetch(new URL("../../releases.json", import.meta.url))).json();
+const store = createStore();
+const $ = (id) => document.getElementById(id);
+
+const library = createLibrary();
+const outline = createOutline($("outline"), store, library);
+let fromPreview = false;
+const selectFromPreview = (uid) => { fromPreview = true; store.select(uid); fromPreview = false; };
+const preview = createPreview($("preview"), store, selectFromPreview);
+const exporter = createExport(store, releases, (where) => store.select(where));
+
+let pickerTheme = "gwella";
+const theme = () => store.page?.theme ?? pickerTheme;
+
+// ---- views --------------------------------------------------------------------------------------------------------------
+function showPicker({ canCancel = false } = {}) {
+  document.body.classList.add("view-picker");
+  $("workbench").hidden = true;
+  $("picker").hidden = false;
+  drawPicker($("picker"), {
+    theme: theme(),
+    saved: null,
+    canCancel,
+    onPick: (id) => {
+      const page = newPage(id, { theme: theme() });
+      if (store.page) {
+        store.apply(() => page, { source: "template" });
+        store.select("page");
+        toast("Started a new page.", { actionLabel: "Undo", onAction: () => store.undo() });
+      } else store.open(page);
+      showWorkbench();
+      $("form-title").focus();
+    },
+    onCancel: showWorkbench,
+    onLoadFile: () => $("file-input").click(),
+  });
+  paintTheme();
+}
+
+function showWorkbench() {
+  document.body.classList.remove("view-picker");
+  $("picker").hidden = true;
+  $("workbench").hidden = false;
+  paintAll();
+  preview.render();
+}
+
+function drawForm() {
+  const form = $("form");
+  form.replaceChildren();
+  if (store.selection === "page") {
+    $("form-title").textContent = "Page settings";
+    $("form-desc").textContent = "Everything about the page that is not a block.";
+    form.append(buildSettings(store, releases));
+    return;
+  }
+  const node = findNode(store.page, store.selection).node;
+  const def = BLOCKS[node.type];
+  $("form-title").textContent = def.label;
+  $("form-desc").textContent = def.description;
+  form.append(renderFields(def.fields, node.values, (values) => store.apply((p) => updateValues(p, node.uid, values), { key: `block-${node.uid}`, source: "form" })));
+}
+
+function paintTheme() {
+  document.documentElement.dataset.theme = theme();
+  document.querySelectorAll("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === theme())));
+}
+function paintButtons() {
+  $("undo").disabled = !store.canUndo;
+  $("redo").disabled = !store.canRedo;
+}
+function paintAll() {
+  paintTheme();
+  paintButtons();
+  outline.draw();
+  drawForm();
+}
+
+store.subscribe((type, detail) => {
+  if (!store.page || document.body.classList.contains("view-picker")) return;
+  if (type === "selection") {
+    outline.draw();
+    drawForm();
+    preview.highlight(!fromPreview);
+  } else if (type === "page") {
+    paintTheme();
+    paintButtons();
+    outline.draw();
+    if (detail.source !== "form") drawForm();
+    preview.schedule();
+  }
+});
+
+// ---- top bar ------------------------------------------------------------------------------------------------------------
+document.querySelectorAll("[data-theme-choice]").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (store.page) store.apply((p) => ({ ...p, theme: b.dataset.themeChoice }), { source: "theme" });
+    else { pickerTheme = b.dataset.themeChoice; showPicker(); }
+    paintTheme();
+  }),
+);
+$("undo").addEventListener("click", () => store.undo());
+$("redo").addEventListener("click", () => store.redo());
+$("get-code").addEventListener("click", () => exporter.open());
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || !store.page) return;
+  if (e.target.closest("input, textarea, select, [contenteditable]")) return; // those have their own undo
+  e.preventDefault();
+  e.shiftKey ? store.redo() : store.undo();
+});
+
+// ---- project files ------------------------------------------------------------------------------------------------------
+$("save-file").addEventListener("click", () => {
+  const name = (store.page.meta.title || "page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([store.toFile()], { type: "application/json" })), download: `${name}.page.json` });
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $("menu-project").open = false;
+  toast("Saved. The file is in your downloads.");
+});
+$("open-file").addEventListener("click", () => { $("menu-project").open = false; $("file-input").click(); });
+$("file-input").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const page = pageFromFile(await file.text());
+    store.open(page);
+    showWorkbench();
+    toast(`Opened "${page.meta.title || "your page"}".`);
+  } catch (err) {
+    toast(err.message, { timeout: 10000 });
+  }
+});
+$("new-page").addEventListener("click", () => { $("menu-project").open = false; showPicker({ canCancel: true }); });
+
+// ---- start --------------------------------------------------------------------------------------------------------------
+const saved = store.saved();
+if (saved) {
+  store.open(saved);
+  showWorkbench();
+  toast("Welcome back. Your page was saved in this browser.", { actionLabel: "Start a new page", onAction: () => showPicker({ canCancel: true }), timeout: 8000 });
+} else showPicker();

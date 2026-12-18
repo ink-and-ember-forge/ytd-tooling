@@ -1,0 +1,30 @@
+// "Before you publish": things a page still needs. Never blocks anything; the builder lists them. Written for editors, so plain words.
+import { BLOCKS } from "../blocks/index.js";
+import { walk } from "./page.js";
+
+const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
+
+export function checkPage(page, registry = BLOCKS) {
+  const out = [];
+  const add = (where, message) => out.push({ where, message });
+
+  if (!page.meta.title.trim()) add("page", "The page has no title yet. Add one in Page settings.");
+  if (page.shell.top === "banner" && !(page.banner?.src ?? "").trim()) add("page", "The banner picture has no web address yet.");
+  page.meta.breadcrumb.forEach((b) => unfinished(b.url) && add("page", `The breadcrumb link "${b.label}" has no real web address yet.`));
+  if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
+
+  for (const [node] of walk(page.children)) {
+    const v = node.values;
+    const name = registry[node.type].label;
+    const here = (m) => add(node.uid, `${name}: ${m}`);
+    if ((node.type === "section" || node.type === "accordion-item") && !String(v.title).trim()) here("it has no heading yet.");
+    if (node.type === "buttons") v.items.forEach((b) => unfinished(b.url) && here(`the button "${b.label || "(no text)"}" has no real web address yet.`));
+    if (node.type === "resource-cards") {
+      v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || "(no title)"}" has no real web address yet.`));
+      v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
+    }
+    if ((node.type === "media-text" || node.type === "image-text") && !v.image.src.trim()) here("it has no picture yet.");
+    if (typeof v.html === "string" && /href="#placeholder"/.test(v.html)) here("a link in the text still says #placeholder.");
+  }
+  return out;
+}

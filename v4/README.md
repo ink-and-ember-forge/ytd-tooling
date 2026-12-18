@@ -13,16 +13,18 @@ Work in progress, built beside the v3 block builder (which is frozen at 3.7.0 an
 |---|---|
 | `npm run build:v4` | Rebuilds `dist/` and `releases.json` from `src/`, then stamps every page's links. |
 | `npm run test:v4` | The whole gate: built files up to date, pages stamped, page checks, class contract, tagged releases unchanged. |
+| `npm run test:e2e:v4` | Drives the page builder in a real browser (needs Playwright). Not part of the gate. |
 | `node v4/scripts/freeze-contract.mjs` | Freezes the contract of the version in `VERSION`, when cutting a release. |
 | `node v4/scripts/build.mjs --cdn` | Stamps release URLs on the pages to test a published release. Run `build.mjs` again before committing. |
 | `node v4/scripts/check.mjs --online` | Also compares every release on the CDN with `releases.json`. |
 
 The existing `npm test` covers v3 only and does not run these.
 
-`builder/` is the page builder's core (page model, blocks, serializer, importer). It has no interface yet.
+`builder/` is the page builder: `core/` and `blocks/` are pure modules; `ui/` is the interface (open `builder/index.html` from a web server). See docs/builder-ui.md.
 
 ## Docs
 
+- [The page builder's interface](docs/builder-ui.md): the template picker, outline, forms, preview and Get code (`builder/ui/`).
 - [The page builder's core](docs/builder-core.md): the page model, the block library, shells and the lossless importer (`builder/`).
 - [Releasing](docs/release-workflow.md): the release process and the class contract.
 - [Template rules](docs/template-rules.md): rules for the central CSS and JS.

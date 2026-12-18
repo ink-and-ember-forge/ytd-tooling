@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page builder (version 4 preview)</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="../assets/mockup/favicon.svg" type="image/svg+xml" />
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet" />
+<link href="ui/builder.css" rel="stylesheet" />
+</head>
+<body class="view-picker">
+<a class="skip-link" href="#main">Skip to the builder</a>
+
+<header class="topbar">
+  <h1>Page builder <span class="badge">version 4 preview</span></h1>
+  <div class="topbar-actions">
+    <div class="only-workbench undo-group" role="group" aria-label="Undo and redo">
+      <button type="button" class="btn-secondary" id="undo" disabled>Undo</button>
+      <button type="button" class="btn-secondary" id="redo" disabled>Redo</button>
+    </div>
+    <div class="theme-switch" role="group" aria-labelledby="theme-label">
+      <span id="theme-label">Building for:</span>
+      <button type="button" data-theme-choice="gwella" aria-pressed="true">Gwella</button>
+      <button type="button" data-theme-choice="ytydysgu" aria-pressed="false">Y Tŷ Dysgu</button>
+    </div>
+    <details class="menu only-workbench" id="menu-project">
+      <summary>Project</summary>
+      <div class="menu-panel">
+        <p class="help" id="save-status">Your work is saved automatically in this browser.</p>
+        <button type="button" class="menu-item" id="save-file">Save to a file</button>
+        <button type="button" class="menu-item" id="open-file">Open from a file</button>
+        <button type="button" class="menu-item" id="new-page">Start a new page</button>
+      </div>
+    </details>
+    <button type="button" class="btn-primary only-workbench" id="get-code">Get code</button>
+    <a class="link-v3" href="../../index.html">Version 3 builder</a>
+  </div>
+</header>
+
+<main id="main">
+  <section id="picker" aria-label="Choose a template"></section>
+
+  <div id="workbench" class="workbench" hidden>
+    <nav class="outline pane" id="outline" aria-label="Page outline"></nav>
+    <section class="form-pane pane" aria-labelledby="form-title">
+      <header class="pane-head">
+        <h2 id="form-title"></h2>
+        <p id="form-desc" class="help"></p>
+      </header>
+      <div id="form"></div>
+    </section>
+    <section class="preview-pane pane" id="preview" aria-label="Preview"></section>
+  </div>
+</main>
+
+<input type="file" id="file-input" accept="application/json,.json" hidden />
+<div id="toasts" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.js"></script>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

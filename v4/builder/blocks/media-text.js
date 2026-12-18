@@ -27,7 +27,7 @@ export default {
     { type: "text", id: "heading", label: "Heading (optional)" },
     { type: "rich-text", id: "body", label: "Text" },
   ],
-  defaults: () => ({ variant: "", image: { src: "", alt: "" }, heading: "", body: "" }),
+  defaults: () => ({ variant: "", image: { src: "", alt: "" }, heading: "Heading", body: "<p>Write your text here.</p>" }),
   generateHTML: (v, ctx, children) => {
     const cls = v.variant ? `media-text media-text--${v.variant}` : "media-text";
     const head = v.heading ? `<h3>${esc(v.heading)}</h3>` : "";

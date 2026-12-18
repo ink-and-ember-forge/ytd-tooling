@@ -12,11 +12,13 @@ export function renderNode(node, ctx, registry = BLOCKS) {
   const info = def.resolve ? def.resolve(node, ctx) : {};
   const childCtx = def.scope ? def.scope(info, ctx) : ctx;
   const inner = node.children.map((c) => renderNode(c, childCtx, registry)).join(def.joinChildren ?? "");
-  return def.generateHTML(node.values, ctx, inner, info);
+  const html = def.generateHTML(node.values, ctx, inner, info);
+  // Preview only: comments around a block let the preview map a click back to the block. They never reach the exported page.
+  return ctx.mark ? `<!--ytd:${node.uid}-->${html}<!--/ytd:${node.uid}-->` : html;
 }
 
-export function newContext() {
-  return { ids: createIds(), toc: [] };
+export function newContext({ mark = false } = {}) {
+  return { ids: createIds(), toc: [], mark };
 }
 
 const li = (s) => `<li>${s}</li>`;
@@ -44,8 +46,8 @@ const glance = (g) => `<div id="at-a-glance"><h2 id="at-a-glance-heading">${esc(
 const BACK_TO_TOP = '<button class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-circle-chevron-up" aria-hidden="true"></i><span>Back to Top</span></button>';
 
 // Just the page: <div id="page-container"> ... </div>.
-export function renderPage(page, registry = BLOCKS) {
-  const ctx = newContext();
+export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
+  const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list
   const { shell, meta } = page;
   const withToc = shell.toc && ctx.toc.length > 0;
@@ -54,12 +56,12 @@ export function renderPage(page, registry = BLOCKS) {
     `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
     breadcrumb(page),
     shell.top === "banner" && page.banner ? banner(page.banner) : "",
-    page.subnav ? subnav(page.subnav) : "",
+    shell.subnav && page.subnav ? subnav(page.subnav) : "",
     `<div class="${grid}">`,
     withToc ? toc(ctx.toc) : "",
     '<div class="content-column">',
     `<h1 id="header-h1">${esc(meta.title)}</h1>`,
-    page.atAGlance ? glance(page.atAGlance) : "",
+    shell.glance && page.atAGlance ? glance(page.atAGlance) : "",
     '<div class="content-body">',
     content,
     `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(meta.updated)}</span>.</p>`,
