@@ -45,8 +45,56 @@ const glance = (g) => `<div id="at-a-glance"><h2 id="at-a-glance-heading">${esc(
 
 const BACK_TO_TOP = '<button class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-circle-chevron-up" aria-hidden="true"></i><span>Back to Top</span></button>';
 
+const FACT_ICONS = { level: "fa-layer-group", eligibility: "fa-user-check", applications: "fa-clipboard-check" };
+const LEVEL_ASK = "Unsure what is your leadership level?";
+const levelCallout = (cls, id, url) =>
+  `<div class="info-callout ${cls}" id="${id}" hidden><strong>${LEVEL_ASK}</strong> Learn more about the <a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Leadership and Management Framework (opens in a new tab)">Leadership and Management Framework <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a>.</div>`;
+const infoToggle = (id) => `<button type="button" class="info-toggle" aria-label="More information about leadership level" aria-expanded="false" aria-controls="${id}"><i class="fa-solid fa-circle-info"></i></button>`;
+const fact = (key, inner) => `<li><i class="fa-solid ${FACT_ICONS[key]}" aria-hidden="true"></i> ${inner}</li>`;
+
+// The Programme hero: logo, title, intro and picture, then the facts strip (once for wide screens, once for phones).
+function programmeHero(page) {
+  const { programme: p, meta } = page;
+  const img = (i, cls = "") => `<img${cls} src="${esc(i.src)}" alt="${esc(i.alt)}" />`;
+  const desktop = [
+    fact("level", `<span> Framework Level<strong>${esc(p.level)}</strong> </span> ${infoToggle("leadership-level-info")}${levelCallout("info-callout--centered", "leadership-level-info", p.levelUrl)}`),
+    fact("eligibility", `<span> Eligibility <strong>${esc(p.eligibility)}</strong></span>`),
+    fact("applications", `<span>Applications<strong>${esc(p.applications)}</strong></span>`),
+  ].join("");
+  const mobile = [
+    fact("level", `<span>Framework Level: <strong>${esc(p.level)}</strong> ${infoToggle("leadership-level-info-mobile")}</span> ${levelCallout("info-callout--mobile", "leadership-level-info-mobile", p.levelUrl)}`),
+    fact("eligibility", `<span> Eligibility: <strong>${esc(p.eligibility)}</strong></span>`),
+    fact("applications", `<span>Applications: <strong>${esc(p.applications)}</strong></span>`),
+  ].join("");
+  return `<section class="hero"><div class="media-text media-text--hero"><div class="media-text__body"><div>${img(p.logo, ' class="hero__logo"')}<h1>${esc(meta.title)}</h1><p>${esc(p.intro)}</p></div></div><div class="media-text__media">${img(p.image)}</div></div><div class="hero__facts"><ul class="hero__facts-list">${desktop}</ul></div><ul class="hero__facts-mobile">${mobile}</ul></section>`;
+}
+
+// The Programme page: breadcrumb, hero, a row of links to its sections, then the sections in a narrow column.
+function renderProgramme(page, registry, mark) {
+  const ctx = newContext({ mark });
+  const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n");
+  const nav = ctx.toc.length
+    ? `<nav class="subnav subnav--sticky" aria-label="sub navigation"><ul class="subnav__list standard-container">${ctx.toc.map((e) => li(`<a href="#${e.id}">${esc(e.label)}</a>`)).join("")}</ul></nav>`
+    : "";
+  return [
+    `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
+    breadcrumb(page),
+    programmeHero(page),
+    nav,
+    '<div class="standard-container standard-container--narrow">',
+    content,
+    `<p class="timestamp">Webpage last updated on ${esc(page.meta.updated)}.</p>`,
+    "</div>",
+    BACK_TO_TOP.replace("</i><span>", "</i> <span>"), // the Programme template has a space here
+    "</div>",
+  ]
+    .filter((x) => x !== "")
+    .join("\n");
+}
+
 // Just the page: <div id="page-container"> ... </div>.
 export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
+  if (page.shell.fixed) return renderProgramme(page, registry, mark);
   const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list
   const { shell, meta } = page;

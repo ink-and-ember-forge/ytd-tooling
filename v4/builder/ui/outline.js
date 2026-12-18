@@ -9,7 +9,7 @@ export function createOutline(root, store, library) {
 
   const add = (parentUid, type) => {
     let uid;
-    store.apply((p) => { const r = addNode(p, parentUid, type); uid = r.uid; return r.page; }, { source: "outline" });
+    store.apply((p) => { const r = addNode(p, parentUid, type, { values: parentUid === null ? undefined : BLOCKS[findNode(p, parentUid).node.type].addValues?.() }); uid = r.uid; return r.page; }, { source: "outline" });
     store.select(uid);
   };
 
@@ -20,7 +20,7 @@ export function createOutline(root, store, library) {
     library.open(store.page, parentUid, (type) => add(parentUid, type));
   };
 
-  const addLabel = (def) => (def && Array.isArray(def.accepts) && def.accepts.length === 1 ? `+ Add ${BLOCKS[def.accepts[0]].label.toLowerCase()}` : "+ Add block");
+  const addLabel = (def) => def?.addLabel ?? (def && Array.isArray(def.accepts) && def.accepts.length === 1 ? `+ Add ${BLOCKS[def.accepts[0]].label.toLowerCase()}` : "+ Add block");
 
   const row = (node, siblings, index, depth) => {
     const def = BLOCKS[node.type];
@@ -54,10 +54,11 @@ export function createOutline(root, store, library) {
       };
       const parent = findNode(store.page, node.uid).parent;
       const parentUid = parent ? parent.uid : null;
-      tool("Move up", () => store.apply((p) => moveNode(p, node.uid, parentUid, index - 1), { source: "outline" }), index === 0);
-      tool("Move down", () => store.apply((p) => moveNode(p, node.uid, parentUid, index + 1), { source: "outline" }), index === siblings.length - 1);
-      tool("Copy", () => { let u; store.apply((p) => { const r = duplicateNode(p, node.uid); u = r.uid; return r.page; }, { source: "outline" }); store.select(u); });
-      tool("Remove", () => {
+      const locked = !parent && store.page.shell.fixed; // the sections of a fixed layout stay where they are
+      if (!locked) tool("Move up", () => store.apply((p) => moveNode(p, node.uid, parentUid, index - 1), { source: "outline" }), index === 0);
+      if (!locked) tool("Move down", () => store.apply((p) => moveNode(p, node.uid, parentUid, index + 1), { source: "outline" }), index === siblings.length - 1);
+      if (!locked) tool("Copy", () => { let u; store.apply((p) => { const r = duplicateNode(p, node.uid); u = r.uid; return r.page; }, { source: "outline" }); store.select(u); });
+      if (!locked) tool("Remove", () => {
         const label = summarise(node) || def.label;
         store.apply((p) => removeNode(p, node.uid), { source: "outline" });
         toast(`Removed "${label}".`, { actionLabel: "Undo", onAction: () => store.undo() });
@@ -108,7 +109,7 @@ export function createOutline(root, store, library) {
     addBtn.textContent = "+ Add block";
     addBtn.addEventListener("click", () => askAdd(null));
     addLi.append(addBtn);
-    ul.append(addLi);
+    if (!page.shell.fixed) ul.append(addLi);
     root.append(ul);
 
     if (active) {

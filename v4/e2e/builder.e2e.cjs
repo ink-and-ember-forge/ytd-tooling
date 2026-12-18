@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
     const cards = page.locator(".template-card");
     assert.ok((await cards.count()) >= 8);
     assert.ok((await page.locator(".template-card svg").count()) >= 8);
-    assert.equal(await page.locator("button.template-card:disabled").count(), 2);
+    assert.equal(await page.locator("button.template-card:disabled").count(), 1);
   });
   await step("choosing a template opens page settings", async () => {
     await page.locator("button.template-card").first().click();
@@ -62,6 +62,20 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Get code" }).click();
     const code = await page.locator("dialog textarea").first().inputValue();
     assert.ok(code.includes("data-base-version") && !code.includes("<!--ytd:"));
+  });
+  await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
+    await page.keyboard.press("Escape"); // close the Get code dialog from the step before
+    await page.locator("#menu-project summary").click();
+    await page.locator("#new-page").click();
+    await page.locator("button.template-card", { hasText: "Programme page" }).click();
+    assert.equal(await page.locator("#form-title").textContent(), "Page settings");
+    assert.equal(await page.locator(".outline-root > li > .outline-item").count(), 12);
+    assert.equal(await page.locator(".add-block--page").count(), 0);
+    await page.locator(".outline-item", { hasText: "What is the programme format?" }).click();
+    assert.equal(await page.getByRole("button", { name: "Remove" }).count(), 0);
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog textarea").first().inputValue();
+    assert.ok(code.includes("subnav--sticky") && code.includes('<section id="structure">'));
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();

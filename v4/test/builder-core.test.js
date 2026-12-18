@@ -43,12 +43,20 @@ test("information: every part of the page is a block from the library, nothing f
   assert.deepEqual(r.blocks, { section: 5, "hero-text": 1, "media-text": 2, accordion: 2, "accordion-item": 6, text: 3, "resource-cards": 4, buttons: 1, "image-text": 1 });
 });
 
-test("the fixed layouts are refused with a reason, not misread", () => {
-  for (const name of ["programme", "directory-pathways"]) {
-    const r = imp(`${name}.html`);
-    assert.equal(r.ok, false);
-    assert.match(r.reason, /hero or intro layout/);
-  }
+test("the pathways directory is refused with a reason, not misread", () => {
+  const r = imp("directory-pathways.html");
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /intro layout/);
+});
+
+test("the Programme page imports with no custom code and comes back identical", () => {
+  const r = imp("programme.html");
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.raw, []);
+  assert.equal(r.same, true);
+  assert.equal(r.page.shell.fixed, true);
+  assert.equal(r.page.children.length, 12);
+  assert.equal(r.page.programme.level, "Foundation Stage");
 });
 
 test("a block the importer can't reproduce exactly is kept as custom code, with the reason", () => {
@@ -62,7 +70,7 @@ test("a block the importer can't reproduce exactly is kept as custom code, with 
 test("every block has what the builder needs", () => {
   for (const b of BLOCK_LIST) {
     for (const key of ["id", "label", "description", "group", "placement", "uses", "fields", "defaults", "generateHTML", "match", "parse"]) assert.ok(key in b, `${b.id} lacks ${key}`);
-    assert.ok(["content", "internal"].includes(b.placement), b.id);
+    assert.ok(["content", "internal", "programme"].includes(b.placement), b.id);
     assert.ok(b.accepts === null || b.accepts === "content" || b.accepts.every((id) => BLOCKS[id]), `${b.id} accepts an unknown block`);
     const ids = b.fields.map((f) => f.id);
     for (const k of Object.keys(b.defaults())) assert.ok(ids.includes(k), `${b.id}: default "${k}" has no field`);

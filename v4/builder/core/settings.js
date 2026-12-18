@@ -1,6 +1,6 @@
 // Page settings: the parts of a page that are not blocks. The form edits a flat set of values; these two functions turn a page into
 // those values and apply edited values back, so the form needs to know nothing about the page's shape.
-import { SHELLS } from "./shells.js";
+import { SHELLS, FIXED } from "./shells.js";
 
 const blankBanner = () => ({ src: "", alt: "" });
 const blankSubnav = () => ({ label: "", items: [] });
@@ -24,15 +24,31 @@ export function settingsToValues(page) {
     glanceHeading: (page.atAGlance ?? blankGlance()).heading,
     glanceItems: [...(page.atAGlance ?? blankGlance()).items],
     baseVersion: page.baseVersion,
+    ...(page.programme && {
+      pLogo: { ...page.programme.logo },
+      pIntro: page.programme.intro,
+      pImage: { ...page.programme.image },
+      pLevel: page.programme.level,
+      pLevelUrl: page.programme.levelUrl,
+      pEligibility: page.programme.eligibility,
+      pApplications: page.programme.applications,
+    }),
   };
 }
 
 export function applySettings(page, v) {
-  return {
+  const common = {
     ...page,
     baseVersion: v.baseVersion,
-    shell: { ...page.shell, top: v.top, toc: v.toc, width: v.width, subnav: v.subnav, glance: v.glance },
     meta: { ...page.meta, title: v.title, crumb: v.crumb, breadcrumb: v.breadcrumb.map((b) => ({ ...b })), updated: v.updated },
+  };
+  // A fixed layout (Programme) has its own settings and none of the layout options.
+  if (page.shell.fixed) {
+    return { ...common, programme: { logo: { ...v.pLogo }, intro: v.pIntro, image: { ...v.pImage }, level: v.pLevel, levelUrl: v.pLevelUrl, eligibility: v.pEligibility, applications: v.pApplications } };
+  }
+  return {
+    ...common,
+    shell: { ...page.shell, top: v.top, toc: v.toc, width: v.width, subnav: v.subnav, glance: v.glance },
     banner: { ...v.banner },
     subnav: { label: v.subnavLabel, items: v.subnavItems.map((i) => ({ ...i })) },
     atAGlance: { heading: v.glanceHeading, items: [...v.glanceItems] },
@@ -42,6 +58,7 @@ export function applySettings(page, v) {
 // Move a page to another template and keep what is on it. The options of the new template are applied; the data behind an option that
 // is switched off is kept, so switching back brings it back.
 export function changeShell(page, presetId) {
+  if (page.shell.fixed || FIXED[presetId]) throw new Error("The Programme layout is fixed: it can't be switched to or from another template.");
   const s = SHELLS[presetId];
   if (!s) throw new Error(`Unknown page shell "${presetId}"`);
   return {

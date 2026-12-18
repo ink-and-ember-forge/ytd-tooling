@@ -111,6 +111,8 @@ export function renderFields(defs, values, onChange) {
     } else if (def.type === "select") {
       const select = el("select", { id: fid, onchange: (e) => set(def.id, e.target.value) }, ...def.options.map((o) => el("option", { value: o.value, textContent: o.label, selected: o.value === current[def.id] })));
       row.append(label(), select, help(def.help));
+    } else if (def.type === "textarea") {
+      row.append(label(), el("textarea", { id: fid, rows: 4, value: current[def.id] ?? "", oninput: (e) => set(def.id, e.target.value) }), help(def.help));
     } else if (def.type === "code") {
       row.append(label(), el("textarea", { id: fid, className: "code-box", rows: 8, value: current[def.id] ?? "", oninput: (e) => set(def.id, e.target.value) }), help(def.help));
     } else if (def.type === "picture") {

@@ -1,7 +1,26 @@
 // The page settings form: everything about the page that is not a block.
-import { SHELLS } from "../core/shells.js";
+import { SHELLS, FIXED } from "../core/shells.js";
 import { settingsToValues, applySettings, changeShell } from "../core/settings.js";
 import { renderFields } from "./fields.js";
+
+export function programmeFields(releases) {
+  const all = settingsFields(releases);
+  const about = all.slice(0, all.findIndex((f) => f.label === "The top of the page"));
+  const publishing = all.slice(all.findIndex((f) => f.label === "Publishing"));
+  return [
+    ...about,
+    { type: "heading", label: "The top of the programme page" },
+    { type: "picture", id: "pLogo", label: "Programme logo", help: "Shown above the title." },
+    { type: "textarea", id: "pIntro", label: "Introduction", help: "A sentence or two under the title." },
+    { type: "picture", id: "pImage", label: "Picture beside the title" },
+    { type: "heading", label: "Key facts" },
+    { type: "text", id: "pLevel", label: "Framework level", help: "For example Foundation Stage." },
+    { type: "text", id: "pLevelUrl", label: "Web address of the Leadership and Management Framework", help: "The page that explains the levels. It opens in a new tab." },
+    { type: "text", id: "pEligibility", label: "Who can take part", help: "A few words, for example Open to all." },
+    { type: "text", id: "pApplications", label: "Applications", help: "A few words, for example Open or Closed." },
+    ...publishing,
+  ];
+}
 
 export function settingsFields(releases) {
   const versions = Object.keys(releases).sort();
@@ -60,7 +79,12 @@ export function buildSettings(store, releases) {
   note.textContent = "Changing the template keeps your blocks. It changes the layout options below.";
   intro.append(label, select, note);
 
-  const form = renderFields(settingsFields(releases), settingsToValues(store.page), (values) =>
+  const fixed = store.page.shell.fixed;
+  if (fixed) {
+    select.replaceWith(Object.assign(document.createElement("p"), { id: "template-select", textContent: FIXED[store.page.shell.preset].label }));
+    note.textContent = "The Programme layout is fixed, so you can't change it to another template. Fill in each section.";
+  }
+  const form = renderFields((fixed ? programmeFields : settingsFields)(releases), settingsToValues(store.page), (values) =>
     store.apply((p) => applySettings(p, values), { key: "settings", source: "form" }),
   );
   wrap.append(intro, form);

@@ -1,6 +1,6 @@
 // A small drawing of what a template looks like, made from its options, so it can never disagree with the template.
 // Pure: returns an SVG string.
-import { SHELLS, COMING_SOON } from "../core/shells.js";
+import { SHELLS, FIXED, COMING_SOON } from "../core/shells.js";
 
 const COLOUR = { gwella: "#a3195b", ytydysgu: "#325083" };
 const GREY = "#d9d9d9";
@@ -64,6 +64,6 @@ function fixedDrawing(id, c) {
 export function templateThumbnail(id, theme = "gwella") {
   const c = COLOUR[theme] ?? COLOUR.gwella;
   if (SHELLS[id]) return frame(shellDrawing(SHELLS[id], c));
-  if (COMING_SOON.some((x) => x.id === id)) return frame(fixedDrawing(id, c));
+  if (FIXED[id] || COMING_SOON.some((x) => x.id === id)) return frame(fixedDrawing(id, c));
   throw new Error(`No thumbnail for "${id}"`);
 }
