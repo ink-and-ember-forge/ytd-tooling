@@ -20,8 +20,14 @@ export const SHELLS = {
 
 export const THEMES = ["gwella", "ytydysgu"];
 
-// The two fixed layouts. Shown in the template picker but not yet available: they need their own blocks (a hero, a facts strip, filters).
+// Fixed layouts: the page's frame and its sections are set, and the editor fills them in. Programme is built; the pathways directory is not
+// yet (its filters have to really filter, which needs its own design first).
+export const FIXED = {
+  programme: { label: "Programme page", use: "Help someone decide whether to take part, and apply." },
+};
+
 export const COMING_SOON = [
-  { id: "programme", label: "Programme page", use: "Help someone decide whether to take part, and apply." },
   { id: "directory-pathways", label: "Directory page: pathways", use: "Choose a learning pathway from cards you can filter." },
 ];
+
+export const isFixed = (page) => !!page.shell.fixed;

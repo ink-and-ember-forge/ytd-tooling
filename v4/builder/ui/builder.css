@@ -132,3 +132,16 @@ dialog > form, dialog > div { padding: 1.25rem; }
 .settings-template label { font-weight: 600; }
 .settings-template select { padding: .45rem .55rem; border: 1px solid #9aa2b1; border-radius: 6px; background: var(--white); }
 .fields h3.field-heading { font-size: 1.05rem; margin-top: .5rem; }
+
+/* block library cards */
+dialog.library { width: min(900px, 94vw); }
+.library-list { max-height: 62vh; }
+.library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .75rem; }
+.library-block { display: flex; flex-direction: column; gap: .35rem; padding: .6rem; }
+.library-block .thumb { display: block; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); }
+.library-block .thumb svg { display: block; width: 100%; height: auto; }
+.library-block strong { font-size: 1rem; }
+.library-block:hover, .library-block:focus-visible { border-color: var(--accent); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+#library-search { margin-bottom: .25rem; }
+#library-search:focus-visible { outline-offset: 0; }
+.library-list { padding-right: .25rem; }

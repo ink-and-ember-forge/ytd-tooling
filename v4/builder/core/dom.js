@@ -2,6 +2,9 @@
 // so the same code runs in both.
 
 const VOID = new Set(["img", "br", "hr", "input", "meta", "link", "source", "wbr"]);
+// Whitespace on its own between two of these (or next to one) is never shown, so it is not a difference.
+const BLOCKISH = new Set(["address","article","aside","blockquote","div","figcaption","figure","footer","form","h1","h2","h3","h4","h5","h6","header","hr","li","main","nav","ol","p","section","table","ul"]);
+const blockish = (n) => n && n.nodeType === 1 && BLOCKISH.has(n.tagName.toLowerCase());
 const esc = (s, attr) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(attr ? /"/g : /(?!)/g, "&quot;");
 
 // A canonical string for a DOM subtree, used to ask "is this the same markup?" without caring about indentation, attribute order,
@@ -13,7 +16,7 @@ export function canonical(root) {
       if (c.nodeType === 3) {
         const raw = c.nodeValue;
         const text = raw.replace(/\s+/g, " ");
-        if (!text.trim() && (/\n/.test(raw) || !parts.length)) continue; // indentation between tags
+        if (!text.trim() && (/\n/.test(raw) || !parts.length || blockish(c.previousSibling) || blockish(c.nextSibling))) continue; // indentation between tags
         parts.push({ text });
       } else if (c.nodeType === 1) {
         const tag = c.tagName.toLowerCase();

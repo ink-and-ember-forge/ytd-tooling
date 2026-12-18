@@ -1,5 +1,5 @@
 // The first screen: choose a template. Each one has a drawing and one sentence about when to use it.
-import { SHELLS, COMING_SOON } from "../core/shells.js";
+import { SHELLS, FIXED, COMING_SOON } from "../core/shells.js";
 import { templateThumbnail } from "./thumbnail.js";
 
 export function drawPicker(root, { theme, saved, canCancel, onPick, onContinue, onCancel, onLoadFile }) {
@@ -48,6 +48,7 @@ export function drawPicker(root, { theme, saved, canCancel, onPick, onContinue, 
     grid.append(li);
   };
   for (const [id, s] of Object.entries(SHELLS)) card(id, s.label, s.use, false);
+  for (const [id, s] of Object.entries(FIXED)) card(id, s.label, s.use, false);
   for (const s of COMING_SOON) card(s.id, s.label, s.use, true);
   wrap.append(grid);
   root.append(wrap);

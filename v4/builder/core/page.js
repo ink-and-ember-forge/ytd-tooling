@@ -7,11 +7,26 @@
 // Blocks nest: a section holds blocks, an accordion holds items, an item holds blocks. Every function here returns a new page and
 // leaves the old one alone, so undo is just keeping the old page.
 import { BLOCKS } from "../blocks/index.js";
-import { SHELLS } from "./shells.js";
+import { SHELLS, FIXED } from "./shells.js";
+import { PROGRAMME_STARTER } from "../blocks/programme.js";
 
 export const SCHEMA = 1;
 
+// Builds nodes (with uids) from { type, values, children } specs. A block that comes with parts gives them to a new one.
+function makeNodes(specs, registry, start) {
+  let nextUid = start;
+  const make = (spec) => {
+    const kids = spec.children ?? registry[spec.type].starter?.() ?? [];
+    const node = { uid: nextUid++, type: spec.type, values: { ...registry[spec.type].defaults(), ...spec.values }, children: [] };
+    node.children = kids.map(make);
+    return node;
+  };
+  const nodes = specs.map(make);
+  return { nodes, nextUid };
+}
+
 export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
+  if (FIXED[preset]) return newProgramme({ theme, baseVersion });
   const s = SHELLS[preset];
   if (!s) throw new Error(`Unknown page shell "${preset}"`);
   return {
@@ -25,6 +40,31 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
     atAGlance: s.atAGlance ? { heading: "At a glance", items: [] } : null,
     children: [],
     nextUid: 1,
+  };
+}
+
+function newProgramme({ theme, baseVersion }) {
+  const { nodes, nextUid } = makeNodes(PROGRAMME_STARTER, BLOCKS, 1);
+  return {
+    schema: SCHEMA,
+    baseVersion,
+    theme,
+    shell: { preset: "programme", fixed: true, top: "none", toc: false, width: "standard", subnav: false, glance: false },
+    meta: { title: "", crumb: "", breadcrumb: [{ label: "Home", url: "/" }, { label: "Programmes", url: "#placeholder" }], updated: "[date]" },
+    banner: null,
+    subnav: null,
+    atAGlance: null,
+    programme: {
+      logo: { src: "", alt: "" },
+      intro: "",
+      image: { src: "", alt: "" },
+      level: "",
+      levelUrl: "#placeholder",
+      eligibility: "",
+      applications: "",
+    },
+    children: nodes,
+    nextUid,
   };
 }
 
@@ -46,7 +86,7 @@ export function findNode(page, uid) {
 export function canContain(page, parentUid, type, registry = BLOCKS) {
   const child = registry[type];
   if (!child) return false;
-  if (parentUid === null) return child.placement === "content";
+  if (parentUid === null) return !page.shell.fixed && child.placement === "content"; // a fixed layout has no free blocks at the top
   if (child.topLevel) return false;
   const found = findNode(page, parentUid);
   if (!found) return false;
@@ -79,15 +119,9 @@ const clamp = (i, len) => (i === undefined || i > len ? len : Math.max(0, i));
 
 export function addNode(page, parentUid, type, { index, values, children } = {}, registry = BLOCKS) {
   if (!canContain(page, parentUid, type, registry)) throw new Error(`A "${type}" block can't go there`);
-  let nextUid = page.nextUid;
-  const make = (t, v, kids) => {
-    const n = { uid: nextUid++, type: t, values: { ...registry[t].defaults(), ...v }, children: [] };
-    n.children = kids.map((k) => make(k.type, k.values, k.children ?? []));
-    return n;
-  };
-  // a block that comes with parts (an accordion with two items) gives them to a new one, unless the caller says otherwise
   const kids = children ?? registry[type].starter?.() ?? [];
-  const node = make(type, values, kids);
+  const { nodes, nextUid } = makeNodes([{ type, values, children: kids }], registry, page.nextUid);
+  const node = nodes[0];
   const uid = node.uid;
   const next = editList({ ...page, nextUid }, parentUid, (list) => {
     const at = clamp(index, list.length);

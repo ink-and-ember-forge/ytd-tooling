@@ -9,6 +9,14 @@ export function checkPage(page, registry = BLOCKS) {
   const add = (where, message) => out.push({ where, message });
 
   if (!page.meta.title.trim()) add("page", "The page has no title yet. Add one in Page settings.");
+  if (page.programme) {
+    const p = page.programme;
+    if (!p.logo.src.trim()) add("page", "The programme logo has no web address yet.");
+    if (!p.image.src.trim()) add("page", "The picture beside the title has no web address yet.");
+    if (!p.intro.trim()) add("page", "The introduction under the title is empty.");
+    if (!p.level.trim() || !p.eligibility.trim() || !p.applications.trim()) add("page", "One of the key facts (level, who can take part, applications) is empty.");
+    if (unfinished(p.levelUrl)) add("page", "The link to the Leadership and Management Framework has no real web address yet.");
+  }
   if (page.shell.top === "banner" && !(page.banner?.src ?? "").trim()) add("page", "The banner picture has no web address yet.");
   page.meta.breadcrumb.forEach((b) => unfinished(b.url) && add("page", `The breadcrumb link "${b.label}" has no real web address yet.`));
   if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
@@ -24,6 +32,9 @@ export function checkPage(page, registry = BLOCKS) {
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
     }
     if ((node.type === "media-text" || node.type === "image-text") && !v.image.src.trim()) here("it has no picture yet.");
+    if (node.type === "programme-apply" && unfinished(v.buttonUrl)) here(`the "${v.buttonLabel}" button has no real web address yet.`);
+    if (node.type === "quote" && /^\[.*\]$/.test(String(v.text).trim())) here("the quote is still the example text.");
+    for (const key of ["body", "html"]) if (typeof v[key] === "string" && /\[(Write|Say|List|Describe)[^\]]*\]/.test(v[key])) here("it still has the instructions in square brackets. Replace them with your text.");
     if (typeof v.html === "string" && /href="#placeholder"/.test(v.html)) here("a link in the text still says #placeholder.");
   }
   return out;
