@@ -19,8 +19,11 @@ Work in progress, built beside the v3 block builder (which is frozen at 3.7.0 an
 
 The existing `npm test` covers v3 only and does not run these.
 
+`builder/` is the page builder's core (page model, blocks, serializer, importer). It has no interface yet.
+
 ## Docs
 
+- [The page builder's core](docs/builder-core.md): the page model, the block library, shells and the lossless importer (`builder/`).
 - [Releasing](docs/release-workflow.md): the release process and the class contract.
 - [Template rules](docs/template-rules.md): rules for the central CSS and JS.
 - [Central reference](docs/central-reference.md): every class, by family.

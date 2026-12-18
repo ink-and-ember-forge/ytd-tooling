@@ -1,0 +1,204 @@
+// The page builder's core: the page model, the blocks, the serializer and the lossless importer. All of it is pure, so it runs here in Node.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseHTML } from "linkedom";
+import { BLOCKS, BLOCK_LIST, LIBRARY } from "../builder/blocks/index.js";
+import { SHELLS } from "../builder/core/shells.js";
+import { newPage, addNode, moveNode, removeNode, duplicateNode, updateValues, canContain, findNode, walk } from "../builder/core/page.js";
+import { renderPage, renderNode, newContext, assetTags, pageForPlatform } from "../builder/core/serialize.js";
+import { importPage } from "../builder/core/import.js";
+import { canonical, canonicalSelf } from "../builder/core/dom.js";
+import { VENDOR } from "../builder/core/vendor.js";
+import { contractFor } from "../scripts/lib/contract.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+const releases = JSON.parse(read("releases.json"));
+const parse = (html) => parseHTML(`<!doctype html><html><body><div id="r">${html}</div></body></html>`).document.getElementById("r");
+const containerOf = (file) => parseHTML(read(`pages/${file}`)).document.getElementById("page-container");
+const imp = (file) => importPage(containerOf(file), { parse });
+
+// ---- the importer never changes a page --------------------------------------------------------------------------------
+
+const SUPPORTED = ["about", "directory-tiles", "hub-home", "information", "policy", "resources-full", "resources-minimal"];
+
+for (const name of SUPPORTED) {
+  test(`${name}: opening the test page and exporting it again gives the same page`, () => {
+    const r = imp(`${name}.html`);
+    assert.ok(r.ok, r.reason);
+    assert.equal(r.same, true);
+    // and what the builder writes is what it reads: write it, read it again, get the same model
+    const again = importPage(parse(renderPage(r.page)).firstElementChild, { parse });
+    assert.deepEqual(again.page, r.page);
+  });
+}
+
+test("information: every part of the page is a block from the library, nothing falls back to custom code", () => {
+  const r = imp("information.html");
+  assert.deepEqual(r.raw, []);
+  assert.equal(r.blocks.html, undefined);
+  assert.deepEqual(r.blocks, { section: 5, "hero-text": 1, "media-text": 2, accordion: 2, "accordion-item": 6, text: 3, "resource-cards": 4, buttons: 1, "image-text": 1 });
+});
+
+test("the fixed layouts are refused with a reason, not misread", () => {
+  for (const name of ["programme", "directory-pathways"]) {
+    const r = imp(`${name}.html`);
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /hero or intro layout/);
+  }
+});
+
+test("a block the importer can't reproduce exactly is kept as custom code, with the reason", () => {
+  const r = imp("about.html");
+  assert.ok(r.raw.some((x) => x.startsWith("buttons:")), "the About page's button has an icon the template does not give a same-tab button");
+  assert.ok(r.blocks.html >= 1);
+});
+
+// ---- the model ---------------------------------------------------------------------------------------------------------
+
+test("every block has what the builder needs", () => {
+  for (const b of BLOCK_LIST) {
+    for (const key of ["id", "label", "description", "group", "placement", "uses", "fields", "defaults", "generateHTML", "match", "parse"]) assert.ok(key in b, `${b.id} lacks ${key}`);
+    assert.ok(["content", "internal"].includes(b.placement), b.id);
+    assert.ok(b.accepts === null || b.accepts === "content" || b.accepts.every((id) => BLOCKS[id]), `${b.id} accepts an unknown block`);
+    const ids = b.fields.map((f) => f.id);
+    for (const k of Object.keys(b.defaults())) assert.ok(ids.includes(k), `${b.id}: default "${k}" has no field`);
+  }
+  assert.ok(LIBRARY.every((b) => b.placement === "content") && !LIBRARY.some((b) => b.id === "accordion-item"));
+});
+
+test("a block only writes classes the release defines (or Bootstrap and Font Awesome do)", () => {
+  const have = new Set(contractFor(root).classes);
+  const outside = (c) => /^fa-/.test(c) || ["collapse", "accordion-collapse", "visually-hidden"].includes(c);
+  const ctx = { ...newContext(), accordion: { id: "a", level: "h3", slugs: new Set() } };
+  for (const d of BLOCK_LIST) {
+    const v = d.defaults();
+    if (d.id === "resource-cards") v.cards = [{ title: "t", url: "u", image: "i", kind: "k", detail: "d", keywords: "" }];
+    if (d.id === "buttons") v.items = [{ label: "x", url: "https://example.org", newTab: true, outline: true }];
+    const html = renderNode({ uid: 1, type: d.id, values: v, children: [] }, ctx);
+    parse(html).querySelectorAll("*").forEach((e) =>
+      e.classList.forEach((c) => assert.ok(have.has(c) || outside(c), `${d.id} writes .${c}, which the CSS does not define`)),
+    );
+  }
+});
+
+test("every shell is a page the serializer can write", () => {
+  for (const preset of Object.keys(SHELLS)) {
+    const p = newPage(preset);
+    const html = renderPage(p);
+    assert.match(html, /^<div id="page-container" data-theme="gwella" data-base-version="4">/);
+    assert.equal((html.match(/id="header-h1"/g) || []).length, 1);
+  }
+});
+
+test("a page can be built by adding blocks, and the contents list follows its sections", () => {
+  let p = newPage("information");
+  p = updateValues({ ...p, meta: { ...p.meta, title: "My page" } }, 0, {}); // no-op on a missing uid is harmless
+  let r = addNode(p, null, "section", { values: { title: "First part" } });
+  p = r.page;
+  const sec = r.uid;
+  p = addNode(p, null, "section", { values: { title: "Hidden part", inContents: false } }).page;
+  p = addNode(p, null, "section", { values: { title: "Third", tocLabel: "Short name" } }).page;
+  p = addNode(p, sec, "text", { values: { html: "<p>Hello</p>" } }).page;
+  const html = renderPage(p);
+  assert.match(html, /<li><a href="#first-part" class="toc-link">First part<\/a><\/li>/);
+  assert.match(html, /<li><a href="#third" class="toc-link">Short name<\/a><\/li>/);
+  assert.doesNotMatch(html, /href="#hidden-part"/);
+  assert.match(html, /<section id="hidden-part"><h2>Hidden part<\/h2><\/section>/);
+  assert.match(html, /<section id="first-part"><h2>First part<\/h2><p>Hello<\/p><\/section>/);
+});
+
+test("a page with no sections has no contents list", () => {
+  assert.match(renderPage(newPage("information")), /class="main-grid standard-container no-toc"/);
+});
+
+test("ids stay unique: two sections or accordion items with the same title", () => {
+  let p = newPage("information");
+  p = addNode(p, null, "section", { values: { title: "Same" } }).page;
+  p = addNode(p, null, "section", { values: { title: "Same" } }).page;
+  const acc = addNode(p, null, "accordion");
+  p = acc.page;
+  p = addNode(p, acc.uid, "accordion-item", { values: { title: "Q" } }).page;
+  p = addNode(p, acc.uid, "accordion-item", { values: { title: "Q" } }).page;
+  const html = renderPage(p);
+  assert.match(html, /<section id="same">/);
+  assert.match(html, /<section id="same-2">/);
+  assert.match(html, /id="accordion-h-q"/);
+  assert.match(html, /id="accordion-h-q-2"/);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, "an id appears twice");
+});
+
+test("blocks go only where they belong", () => {
+  let p = newPage("information");
+  assert.equal(canContain(p, null, "accordion-item"), false); // only inside an accordion
+  assert.equal(canContain(p, null, "section"), true);
+  const acc = addNode(p, null, "accordion");
+  p = acc.page;
+  assert.equal(canContain(p, acc.uid, "text"), false); // an accordion holds items, not loose blocks
+  assert.equal(canContain(p, acc.uid, "accordion-item"), true);
+  assert.throws(() => addNode(p, acc.uid, "text"), /can't go there/);
+  const item = addNode(p, acc.uid, "accordion-item");
+  assert.equal(canContain(item.page, item.uid, "resource-cards"), true);
+  const media = addNode(item.page, null, "media-text");
+  assert.equal(canContain(media.page, media.uid, "buttons"), true);
+  assert.equal(canContain(media.page, media.uid, "text"), false);
+});
+
+test("moving, duplicating and removing leave the old page alone", () => {
+  let p = newPage("information");
+  const a = addNode(p, null, "section", { values: { title: "A" } });
+  const b = addNode(a.page, null, "section", { values: { title: "B" } });
+  const t = addNode(b.page, a.uid, "text", { values: { html: "<p>x</p>" } });
+  p = t.page;
+  const before = JSON.stringify(p);
+
+  const moved = moveNode(p, t.uid, b.uid, 0);
+  assert.equal(findNode(moved, t.uid).parent.uid, b.uid);
+  assert.throws(() => moveNode(p, a.uid, a.uid, 0), /inside itself/);
+  assert.throws(() => moveNode(p, b.uid, a.uid, 0), /can't go there/); // sections are top level only
+  assert.equal(canContain(p, a.uid, "section"), false);
+  const dup = duplicateNode(p, a.uid);
+  const uids = [...walk(dup.page.children)].map(([n]) => n.uid);
+  assert.equal(new Set(uids).size, uids.length);
+  assert.equal(dup.page.children.length, 3);
+  assert.equal(dup.page.children[1].values.title, "A"); // right after the original
+  assert.equal(removeNode(p, a.uid).children.length, 1);
+  assert.equal(JSON.stringify(p), before, "the original page changed");
+});
+
+// ---- the output ----------------------------------------------------------------------------------------------------------
+
+test("the platform paste: floating loads @4 with no hash, a pinned version carries its hash", () => {
+  const floating = assetTags("4", releases);
+  assert.match(floating.head, /ytd-tooling@4\/v4\/dist\/ytd-template\.css" rel="stylesheet" crossorigin="anonymous"/);
+  assert.doesNotMatch(floating.head.split("\n")[0], /integrity/);
+  const pinned = assetTags("4.0.0", releases);
+  assert.match(pinned.head, new RegExp(`ytd-tooling@v4\\.0\\.0/v4/dist/ytd-template\\.css" rel="stylesheet" integrity="${releases["4.0.0"].css.replace(/[+/]/g, "\\$&")}"`));
+  assert.match(pinned.scriptsAfter, /ytd-tooling@v4\.0\.0\/v4\/dist\/ytd-template\.js/);
+  assert.throws(() => assetTags("9", releases), /No 9\.x\.x release/);
+  assert.throws(() => assetTags("4.9.9", releases), /No release 4\.9\.9/);
+  const p = newPage("policy");
+  const out = pageForPlatform(p, releases);
+  assert.ok(out.indexOf(VENDOR.bootstrapJs.url) < out.indexOf('<div id="page-container"'), "Bootstrap's script comes before the page");
+  assert.ok(out.endsWith(floating.scriptsAfter));
+  assert.equal((out.match(/bootstrap\.bundle/g) || []).length, 1, "Bootstrap's script must load once");
+  assert.doesNotMatch(out, /mock-|mockup|noindex/);
+});
+
+test("the libraries a page loads are the ones the test pages load", () => {
+  const html = read("pages/about.html");
+  for (const v of Object.values(VENDOR)) assert.ok(html.includes(v.url) && html.includes(v.integrity), `${v.url} differs from the test pages`);
+});
+
+test("canonical() ignores layout but not content", () => {
+  const a = parse('<p class="x" id="y">Hello <b>there</b></p>\n  <img src="a" alt="" />');
+  const b = parse('<p id="y" class="x">\n  Hello <b>there</b>\n</p><img alt="" src="a">');
+  assert.equal(canonical(a), canonical(b));
+  assert.notEqual(canonical(parse("<p>a&rsquo;</p>")), canonical(parse("<p>a'</p>")));
+  assert.equal(canonical(parse("<p>a&rsquo;</p>")), canonical(parse("<p>a’</p>")));
+  assert.equal(canonicalSelf(a.firstElementChild), '<p class="x" id="y">Hello <b>there</b></p>');
+});
