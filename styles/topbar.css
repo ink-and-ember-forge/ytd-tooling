@@ -106,6 +106,7 @@
 }
 .menu-item:hover { background: var(--light-grey); }
 .menu-item--danger { color: var(--burgundy); }
+a.menu-item { text-decoration: none; }
 
 .toc-toggle {
   display: flex;

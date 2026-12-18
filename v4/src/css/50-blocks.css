@@ -1,0 +1,313 @@
+/* Content blocks that stand on their own (no overlap with the families in 10- to 40-). */
+
+/* Key facts: a tinted panel with a grid of labels and values. */
+#page-container .key-facts {
+  background: var(--secondary-colour);
+  border-radius: 16px;
+  padding: 1rem 1.5rem;
+  margin-block: 1rem;
+}
+#page-container .key-facts h2 {
+  margin-top: 0.25rem;
+}
+#page-container .key-facts dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+#page-container .key-facts dt {
+  font-weight: 600;
+  color: var(--primary-colour);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+#page-container .key-facts dd {
+  margin: 0;
+}
+#page-container .key-facts__note {
+  text-align: center;
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+#page-container .cohorts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+#page-container .cohorts li {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+/* Pills: .pill is a small rounded label. Colour modifiers: --open, --soon, --closed.
+   --badge sits over a card image (position it by putting it in .card__media). --chip is a filter button; .is-on marks the chosen one. */
+#page-container .pill {
+  display: inline-block; /* not inline, so an underlined parent (an accordion title) does not underline the pill */
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+#page-container .pill--open {
+  background: #dff3e3;
+  color: #14602a;
+}
+#page-container .pill--soon {
+  background: #fff0cf;
+  color: #7a5200;
+}
+#page-container .pill--closed {
+  background: #eee;
+  color: #555;
+}
+#page-container .pill--badge {
+  background: color-mix(in srgb, var(--primary-colour) 70%, #000);
+  color: #fff;
+  font: 600 0.8rem/1 sans-serif;
+  padding: 0.4em 0.7em;
+  border: 2px solid #fff;
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+}
+#page-container .pill--chip {
+  border: 1px solid var(--primary-colour);
+  background: #fff;
+  color: var(--primary-colour);
+  padding: 0.25rem 1rem;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+#page-container .pill--chip.is-on {
+  background: var(--primary-colour);
+  color: #fff;
+}
+#page-container .pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Filter bar: a search box above a row of chips (see ytd-template.js, "Resource filter"). */
+#page-container .filter-bar {
+  display: grid;
+  gap: 0.75rem;
+}
+#page-container .filter-bar input {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+/* Data list: label and value rows in a <dl> (a contact card's email, phone and hours). */
+#page-container .data-list {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--tile-border-colour);
+}
+#page-container .data-list > div {
+  display: grid;
+  grid-template-columns: var(--label-width, 5.5rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--tile-border-colour);
+}
+#page-container .data-list > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+#page-container .data-list dt {
+  font-weight: 600;
+}
+#page-container .data-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  #page-container .data-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
+
+/* Numbered list with the numbers in the primary colour. */
+#page-container .numbered-list {
+  list-style: none;
+  counter-reset: num;
+  padding-left: 40px;
+}
+#page-container .numbered-list li {
+  counter-increment: num;
+}
+#page-container .numbered-list li::before {
+  content: counter(num) ". ";
+  font-weight: bold;
+  color: var(--primary-colour);
+}
+
+/* Clauses: numbered paragraphs for policies. */
+#page-container .clauses {
+  counter-reset: c;
+  list-style: none;
+  padding: 0;
+}
+#page-container .clauses li {
+  counter-increment: c;
+  padding-left: 2.5rem;
+  position: relative;
+  margin-block: 1rem;
+}
+#page-container .clauses li::before {
+  content: counter(c) ".";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--primary-colour);
+}
+#page-container .clauses p {
+  margin: 0.25rem 0 0;
+}
+
+
+/* Participant quotes. */
+#page-container .quotes figcaption {
+  font-weight: bold;
+  color: var(--primary-colour);
+  margin-top: 0.5rem;
+}
+#page-container .quotes figure,
+#page-container .quotes blockquote {
+  margin-inline: 0;
+  margin-bottom: 2rem;
+}
+
+/* Info toggle and callout: a small (i) button that opens a short note. ytd-template.js opens and closes it (click, click outside, Escape).
+   The callout is [hidden] until opened. Default: opens above the toggle, left-aligned to the field it sits in.
+   --centered: centred above the toggle. --mobile: full width, opens below. */
+#page-container .info-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary-colour);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+}
+#page-container .info-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+#page-container .info-callout {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 0.3rem);
+  left: 0;
+  width: min(260px, 85vw);
+  background: #fff;
+  border: 1px solid var(--primary-colour);
+  border-radius: 10px;
+  padding: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+#page-container .info-callout strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+#page-container .info-callout[hidden] {
+  display: none;
+}
+#page-container .info-callout.info-callout--centered {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#page-container .info-callout.info-callout--mobile {
+  top: 100%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  margin-top: 0.3rem;
+  transform: none;
+}
+
+/* Filters: a heading with a show/hide button over a panel of dropdowns, a checkbox and actions.
+   The button and the panel are wired up by ytd-template.js ("Collapsible panel"); Apply and Clear are visual only. */
+#page-container .filters__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+#page-container .filters__header h2 {
+  color: var(--primary-colour);
+  margin: 0;
+}
+#page-container .filters__panel {
+  background-color: var(--hover-background);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+#page-container .filters__panel[hidden] {
+  display: none;
+}
+#page-container .filters__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 768px) {
+  #page-container .filters__row {
+    grid-template-columns: 1fr;
+  }
+}
+#page-container .filters__field {
+  position: relative;
+}
+#page-container .filters__field label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+#page-container .filters__field select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--card-text-colour);
+}
+#page-container .filters__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 1.25rem;
+}
+#page-container .filters__checkbox input {
+  width: auto;
+  accent-color: var(--primary-colour);
+}
+#page-container .filters__actions {
+  display: flex;
+  gap: 1rem;
+}

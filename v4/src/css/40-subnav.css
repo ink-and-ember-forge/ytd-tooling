@@ -1,0 +1,83 @@
+/* Subnav: a coloured band whose links go to other pages in the same section, or to sections of one page.
+   The current link carries aria-current="page" and is a shade darker.
+     (none)    under the banner, links to other pages (About, Policies)
+     --sticky  sticks under the navbar, larger links spread across the band, links to sections of this page (programme).
+               ytd-template.js measures .subnav--sticky so anchored sections clear it. */
+#page-container .subnav {
+  width: 100%;
+  background: var(--primary-colour);
+}
+#page-container .subnav__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  margin-block: 0; /* margin-inline is left to .standard-container, which centres the list */
+  padding: 0; /* the links fill the band, so the current page's highlight reaches its full height */
+}
+#page-container .subnav__list li {
+  padding: 0;
+  margin: 0;
+}
+#page-container .subnav a {
+  display: block;
+  padding: 1.3rem 1rem;
+  color: var(--text-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+#page-container .subnav a:hover {
+  background: color-mix(in srgb, var(--primary-colour), black 15%);
+}
+#page-container .subnav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary-colour), black 25%);
+}
+#page-container .subnav a:focus-visible {
+  outline: 3px solid var(--text-on-primary);
+  outline-offset: -3px;
+}
+
+#page-container .subnav--sticky {
+  position: sticky;
+  top: var(--thinqi-navbar-height, 95px);
+  z-index: 10;
+}
+#page-container .subnav--sticky .subnav__list {
+  justify-content: space-between;
+}
+#page-container .subnav--sticky .subnav__list.standard-container {
+  max-width: 860px;
+}
+#page-container .subnav--sticky a {
+  padding: 0.8rem;
+  font-size: 1.25rem;
+}
+@media (max-width: 1024px) {
+  #page-container .subnav--sticky .subnav__list {
+    justify-content: center;
+    padding-block: 0.5rem;
+  }
+}
+@media (max-width: 992px) {
+  #page-container .subnav--sticky .subnav__list.standard-container {
+    max-width: 750px;
+  }
+  #page-container .subnav--sticky a {
+    padding-block: 0.5rem;
+  }
+}
+@media (max-width: 768px) {
+  #page-container .subnav--sticky .subnav__list.standard-container {
+    max-width: 100%;
+    padding-inline: 1.2rem;
+  }
+}
+@media (max-width: 576px) {
+  #page-container .subnav--sticky {
+    position: relative;
+    top: 0;
+  }
+  #page-container .subnav--sticky a {
+    font-size: 1rem;
+  }
+}

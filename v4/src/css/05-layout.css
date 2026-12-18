@@ -1,0 +1,80 @@
+/* Page layout: the content column is always the same width and centred. Text is 568px wide: 600px less 16px of padding each side.
+   A contents nav sits in the left margin when the screen is wide enough (600px column + two 262px margins = 1124px, plus room for a scrollbar),
+   otherwise it stacks above the content. */
+#page-container .main-grid {
+  display: block;
+  max-width: 600px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+/* Directory pages (tiles, pathway cards) can be wider because each column in them is narrower than 450px, so lines of text stay under about 85 characters.
+   960px = two 450px columns, a 24px gap and 16px of padding each side. */
+#page-container .main-grid.main-grid--wide {
+  max-width: 960px;
+}
+#page-container .main-grid #table-of-contents {
+  margin-bottom: 1rem;
+  position: relative;
+  top: auto;
+}
+@media (min-width: 1140px) {
+  #page-container .main-grid #table-of-contents {
+    float: left;
+    width: 230px;
+    margin: 0 0 0 -262px;
+    position: sticky;
+    top: 110px;
+  }
+}
+/* A narrow text column for pages with no sidebar (the programme page): 600px, full width with padding on tablets and phones. */
+#page-container .standard-container.standard-container--narrow {
+  max-width: 600px;
+}
+#page-container .standard-container--narrow h2 {
+  font-size: var(--heading-2);
+}
+@media (max-width: 768px) {
+  #page-container .standard-container.standard-container--narrow {
+    max-width: 100%;
+  }
+}
+
+/* Banner cap: header banner images are never taller than 250px; width stays responsive */
+#page-container header.header #header-img {
+  width: 100%;
+  max-height: 250px;
+  object-fit: cover;
+}
+@media (min-width: 577px) {
+  #page-container header.header #header-img {
+    height: 250px;
+  }
+}
+
+/* "Webpage last updated": align with the left edge of the content, not indented 1rem as in the base template. */
+#page-container .timestamp {
+  padding-inline: 0;
+}
+
+/* Phones: leave room under the last line so the floating back to top button never covers text. */
+@media (max-width: 768px) {
+  #page-container {
+    padding-bottom: 6rem;
+  }
+}
+
+/* Icons are Font Awesome. The base template sizes icon images only, so size and colour the icon glyphs the same way. */
+#page-container .data-icon-card i {
+  font-size: 2.5rem;
+  color: var(--primary-colour);
+}
+#page-container .content-display-inner-grid i {
+  justify-self: center;
+  font-size: 6rem;
+  color: var(--primary-colour);
+}
+@media (max-width: 768px) {
+  #page-container .content-display-inner-grid i {
+    order: -1;
+  }
+}

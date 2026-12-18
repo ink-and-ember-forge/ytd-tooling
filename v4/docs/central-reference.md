@@ -1,0 +1,125 @@
+# V4 CSS and JS reference
+
+Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built from `src/`. Colours come from the theme (`data-theme` on `#page-container`), so every block works in both stylings with no extra classes.
+
+**How the vocabulary works.** Each family has one base class and modifiers: `.card` with `.card--link`, `.btn` with `.btn--sm`. A modifier adds to the base; combine several (`card card--accent card--tint card--action`). Parts of a block are `block__part` (`card__body`). Where two old components differed only in looks, they are now one base with a modifier; where they really were different things, they stay separate and are listed under "Standalone".
+
+## Source files
+
+| File | Holds |
+|---|---|
+| `00-base.css` | Themes, variables, prose, headings, tables, breadcrumb, banner, contents nav, at-a-glance, accordion, icon toggle, figure, hero text, image-text wrap, back to top |
+| `05-layout.css` | Content column widths, banner cap, timestamp, phone padding, icon sizes |
+| `10-buttons.css` | `.btn`, `.btn-group` |
+| `20-cards.css` | `.card`, `.card-grid` |
+| `30-media-text.css` | `.media-text` and the hero facts strip |
+| `40-subnav.css` | `.subnav` |
+| `50-blocks.css` | Key facts, cohorts, pills, filter bar, data list, numbered list, clauses, quotes, info callout, filters |
+
+## Buttons
+
+`<a class="btn">`, `<button class="btn">` or `<span class="btn">` (inside a card that is already a link).
+
+| Class | Effect |
+|---|---|
+| `.btn` | Filled in the primary colour, 10px corners, no underline |
+| `.btn--sm` | Smaller padding |
+| `.btn--block` | Full width |
+| `.btn--outline` | White with a grey border (second action) |
+| `.btn--ghost` | Small and transparent (show/hide toggles) |
+| `.btn-group` | A centred, wrapping row of 250px buttons. `--start` left-aligns on desktop; `--stack` stacks. Inside `.media-text` it always stacks. |
+
+## Cards
+
+Parts: `__media` (wraps an image so a badge can sit on it), `__img` (`--banner` is 150px tall), `__body`, `__title`, `__subtitle`, `__text`, `__meta` (a row of short facts), `__facts` (a list of facts with icons), `__note`, `__cta`, `__date`, `__icon` (`--plain` is the bare glyph), `__number`.
+
+| Modifier | Effect | Used for |
+|---|---|---|
+| (none) | White, rounded, soft shadow | Pathway card, contact card |
+| `--link` | The whole card is one link (`.stretched-link` inside, or the card is the `<a>`); lifts on hover, rings on keyboard focus | Resource, course, slim, event, numbered, tile |
+| `--row` | Image or date on the left, text on the right | Slim resource card, event card |
+| `--accent` | Primary-colour bar across the top | Contact card, navigation cards |
+| `--tint` | Secondary colour as background, no shadow | Navigation cards |
+| `--action` | Icon, text and button stacked; rows line up across a row of cards | Navigation card with a button |
+| `--numbered` | Number, title and big icon | Numbered navigation card |
+| `--tile` | Image on top and a centred link underneath; image zooms on hover | Directory tile |
+
+`.card-grid` lays cards out. The default fits as many 260-300px cards as possible.
+
+| Modifier | Effect |
+|---|---|
+| `--2` | Two equal columns (one on phones) |
+| `--3` | Three equal columns (one below 768px) |
+| `--numbered` | 185-210px columns, centred; add `--start` to left-align |
+| `--capped` | With `--2`: columns never wider than 450px |
+| `--even` | Every row the same height |
+| `--list` | One column, full width of the content column |
+| `--tiles` | Centred rows of `.card-grid__item`; `style="--columns: 3"` sets tiles per row |
+
+## Media beside text
+
+`<div class="media-text"> <div class="media-text__media"> ... <div class="media-text__body"> ...`. The two parts can come in either order in the HTML; the CSS places them.
+
+| Modifier | Layout |
+|---|---|
+| (none) | Picture on the left, a little narrower than the text |
+| `--flip` | Picture on the right |
+| `--center` | Even columns, vertically centred, 320px picture. A `.btn-group` in the media part makes "text and actions". |
+| `--feature` | Portrait picture and a heading, for one important document |
+| `--intro` | Page intro: text (max 450px) and a banner picture, instead of the banner image |
+| `--hero` | Programme hero: text and a large picture. Wrap it in `<section class="hero">` with `.hero__facts` (`__facts-list`) and `.hero__facts-mobile`. |
+| `--profile` | Small picture, wide text (educator, provider) |
+
+## Subnav
+
+`<nav class="subnav">` with `.subnav__list` and links; the current link has `aria-current="page"`. `.subnav--sticky` sticks under the navbar, spreads larger links across the band and links to sections of the same page; `ytd-template.js` measures it.
+
+## Other blocks
+
+| Block | Classes |
+|---|---|
+| Pills | `.pill` with `--open`, `--soon`, `--closed`, `--badge` (over an image), `--chip` (filter button, `.is-on` when chosen); `.pill-group` |
+| Info callout | `.info-toggle`, `.info-callout` with `--centered`, `--mobile` |
+| Filters | `.filters__header`, `__panel`, `__row`, `__field`, `__checkbox`, `__actions` (buttons are `.btn`) |
+| Data list | `dl.data-list` with `<div><dt><dd></div>` rows; `--label-width` sets the label column |
+| Key facts | `.key-facts`, `__note` |
+| Cohorts | `.cohorts` |
+| Filter bar | `.filter-bar`, with `.pill--chip` buttons |
+| Clauses, numbered list, quotes | `.clauses`, `.numbered-list`, `.quotes` |
+| Layout | `.main-grid` (`--wide`, `.no-toc`), `.standard-container` (`--narrow`) |
+
+## Standalone (not merged, and why)
+
+| Block | Why it stays separate |
+|---|---|
+| Accordion | Bootstrap collapse markup |
+| Icon toggle (`.data-icons-grid`, `.data-icon-card`, `.content-display`) | A tab-like control, not a card |
+| Image and text wrap (`.image-text-section`) | The text wraps round a floated image, which a grid cannot do |
+| Table, figure, hero text, contents nav, at a glance, breadcrumb | No overlap with anything else |
+
+## JavaScript
+
+| Module | What it does | Markup it needs |
+|---|---|---|
+| `10-page-offset.js` | Sets `--thinqi-navbar-height` and `--anchor-section-offset` on load and resize. | `.public-site-header` or `div.app-chrome`; optional `.subnav--sticky` |
+| `20-tooltips-back-to-top.js` | Bootstrap tooltips (if Bootstrap is loaded); back to top. | `[data-bs-toggle="tooltip"]`, `.back-to-top` |
+| `30-icon-accordion.js` | One icon-toggle panel open at a time. Globals `openAccordion` and `openAccordionKey`. | `.data-icon-trigger`, `.content-display` |
+| `40-info-callout.js` | Opens and closes info callouts (click, click outside, Escape). | `.info-toggle[aria-controls]` |
+| `50-collapsible-panel.js` | Shows and hides a panel and swaps the button text. | `button[data-panel-toggle][aria-controls]`; optional `data-label-show`, `data-label-hide` |
+| `60-resource-filter.js` | Text and chip filtering of cards. | `[data-filter-search]`, `.pill--chip[data-chip]`, `[data-filter]`, `.filter-bar__count` |
+
+There is no theme code in the JS.
+
+## Renamed from the earlier V4 draft
+
+| Old | New |
+|---|---|
+| `.buttons`, `.buttons a`, `.nav-card__button`, `.course-start`, `.cta-button`, `.pathway-card__button`, `.pathway-filters__apply/clear/toggle` | `.btn-group`, `.btn` (+ `--sm`, `--block`, `--outline`, `--ghost`) |
+| `.cards-grid`, `.nav-cards-grid`, `.slim-cards`, `.event-list`, `.pathway-cards-grid`, `.navigation-row` | `.card-grid` (+ `--3`, `--2 --even`, `--list`, `--2 --capped`, `--tiles`) |
+| `.card` (resource), `.slim-card`, `.event-list li`, `.pathway-card`, `.contact-card`, `.nav-card`, `.nav-card--numbered`, `.navigation-tile` | `.card` + `--link`, `--row`, `--accent`, `--tint`, `--action`, `--numbered`, `--tile` |
+| `.course-badge`, `.chip`, `.chips` | `.pill--badge`, `.pill--chip`, `.pill-group` |
+| `.two-column`, `.flex-section`, `.featured-publication`, `.page-intro`, `.hero__innergrid`, `.educators__card`, `.provider__innergrid` | `.media-text` + variants |
+| `.page-subnav`, `#subnav` | `.subnav`, `.subnav--sticky` |
+| `.pathway-info-toggle`, `.pathway-info-callout` | `.info-toggle`, `.info-callout` |
+| `.pathway-filters__*`, `.pathway-filter-field` | `.filters__*` |
+| `.contact-card__details`, `.slim-rows` | `.data-list` (`.slim-rows` was unused) |

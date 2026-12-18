@@ -1,0 +1,198 @@
+// YTD template JS · version 4.0.0
+(function () {
+"use strict";
+
+// Core helpers and the behaviours every page gets. Each module below registers itself with ready().
+// Nothing here knows about themes: a page's styling is the data-theme attribute on #page-container, read by the CSS only.
+
+const MOBILE_MAX_WIDTH = 768;
+
+const isMobile = () => window.innerWidth <= MOBILE_MAX_WIDTH;
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const scrollBehavior = () => (prefersReducedMotion() ? "auto" : "smooth");
+
+// Runs fn once the page is parsed, whether this file loads in the head or at the end of the body.
+function ready(fn) {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", fn, { once: true });
+  } else {
+    fn();
+  }
+}
+// Publish the heights of the platform navbar and the optional sticky subnav as CSS
+// variables, so the page container and anchored sections clear them.
+function updateScrollOffset() {
+  const mobile = isMobile();
+  const navbar =
+    document.querySelector("div.app-chrome") ||
+    document.querySelector(".public-site-header");
+  const subnav = document.querySelector(".subnav--sticky");
+
+  const navbarHeight = navbar ? navbar.offsetHeight : 0;
+  // The subnav only takes up space beside the navbar on wider screens.
+  const subnavHeight = subnav && !mobile ? subnav.offsetHeight : 0;
+
+  // Fallbacks for pages with no measurable navbar.
+  const anchorOffset = navbarHeight + subnavHeight || (mobile ? 137 : 145);
+  const navbarOffset = navbarHeight || (mobile ? 137 : 95);
+
+  const root = document.documentElement.style;
+  root.setProperty("--anchor-section-offset", `${anchorOffset}px`);
+  root.setProperty("--thinqi-navbar-height", `${navbarOffset}px`);
+}
+ready(updateScrollOffset);
+window.addEventListener("resize", updateScrollOffset);
+// Tooltips (Bootstrap). A page without Bootstrap simply gets no tooltips.
+ready(() => {
+  if (!window.bootstrap) return;
+  document
+    .querySelectorAll('[data-bs-toggle="tooltip"]')
+    .forEach((el) => new bootstrap.Tooltip(el, { container: el }));
+});
+
+// Back to top: appears after half a screen (a whole screen on phones).
+ready(() => {
+  const backToTopBtn = document.querySelector(".back-to-top");
+  if (!backToTopBtn) return;
+  window.addEventListener("scroll", () => {
+    const threshold = isMobile() ? window.innerHeight : window.innerHeight / 2;
+    backToTopBtn.style.display = window.scrollY < threshold ? "none" : "flex";
+  });
+  backToTopBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  });
+});
+// Icon-toggle accordion: one panel open at a time. The "active" class on the
+// panel and on the tile is the single source of truth; CSS shows and hides.
+// openAccordion and openAccordionKey are global because the markup calls them from onclick and onkeydown.
+function setTileActive(tile, active) {
+  tile.classList.toggle("active", active);
+  // The tile's parent is the trigger, which may carry aria-expanded.
+  const trigger = tile.parentElement;
+  if (trigger && trigger.hasAttribute("aria-expanded")) {
+    trigger.setAttribute("aria-expanded", String(active));
+  }
+}
+
+function openAccordion(tileColumn, contentId) {
+  const tile = tileColumn.querySelector(".data-icon-card");
+  const content = document.getElementById(contentId);
+  const opening = !content.classList.contains("active");
+
+  document.querySelectorAll(".content-display.active").forEach((panel) => {
+    if (panel !== content) panel.classList.remove("active");
+  });
+  document.querySelectorAll(".data-icon-card.active").forEach((other) => {
+    if (other !== tile) setTileActive(other, false);
+  });
+
+  content.classList.toggle("active", opening);
+  setTileActive(tile, opening);
+  if (!opening) return;
+
+  // On mobile the panel opens directly under its tile.
+  if (isMobile()) tileColumn.insertAdjacentElement("afterend", content);
+  content.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+}
+
+function openAccordionKey(event, tileColumn, contentId) {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault(); // Space would otherwise scroll the page
+    openAccordion(tileColumn, contentId);
+  }
+}
+
+window.openAccordion = openAccordion;
+window.openAccordionKey = openAccordionKey;
+// Info callout: a .info-toggle button opens the callout named by its aria-controls.
+// It closes on a second click on the toggle, a click anywhere else, or Escape.
+// One set of listeners serves every toggle on the page.
+ready(() => {
+  const toggles = document.querySelectorAll(".info-toggle");
+  if (!toggles.length) return;
+
+  const setOpen = (toggle, callout, open) => {
+    callout.toggleAttribute("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  const calloutFor = (toggle) =>
+    document.getElementById(toggle.getAttribute("aria-controls"));
+
+  document.addEventListener("click", (e) => {
+    const clicked = e.target.closest(".info-toggle");
+    toggles.forEach((toggle) => {
+      const callout = calloutFor(toggle);
+      if (!callout) return;
+      if (toggle === clicked) {
+        setOpen(toggle, callout, callout.hasAttribute("hidden"));
+      } else if (!callout.contains(e.target)) {
+        setOpen(toggle, callout, false);
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    toggles.forEach((toggle) => {
+      const callout = calloutFor(toggle);
+      if (callout) setOpen(toggle, callout, false);
+    });
+  });
+});
+// Collapsible panel: <button data-panel-toggle aria-controls="panel-id" aria-expanded="true"> shows and hides the panel.
+// The button's text switches between data-label-show and data-label-hide (default "Show filters" / "Hide filters").
+ready(() => {
+  document.querySelectorAll("[data-panel-toggle]").forEach((toggle) => {
+    const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!panel) return;
+    const showLabel = toggle.dataset.labelShow || "Show filters";
+    const hideLabel = toggle.dataset.labelHide || "Hide filters";
+
+    toggle.addEventListener("click", () => {
+      const open = panel.hasAttribute("hidden");
+      panel.toggleAttribute("hidden", !open);
+      toggle.textContent = open ? hideLabel : showLabel;
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+  });
+});
+// Resource filter: a search box and a row of chips narrow a list of cards.
+//   <input data-filter-search>               free text, matched against each card's data-filter words
+//   <button class="pill pill--chip" data-chip="pdf">    one kind at a time; data-chip="" means all
+//   <li data-filter="welcome pack pdf">      the words a card can be found by
+//   <p class="filter-bar__count">            "3 resources shown"
+ready(() => {
+  const search = document.querySelector("[data-filter-search]");
+  if (!search) return;
+
+  const chips = document.querySelectorAll(".pill--chip[data-chip]");
+  const cards = document.querySelectorAll("[data-filter]");
+  const count = document.querySelector(".filter-bar__count");
+  let kind = "";
+
+  function applyFilter() {
+    const text = search.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const tags = card.dataset.filter;
+      const visible = tags.includes(text) && (!kind || tags.includes(kind));
+      card.style.display = visible ? "" : "none";
+      if (visible) shown++;
+    });
+    if (count) count.textContent = `${shown} resources shown`;
+  }
+
+  search.addEventListener("input", applyFilter);
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      chips.forEach((other) => other.classList.remove("is-on"));
+      chip.classList.add("is-on");
+      kind = chip.dataset.chip;
+      applyFilter();
+    });
+  });
+  applyFilter();
+});
+})();

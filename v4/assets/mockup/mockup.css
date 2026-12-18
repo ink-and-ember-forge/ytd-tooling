@@ -1,0 +1,276 @@
+body {
+  margin: 0;
+}
+.mock-site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 95px;
+  background: #fff;
+  border-bottom: 1px solid #d3d3d3;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0.25rem 1.5rem;
+  padding: 0 1rem;
+  font: 13px sans-serif;
+  color: #777;
+}
+.mock-tag {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  max-width: 340px;
+  background: #222;
+  color: #fff;
+  font: 12px/1.4 sans-serif;
+  padding: 10px 12px;
+  border-radius: 8px;
+  z-index: 200;
+  opacity: 0.92;
+  display: grid;
+  gap: 4px;
+}
+.mock-tag strong {
+  font-size: 13px;
+}
+.mock-tag a {
+  color: #ffd37a;
+}
+.mock-new {
+  position: relative;
+  margin-top: 1rem;
+}
+/* Gallery page (index.html) */
+body.gallery {
+  font-family: "Noto Sans", system-ui, sans-serif;
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: #222;
+}
+.gallery h1 {
+  margin-bottom: 0.25rem;
+}
+.gallery .lead {
+  color: #555;
+}
+.gallery section {
+  margin-block: 2rem;
+}
+.gallery h2 {
+  margin-bottom: 0.1rem;
+}
+.gallery .d {
+  margin-top: 0;
+  color: #555;
+}
+.gallery ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.gallery li a {
+  display: grid;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+.gallery li a:hover {
+  border-color: #a3195b;
+}
+.gallery li span {
+  color: #666;
+  font-size: 0.9rem;
+}
+.gallery .key {
+  background: #f3f5fa;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+/* Theme switcher: a segmented control in the fake platform header, outside the template. */
+.mock-theme {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0.15rem;
+  border: 1px solid #d3d3d3;
+  border-radius: 999px;
+  background: #f6f6f6;
+}
+.mock-theme legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.mock-theme label {
+  cursor: pointer;
+}
+.mock-theme input {
+  position: absolute;
+  opacity: 0;
+}
+.mock-theme span {
+  display: block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  color: #444;
+  font-weight: 600;
+}
+.mock-theme input:checked + span {
+  background: #222;
+  color: #fff;
+}
+.mock-theme input:focus-visible + span {
+  outline: 3px solid #222;
+  outline-offset: 2px;
+}
+
+/* The block library: a dark header so it never reads as a page template. */
+.mock-site-header--library {
+  background: #222;
+  border-bottom-color: #222;
+  color: #ddd;
+}
+.mock-site-header--library strong {
+  color: #fff;
+}
+.mock-site-header--library .mock-theme {
+  background: #333;
+  border-color: #555;
+}
+.mock-site-header--library .mock-theme span {
+  color: #ddd;
+}
+.mock-site-header--library .mock-theme input:checked + span {
+  background: #fff;
+  color: #222;
+}
+.mock-site-header--library .mock-theme input:focus-visible + span {
+  outline-color: #fff;
+}
+
+/* Gallery: "which template?" guide, per-template descriptions, and the separate reference-tool panel */
+.gallery .guide {
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+.gallery .guide a {
+  display: inline;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+}
+.gallery .use {
+  margin: 0.1rem 0 0.75rem;
+  color: #333;
+}
+.gallery li a small {
+  margin-top: 0.15rem;
+  color: #666;
+}
+.gallery .tool {
+  margin-top: 3rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  background: #222;
+  color: #fff;
+}
+.gallery .tool h2 {
+  margin-top: 0;
+  color: #fff;
+}
+.gallery .tool .label {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid #ffd37a;
+  border-radius: 999px;
+  color: #ffd37a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.gallery .tool .d {
+  color: #ddd;
+}
+.gallery .tool li a {
+  background: #333;
+  border-color: #555;
+  color: #fff;
+}
+.gallery .tool li a:hover {
+  border-color: #ffd37a;
+}
+.gallery .tool li span {
+  color: #ccc;
+}
+
+/* "All mockups" link in the fake platform header, beside the theme switcher. */
+.mock-home {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #222;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid #d3d3d3;
+  border-radius: 10px;
+  background: #f6f6f6;
+  padding: 0.3rem 0.8rem;
+}
+.mock-home:hover {
+  background: #eee;
+}
+.mock-home:focus-visible {
+  outline: 3px solid #222;
+  outline-offset: 2px;
+}
+@media (max-width: 1000px) {
+  .mock-home {
+    position: static;
+    transform: none;
+  }
+}
+
+/* The "what is this template" box is a <details>, so it can be collapsed. */
+details.mock-tag {
+  display: block;
+}
+details.mock-tag summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+}
+details.mock-tag summary::-webkit-details-marker {
+  display: none;
+}
+details.mock-tag summary::before {
+  content: "\25BE\00a0";
+}
+details.mock-tag:not([open]) summary::before {
+  content: "\25B8\00a0";
+}
+details.mock-tag summary:focus-visible {
+  outline: 3px solid #ffd37a;
+  outline-offset: 2px;
+}
+details.mock-tag > span {
+  display: block;
+  margin-top: 4px;
+}
