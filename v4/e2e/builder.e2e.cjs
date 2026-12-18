@@ -87,6 +87,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator(".tr-paste").count(), 0, "there is no bulk paste");
     assert.ok((await page.locator(".tr-grouphead").count()) >= 3, "sentences are grouped by page section");
     assert.equal(await page.locator(".tr-grouphead", { hasText: "Top of the page" }).count(), 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "the page itself does not scroll or leave empty space below the builder");
     await page.getByRole("button", { name: "Get Welsh code" }).click();
     const cy = await page.locator("dialog textarea").first().inputValue();
     assert.ok(cy.includes('lang="cy"') && cy.includes("Yn ôl i'r brig") && !cy.includes("<!--ytd:"));

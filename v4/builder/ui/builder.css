@@ -60,7 +60,7 @@ button.template-card:hover:not(:disabled) { border-color: var(--accent); box-sha
 
 /* workbench */
 .workbench { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(300px, 400px) 1fr; gap: 1px; background: var(--line); }
-.pane { background: var(--white); overflow: auto; min-height: 0; }
+.pane { background: var(--white); overflow: auto; min-height: 0; position: relative; }
 .pane-head { padding: 1rem 1rem .5rem; position: sticky; top: 0; background: var(--white); z-index: 2; border-bottom: 1px solid var(--line); }
 .pane-head h2 { font-size: 1.15rem; }
 #form { padding: 1rem; }
