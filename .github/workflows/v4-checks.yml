@@ -1,0 +1,23 @@
+name: v4 checks
+# The v4 page templates and their central CSS and JS (v4/). The v3 builder is checked by test.yml and is not touched by this.
+on:
+  pull_request:
+    paths: ["v4/**", "package.json", ".github/workflows/v4-checks.yml"]
+  push:
+    branches: [main]
+    paths: ["v4/**", "package.json", ".github/workflows/v4-checks.yml"]
+  workflow_dispatch:
+jobs:
+  v4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the release tags are needed to check that released files never change
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Built files, page links, page checks, class contract and tagged releases
+        run: npm run test:v4
+      - name: CDN integrity hashes match the live files
+        run: node v4/scripts/check.mjs --online

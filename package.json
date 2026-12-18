@@ -11,7 +11,9 @@
     "check": "npm test",
     "release": "node scripts/release.js",
     "new-block": "node scripts/new-block.js",
-    "serve": "npx --yes serve ."
+    "serve": "npx --yes serve .",
+    "test:v4": "node --test v4/test/*.test.js",
+    "build:v4": "node v4/scripts/build-central.mjs && node v4/scripts/build.mjs"
   },
   "devDependencies": {
     "linkedom": "^0.18.15",

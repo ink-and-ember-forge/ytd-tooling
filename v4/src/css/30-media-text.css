@@ -1,0 +1,324 @@
+/* Media beside text: one .media-text for every "picture and words" layout. Parts: __media and __body, in either order in the HTML
+   (the CSS places them, so the same markup can put the picture on either side).
+     (none)     a picture a little narrower than the text, on the left        (two-column)
+     --flip     the picture on the right
+     --center   even columns, vertically centred, 320px picture                (text and video)
+     --feature  a portrait picture and a heading, for one important document   (featured publication)
+     --intro    page intro: text and a banner picture, in place of the banner image
+     --hero     programme hero: text and a large picture, with a facts strip over it
+     --profile  a small picture and a wide text column                         (educator, provider)
+   On tablets and phones everything stacks; the picture goes first unless the variant puts the text first (intro, hero, or a button group in the media column). */
+#page-container .media-text {
+  --media-col: 0.8fr;
+  --body-col: 1fr;
+  --gap: 2rem;
+  --media-offset: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, var(--media-col)) minmax(0, var(--body-col));
+  grid-template-areas: "media body";
+  gap: var(--gap);
+  align-items: start;
+}
+#page-container .media-text__media {
+  grid-area: media;
+  min-width: 0;
+}
+#page-container .media-text__body {
+  grid-area: body;
+  min-width: 0;
+}
+#page-container .media-text__media img,
+#page-container .media-text__media iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+#page-container .media-text__media iframe {
+  aspect-ratio: 16 / 9;
+  border: none;
+}
+@media (min-width: 769px) {
+  #page-container .media-text__media {
+    margin-top: var(--media-offset);
+  }
+  #page-container .media-text.media-text--flip {
+    grid-template-columns: minmax(0, var(--body-col)) minmax(0, var(--media-col));
+    grid-template-areas: "body media";
+  }
+}
+
+/* --center */
+#page-container .media-text--center {
+  --media-col: 1fr;
+  --gap: 3rem;
+  --media-offset: 0;
+  align-items: center;
+}
+#page-container .media-text--center .media-text__media {
+  justify-self: end;
+  width: 100%;
+}
+#page-container .media-text--center .media-text__media img {
+  max-width: 320px;
+  margin-left: auto;
+  border-radius: 16px;
+}
+/* Text and actions: a button group in the media column. It has a fixed width, starts level with the text and comes after the text on phones. */
+#page-container .media-text__media:has(> .btn-group) {
+  align-self: start;
+  max-width: 280px;
+  justify-self: end;
+}
+#page-container .media-text__media > .btn-group {
+  margin-top: 0;
+}
+
+/* --feature */
+#page-container .media-text--feature {
+  --media-col: 4fr;
+  --body-col: 5fr;
+  --gap: 1.5rem 2rem;
+  --media-offset: 0;
+  margin-block: 1.5rem;
+}
+#page-container .media-text--feature .media-text__media img {
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+  border-radius: 20px;
+}
+#page-container .media-text--feature .media-text__body h3 {
+  margin-top: 0;
+  font-size: var(--heading-2);
+  color: inherit;
+}
+
+/* --intro: text on the left (never wider than 450px), a banner picture on the right. */
+#page-container .media-text--intro {
+  --media-col: 380px;
+  --body-col: 1fr;
+  --gap: 3rem;
+  --media-offset: 0;
+  grid-template-columns: minmax(0, var(--body-col)) minmax(0, var(--media-col));
+  grid-template-areas: "body media";
+  max-width: 960px; /* two 450px columns, a 24px gap and 16px of padding each side */
+  margin-inline: auto;
+  padding: 1.5rem 1rem 0.5rem;
+}
+#page-container .media-text--intro .media-text__body {
+  max-width: 450px;
+}
+#page-container .media-text--intro .media-text__media img {
+  max-height: 250px; /* banner cap, as on every page */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* --hero: the programme hero. The facts strip (.hero__facts) sits over the bottom of the picture on desktop. */
+#page-container .media-text--hero {
+  --media-col: 1fr;
+  --body-col: 1.5fr;
+  --media-offset: 0;
+  grid-template-columns: minmax(0, var(--body-col)) minmax(0, var(--media-col));
+  grid-template-areas: "body media";
+  justify-items: center;
+}
+/* The section around the hero: positions the facts strip and sets the width. */
+#page-container .hero {
+  max-width: 1140px;
+  margin-inline: auto;
+  position: relative;
+}
+#page-container .media-text--hero .media-text__body {
+  padding-inline: 2rem;
+}
+#page-container .media-text--hero h1 {
+  font-size: var(--heading-1);
+  line-height: 120%;
+  margin-block: 1.5rem;
+}
+#page-container .media-text--hero .media-text__media {
+  width: 100%;
+}
+#page-container .media-text--hero .media-text__media img {
+  height: 415px;
+  border-radius: 20px;
+  object-fit: cover;
+}
+#page-container .hero__logo {
+  width: 60px;
+}
+
+/* --profile */
+#page-container .media-text--profile {
+  --media-col: 1fr;
+  --body-col: 3fr;
+  --media-offset: 0;
+  align-items: center;
+}
+#page-container .media-text--profile .media-text__media {
+  justify-self: center;
+  width: 100%;
+  text-align: center;
+}
+#page-container .media-text--profile .media-text__media img {
+  width: 85%;
+  margin-inline: auto;
+  border-radius: 0;
+  object-fit: contain;
+}
+#page-container .media-text--profile .media-text__body {
+  padding-right: 2rem;
+}
+
+/* The facts strip over the hero: three facts, each with an icon and an optional info callout. */
+#page-container .hero__facts {
+  display: flex;
+  position: absolute;
+  bottom: 35px;
+  width: 100%;
+}
+#page-container .hero__facts-list {
+  display: flex;
+  margin-inline: auto;
+  justify-content: center;
+  list-style: none;
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 0.8rem;
+  border-radius: 20px;
+}
+#page-container .hero__facts-list li {
+  position: relative;
+  display: flex;
+  align-items: start;
+  padding-inline: 2.5rem;
+}
+#page-container .hero__facts-list li:not(:last-child) {
+  border-right: 1px var(--tile-border-colour) solid;
+}
+#page-container .hero__facts-list li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#page-container .hero__facts-list i {
+  width: 20px;
+  margin-right: 0.4rem;
+  font-size: 20px;
+  text-align: center;
+  color: var(--primary-colour);
+}
+/* On phones the facts are a plain list under the picture. */
+#page-container .hero__facts-mobile {
+  display: none;
+}
+#page-container .hero__facts-mobile li {
+  position: relative;
+  display: flex;
+  line-height: 1.8rem;
+}
+#page-container .hero__facts-mobile i {
+  width: 22px;
+  margin-right: 12px;
+  font-size: 22px;
+  text-align: center;
+  color: var(--primary-colour);
+  align-self: center;
+}
+
+@media (max-width: 1200px) {
+  #page-container .hero {
+    max-width: 960px;
+  }
+  #page-container .media-text--hero .media-text__body {
+    padding-inline: 0;
+  }
+}
+@media (max-width: 992px) {
+  #page-container .hero {
+    max-width: 750px;
+  }
+  #page-container .hero__facts {
+    position: relative;
+    bottom: 0;
+  }
+  #page-container .hero__facts-list {
+    width: 100%;
+    margin-bottom: 0;
+  }
+  #page-container .hero__facts-list li {
+    padding-inline: 1.5rem;
+    font-size: smaller;
+  }
+}
+
+/* Tablets and phones: stack. */
+@media (max-width: 768px) {
+  #page-container .media-text:not(.media-text--profile) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "body";
+    gap: 1.5rem;
+  }
+  #page-container .media-text--intro,
+  #page-container .media-text--hero,
+  #page-container .media-text:has(.media-text__media > .btn-group) {
+    grid-template-areas: "body" "media";
+  }
+  #page-container .media-text--intro {
+    padding-inline: 1.2rem;
+  }
+  #page-container .hero {
+    max-width: 100%;
+    padding-inline: 1.2rem;
+  }
+  #page-container .media-text--hero .media-text__body {
+    padding-inline: 0;
+  }
+  #page-container .media-text:not(.media-text--profile) .media-text__media img {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: top;
+    margin-inline: auto;
+  }
+  #page-container .media-text--feature .media-text__media img {
+    aspect-ratio: 16 / 10;
+  }
+  #page-container .media-text--intro .media-text__media img {
+    aspect-ratio: 16 / 9;
+    object-position: center;
+  }
+  #page-container .media-text--center .media-text__media {
+    justify-self: stretch;
+  }
+  #page-container .media-text--center .media-text__media img {
+    max-width: 100%;
+  }
+  #page-container .media-text__media:has(> .btn-group) {
+    max-width: none;
+  }
+}
+@media (max-width: 576px) {
+  #page-container .media-text--hero .media-text__media img {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-position: 0% 20%;
+  }
+  #page-container .hero__facts {
+    display: none;
+  }
+  #page-container .hero__facts-mobile {
+    padding-left: 0;
+    list-style-type: none;
+    display: block;
+    margin-top: 2rem;
+  }
+  #page-container .media-text--profile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "body";
+    gap: 1rem;
+  }
+  #page-container .media-text--profile .media-text__body {
+    padding-right: 0;
+  }
+}

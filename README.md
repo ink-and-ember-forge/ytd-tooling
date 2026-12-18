@@ -8,6 +8,7 @@ Everything needed to build pages in the Gwella template style, and to bring olde
 - **Suggest an improvement**: a button pinned to the corner of every screen opens the improvement request form (a ClickUp form), so editors can report a problem or an idea without leaving the builder.
 - **Tours and "what's new"**: the round **?** button in the header runs a short guided tour of whichever view is showing (the builder, or What's changed). On a first visit a toast offers the builder tour. The builder remembers the last version each browser opened, and shows a "What's new since your last visit" box when the changelog has releases newer than that.
 - **Developer mode**: the Upgrade and Validate views are hidden by default. To show them, open the builder with `?dev` on the end of the address once (for example `https://<user>.github.io/<repo>/?dev`). The browser remembers it. To hide them again use *Project → Developer mode is on · turn off*, or open the page with `?dev=off`. (`#upgrade` and `#validate` links only work while it is on.)
+- **Version 4** (`v4/`, work in progress): the next major release, built beside everything above, which is unchanged. Start at [v4/README.md](v4/README.md).
 - **Template** (`template/`): the reference page showing every block, using the current base code.
 - **Changelog** (`changelog/changelog.json`): the version history, as data. The newest release *is* the current version.
 

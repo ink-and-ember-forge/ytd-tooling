@@ -1,0 +1,2034 @@
+/* YTD template CSS · version 4.0.0 */
+
+/* Base styles. Block CSS goes inside #page-container. ytd-template.js sets --thinqi-navbar-height and --anchor-section-offset; read them, never redeclare them. */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Anyone who asks their system for less motion gets none: no smooth scrolling, no lifting cards, no sliding arrows. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  #page-container *,
+  #page-container *::before,
+  #page-container *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* The two stylings. A page is only ever one of them, chosen by data-theme on #page-container:
+     <div id="page-container" data-theme="gwella">     burgundy
+     <div id="page-container" data-theme="ytydysgu">   navy
+   Every block reads --primary-colour and --secondary-colour, so a block never needs its own theme rules.
+   With no data-theme the page falls back to Gwella; scripts/check.mjs fails a page that has none. */
+#page-container,
+#page-container[data-theme="gwella"] {
+  --primary-colour: #a3195b;
+  --secondary-colour: #faf3f7;
+}
+
+#page-container[data-theme="ytydysgu"] {
+  --primary-colour: #325083;
+  --secondary-colour: #f3f6fb;
+}
+
+body > main > article.plain-text {
+  overflow: visible !important;
+}
+
+#page-container {
+  --heading-1: 1.625rem;
+  --heading-2: 1.375rem;
+  --heading-3: 1.125rem;
+  --numbered-subheading: 20px;
+
+  /* Neutral colours, named for what they are used for (not for the colour), so a change says what it affects.
+     They are the same in every theme; the theme colours are --primary-colour and --secondary-colour above. */
+  --page-background: #fff;                                 /* behind the whole page */
+  --text-on-primary: #fff;                                 /* text on a primary-coloured surface: buttons, the contents heading */
+  --floating-button-background: rgba(255, 255, 255, 0.8);  /* the back-to-top button, over the content */
+  --subheading-colour: #000;                               /* sub-headings (h3) in the content column */
+  --card-text-colour: #000;                                /* text inside cards */
+  --focus-ring-colour: #000;                               /* the outline that shows keyboard focus */
+  --panel-background: #e8e8e8;                             /* the At a glance panel */
+  --shadow-colour: #000;                                   /* shadows under cards and tiles (mixed with transparent for strength) */
+  --divider-colour: #545454;                               /* the | between breadcrumb items */
+  --secondary-text-colour: #545454;                        /* quieter text: the current page in the breadcrumb, the timestamp */
+  --hover-background: #f1f1f1;                             /* background of a contents item under the pointer */
+  --tile-border-colour: #d3d3d3;                           /* the border round an icon toggle tile */
+
+  --bs-font-sans-serif: "Noto Sans", "Noto Sans Arabic", sans-serif;
+  --bs-body-font-family: "Noto Sans", "Noto Sans Arabic", sans-serif;
+
+  margin-top: var(--thinqi-navbar-height, 95px);
+  line-height: 160%;
+  background-color: var(--page-background) !important;
+  font-family: var(--bs-font-sans-serif) !important;
+
+  &,
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  p {
+    margin-block: 1em;
+  }
+
+  ul {
+    list-style-type: disc;
+    padding-left: 40px;
+  }
+
+  ol {
+    list-style-type: decimal;
+    padding-left: 40px;
+    margin-block: 1em;
+  }
+
+  ol > li {
+    display: list-item;
+  }
+
+  ol > li::marker {
+    font-weight: bold;
+  }
+
+  li {
+    line-height: 1.5em;
+  }
+
+  section {
+    /* Padding, not margin, gives the 64px gap between sections. */
+    padding-block: 1.25rem;
+    scroll-margin-top: var(--anchor-section-offset, 145px);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-weight: bold;
+    margin-block: 1.5rem;
+    /* Keeps anchored headings clear of the navbar. */
+    scroll-margin-top: var(--anchor-section-offset, 145px);
+  }
+
+  a {
+    color: var(--primary-colour);
+    text-decoration: underline;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  .standard-container {
+    max-width: 860px;
+    margin-inline: auto;
+
+    @media (max-width: 1200px) {
+      max-width: 750px;
+    }
+
+    @media (max-width: 768px) {
+      max-width: 100%;
+      padding-inline: 1.2rem;
+    }
+  }
+
+  .content-column {
+    /* A grid item is as wide as its widest unbreakable content unless told otherwise, so a wide table (or a long address)
+       would widen the whole page. min-width: 0 lets a scrolling box inside it do its job. */
+    min-width: 0;
+
+    h2 {
+      font-size: var(--heading-2);
+      font-weight: bold;
+      margin-block: 1.5rem;
+    }
+
+    h3 {
+      font-size: var(--heading-3);
+      font-weight: 600;
+      color: var(--subheading-colour);
+    }
+
+    @media (max-width: 768px) {
+      display: contents;
+    }
+  }
+
+  /* A plain <table> is themed too: a header row in the primary colour and thin dividers. Add class="table--striped" for
+     striped rows. Wrap it in <div class="table-scroll"> (the Table block does) so it scrolls instead of widening the page. */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1rem;
+    font-size: 0.95rem;
+
+    caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 600;
+      padding-bottom: 0.5rem;
+      color: var(--subheading-colour);
+    }
+
+    th,
+    td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--divider-colour);
+    }
+
+    thead th {
+      background-color: var(--primary-colour);
+      color: var(--text-on-primary);
+      font-weight: 600;
+      border-bottom: 0;
+    }
+
+    tbody th {
+      font-weight: 600;
+    }
+
+    &.table--striped tbody tr:nth-child(even) {
+      background-color: var(--secondary-colour);
+    }
+  }
+
+  /* For an H2 directly below the page title (H1): pulls it up to close the gap.
+     Same specificity as ".content-column h2" and later in the file, so it wins
+     without !important. */
+  h2.tight-heading {
+    margin-top: -1rem;
+  }
+
+  .button-icon {
+    margin-left: 0.25rem;
+  }
+
+  #breadcrumb-nav {
+    padding: 1rem;
+
+    #breadcrumb-nav__list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      gap: 0.4rem;
+
+      li:not(:last-child)::after {
+        content: "|";
+        margin-left: 0.5rem;
+        color: var(--divider-colour);
+      }
+
+      li:last-child {
+        color: var(--secondary-text-colour);
+      }
+    }
+
+    a {
+      color: var(--primary-colour);
+      text-decoration: underline;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+
+  .header {
+    width: 100%;
+  }
+
+  #header-img {
+    width: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+    display: block;
+
+    @media (max-width: 576px) {
+      object-fit: contain;
+    }
+  }
+
+  #header-h1 {
+    font-size: var(--heading-1);
+    color: var(--primary-colour);
+    line-height: 120%;
+    font-weight: bold;
+    margin-block: 1.5rem;
+
+    @media (max-width: 768px) {
+      order: 1;
+    }
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 3fr;
+    gap: 2rem;
+    align-items: start;
+    padding-inline: 1rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .content-body {
+    margin-top: 1rem;
+    min-width: 0; /* see .content-column: on phones this is the grid item */
+
+    /* The order belongs on .content-body, the grid item on mobile. */
+    @media (max-width: 768px) {
+      order: 4;
+    }
+  }
+
+  #table-of-contents {
+    position: sticky;
+    top: 110px;
+
+    @media (max-width: 768px) {
+      order: 3;
+      padding-top: 0;
+      position: relative;
+      top: 0;
+    }
+
+    #table-of-contents-heading {
+      border-radius: 20px;
+      background-color: var(--primary-colour);
+      color: var(--text-on-primary);
+      padding: 5px;
+      text-align: center;
+      font-weight: 400;
+      line-height: 1.5;
+      font-size: 1.2em;
+      margin-block: 1.5rem 0.75em;
+    }
+
+    ul {
+      padding-left: 0;
+    }
+
+    li {
+      list-style: none;
+      border-radius: 10px;
+      padding: 10px;
+      background-color: var(--secondary-colour);
+      margin-left: 0;
+
+      &:hover {
+        background-color: var(--hover-background);
+      }
+
+      & + li {
+        margin-top: 1rem;
+      }
+    }
+
+    .toc-link {
+      color: var(--primary-colour);
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+
+  /* File type and size after a download link or card title, e.g. (PDF, 21.5MB). Never underlined, quieter than the link. */
+  .file-size {
+    /* inline-block, not block: a block inside a link still inherits the link's underline; an atomic inline box does not. */
+    display: inline-block;
+    width: 100%;
+    font-size: 0.9em;
+    font-weight: 400;
+    color: var(--secondary-text-colour);
+    text-decoration: none;
+  }
+
+  .timestamp {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--secondary-text-colour);
+    padding-inline: 1rem;
+  }
+
+  .back-to-top {
+    display: none;
+    flex-direction: column;
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    background-color: var(--floating-button-background);
+    border: none;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary-colour);
+    font-weight: bold;
+    padding: 0.5rem 0.8rem;
+    border-radius: 10px;
+    cursor: pointer;
+    z-index: 99;
+
+    & > i {
+      font-size: 30px;
+      color: var(--primary-colour);
+    }
+  }
+
+  #at-a-glance {
+    background-color: var(--panel-background);
+    border-bottom: 4px solid var(--primary-colour);
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+
+    @media (max-width: 768px) {
+      order: 2;
+    }
+
+    #at-a-glance-heading {
+      margin-block: 0 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--primary-colour);
+    }
+
+    ul {
+      margin-block: 0;
+
+      li + li {
+        margin-top: 10px;
+      }
+    }
+  }
+
+  .hero-text {
+    .hero-text__intro {
+      font-size: 1.25em;
+    }
+  }
+
+  .image-text-section {
+    > img,
+    > iframe {
+      float: right;
+      width: 100%;
+      max-width: 275px;
+      margin: 0 0 1rem 1.5rem;
+      border-radius: 16px;
+    }
+
+    > iframe {
+      aspect-ratio: 16 / 9;
+      height: auto;
+      border: none;
+    }
+
+    > img.media-large {
+      width: 340px;
+      max-width: 45%;
+    }
+
+    > div {
+      min-width: 0;
+    }
+
+    &::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+
+    h3 {
+      color: var(--primary-colour);
+      font-size: var(--numbered-subheading);
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      margin-top: 0;
+
+      > img,
+      > iframe {
+        float: none;
+        display: block;
+        max-width: none;
+        width: 100%;
+        margin: 0 auto 1rem;
+      }
+
+      > img {
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        object-position: top;
+        margin: 0 auto 1rem;
+      }
+
+      > img.media-large {
+        float: right;
+        display: inline;
+        width: 200px;
+        max-width: 40%;
+        aspect-ratio: auto;
+        object-fit: initial;
+        margin: 0 0 1.5rem 2.5rem;
+      }
+    }
+  }
+
+  .accordion {
+    margin-block: 1rem 1.5rem;
+
+    .accordion-header {
+      margin: 0;
+    }
+
+    .accordion-item {
+      border: none !important;
+    }
+
+    .accordion-button {
+      color: var(--primary-colour) !important;
+      background-color: transparent !important;
+      padding: 0.5rem 0 !important;
+      box-shadow: none !important;
+      font-weight: 600;
+
+      .accordion-button-text {
+        text-decoration: underline;
+      }
+
+      &:hover .accordion-button-text {
+        text-decoration: none;
+      }
+
+      /* The block removes Bootstrap's focus shadow, so keyboard focus needs its own ring. */
+      &:focus-visible {
+        outline: 3px solid var(--focus-ring-colour);
+        outline-offset: 4px;
+        position: relative;
+        z-index: 2;
+      }
+
+      &::after {
+        display: none;
+      }
+
+      &::before {
+        content: "▸";
+        scale: 2;
+        margin-right: 8px;
+        transition: transform 0.2s ease-in-out;
+        color: var(--primary-colour);
+      }
+
+      &:not(.collapsed) {
+        background-color: transparent !important;
+        color: var(--primary-colour) !important;
+        box-shadow: none !important;
+
+        &::before {
+          transform: rotate(90deg);
+        }
+      }
+    }
+
+    .accordion-body {
+      padding: 1rem 0;
+    }
+  }
+
+  .data-icons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-block: 1.5rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+
+    h5 {
+      font-size: 14px;
+      margin: 0.5rem 0 0;
+      color: var(--primary-colour);
+      font-weight: 600;
+    }
+  }
+
+  .data-icon-trigger {
+    cursor: pointer;
+
+    /* The tile is a div, so the browser's own focus ring is not enough: ring the card the keyboard is on. */
+    &:focus-visible {
+      outline: none;
+
+      .data-icon-card {
+        outline: 3px solid var(--focus-ring-colour);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  .data-icon-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--tile-border-colour);
+    border-radius: 15px;
+    padding: 0.5rem 0.2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px color-mix(in srgb, var(--shadow-colour) 25%, transparent);
+    }
+
+    &.active {
+      border: 3px solid var(--primary-colour);
+      box-shadow: 0 0.5rem 1rem color-mix(in srgb, var(--shadow-colour) 15%, transparent);
+    }
+
+    img {
+      width: 45px;
+    }
+  }
+
+  .content-display {
+    display: none;
+    margin-block: 1rem;
+    padding: 1.2rem;
+    border: 2px solid var(--primary-colour);
+    background-color: transparent;
+    border-radius: 12px;
+    /* Extra offset so the clicked icon stays visible above the panel. */
+    scroll-margin-top: calc(var(--anchor-section-offset, 145px) + 110px);
+
+    &.active {
+      display: block;
+    }
+  }
+
+  .content-display-inner-grid {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 2rem;
+    align-items: center;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+
+      img {
+        order: -1;
+      }
+    }
+
+    img {
+      width: 150px;
+      height: auto;
+      justify-self: center;
+    }
+  }
+
+  .figure-block {
+    margin: 1rem 0;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+
+    figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.9em;
+      color: var(--secondary-text-colour);
+    }
+  }
+
+  .table-scroll {
+    /* The scrolling box. The table styling itself (header, dividers, striped rows) is in the base CSS, so a table that is
+       not made by this block looks the same. A wide table scrolls here, sideways, instead of widening the page. */
+    overflow-x: auto;
+    max-width: 100%;
+    margin-block: 1rem;
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-ring-colour);
+      outline-offset: 2px;
+    }
+
+    table {
+      margin-block: 0;
+    }
+
+    th,
+    td {
+      min-width: 9rem;
+    }
+  }
+
+  /* ============================================================
+     PLACE NEW BLOCK CSS ABOVE THIS LINE
+     ============================================================ */
+}
+
+/* Page layout: the content column is always the same width and centred. Text is 568px wide: 600px less 16px of padding each side.
+   A contents nav sits in the left margin when the screen is wide enough (600px column + two 262px margins = 1124px, plus room for a scrollbar),
+   otherwise it stacks above the content. */
+#page-container .main-grid {
+  display: block;
+  max-width: 600px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+/* Directory pages (tiles, pathway cards) can be wider because each column in them is narrower than 450px, so lines of text stay under about 85 characters.
+   960px = two 450px columns, a 24px gap and 16px of padding each side. */
+#page-container .main-grid.main-grid--wide {
+  max-width: 960px;
+}
+#page-container .main-grid #table-of-contents {
+  margin-bottom: 1rem;
+  position: relative;
+  top: auto;
+}
+@media (min-width: 1140px) {
+  #page-container .main-grid #table-of-contents {
+    float: left;
+    width: 230px;
+    margin: 0 0 0 -262px;
+    position: sticky;
+    top: 110px;
+  }
+}
+/* A narrow text column for pages with no sidebar (the programme page): 600px, full width with padding on tablets and phones. */
+#page-container .standard-container.standard-container--narrow {
+  max-width: 600px;
+}
+#page-container .standard-container--narrow h2 {
+  font-size: var(--heading-2);
+}
+@media (max-width: 768px) {
+  #page-container .standard-container.standard-container--narrow {
+    max-width: 100%;
+  }
+}
+
+/* Banner cap: header banner images are never taller than 250px; width stays responsive */
+#page-container header.header #header-img {
+  width: 100%;
+  max-height: 250px;
+  object-fit: cover;
+}
+@media (min-width: 577px) {
+  #page-container header.header #header-img {
+    height: 250px;
+  }
+}
+
+/* "Webpage last updated": align with the left edge of the content, not indented 1rem as in the base template. */
+#page-container .timestamp {
+  padding-inline: 0;
+}
+
+/* Phones: leave room under the last line so the floating back to top button never covers text. */
+@media (max-width: 768px) {
+  #page-container {
+    padding-bottom: 6rem;
+  }
+}
+
+/* Icons are Font Awesome. The base template sizes icon images only, so size and colour the icon glyphs the same way. */
+#page-container .data-icon-card i {
+  font-size: 2.5rem;
+  color: var(--primary-colour);
+}
+#page-container .content-display-inner-grid i {
+  justify-self: center;
+  font-size: 6rem;
+  color: var(--primary-colour);
+}
+@media (max-width: 768px) {
+  #page-container .content-display-inner-grid i {
+    order: -1;
+  }
+}
+
+/* Buttons: one .btn for every button and button-like link; modifiers change size and look.
+     .btn            filled in the primary colour
+     .btn--sm        smaller padding (cards, forms)
+     .btn--block     full width of its container
+     .btn--outline   white with a grey border (a second, quieter action next to a primary one)
+     .btn--ghost     small and transparent (toggles)
+   Works on <a>, <button> and <span> (a span inside a card whose whole area is already a link).
+   .btn-group lays buttons out in a row; inside .media-text it stacks them. */
+#page-container .btn {
+  display: inline-block;
+  text-align: center;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 14px 28px;
+  border: 1px solid var(--primary-colour);
+  border-radius: 10px;
+  background: var(--primary-colour);
+  color: var(--text-on-primary) !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: 0.2s;
+}
+#page-container .btn:hover {
+  background: color-mix(in srgb, var(--primary-colour), black 15%);
+  border-color: color-mix(in srgb, var(--primary-colour), black 15%);
+}
+#page-container .btn:focus-visible {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 3px;
+}
+#page-container .btn--sm {
+  padding: 0.6rem 1.5rem;
+}
+#page-container .btn--block {
+  display: block;
+  width: 100%;
+}
+#page-container .btn--outline {
+  background: #fff;
+  color: var(--card-text-colour) !important;
+  border-color: var(--tile-border-colour);
+}
+#page-container .btn--outline:hover {
+  background: #fff;
+  border-color: var(--secondary-text-colour);
+}
+#page-container .btn--ghost {
+  background: transparent;
+  color: var(--secondary-text-colour) !important;
+  border-color: var(--tile-border-colour);
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+}
+#page-container .btn--ghost:hover {
+  background: transparent;
+  border-color: var(--primary-colour);
+  color: var(--primary-colour) !important;
+}
+
+/* Button group: centred, wraps, 250px buttons. --start left-aligns it on desktop; --stack puts one button under another. */
+#page-container .btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+#page-container .btn-group .btn {
+  width: 250px;
+  max-width: 100%;
+}
+@media (min-width: 769px) {
+  #page-container .btn-group.btn-group--start {
+    justify-content: flex-start;
+  }
+}
+#page-container .btn-group.btn-group--stack,
+#page-container .media-text .btn-group {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 1.5rem;
+}
+#page-container .btn-group.btn-group--stack .btn,
+#page-container .media-text .btn-group .btn {
+  width: 100%;
+  max-width: none;
+}
+
+/* Cards: one .card, built from parts and varied by modifiers. A card with several modifiers inherits from each.
+   Parts      __media  __img  __body  __title  __text  __meta  __facts  __note  __cta  __date  __icon  __number
+   Modifiers  --link     the whole card is one link (an .stretched-link inside it, or the card is the <a>): lifts on hover
+              --row      image or date on the left, text on the right
+              --accent   a primary-colour bar across the top
+              --tint     the secondary colour as background, no shadow
+              --action   icon, text and button stacked; the rows line up across a row of cards
+              --numbered a number, a title and a big icon
+              --tile     image on top and a centred link underneath (directory tiles)
+   .card-grid lays cards out; its modifiers pick the columns. */
+#page-container .card {
+  --card-radius: 10px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #fff;
+  color: var(--card-text-colour);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--shadow-colour) 25%, transparent);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#page-container a.card {
+  text-decoration: none;
+}
+#page-container .card__media {
+  position: relative;
+  display: block;
+}
+#page-container .card__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+#page-container .card__img--banner {
+  height: 150px;
+}
+#page-container .card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+}
+#page-container .card__body h3 {
+  margin: 0 0 0.5rem;
+}
+#page-container .card__title {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+#page-container a.card__title {
+  color: var(--primary-colour);
+}
+#page-container .card__text {
+  margin: 0 0 1.25rem;
+  font-weight: 500;
+}
+#page-container .card__body > p:not([class]) {
+  margin: 0 0 1rem;
+}
+#page-container .card small {
+  font-size: 0.85rem;
+}
+/* A row of short facts at the bottom of the card, e.g. "PDF" and "180KB". */
+#page-container .card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25em 0.75em;
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+}
+/* A list of facts, each with an icon. */
+#page-container .card__facts {
+  list-style: none;
+  padding: 0;
+  margin: auto 0 1.25rem;
+}
+#page-container .card__facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+#page-container .card__facts li + li {
+  margin-top: 0.4rem;
+}
+#page-container .card__facts i {
+  color: var(--primary-colour);
+  width: 1rem;
+  text-align: center;
+  margin-top: 0.15rem;
+}
+#page-container .card__note {
+  font-weight: 600;
+  color: color-mix(in srgb, var(--primary-colour) 70%, #000);
+  margin-top: 0.15rem;
+}
+#page-container .card__cta {
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: var(--primary-colour);
+}
+#page-container .card__cta i {
+  transition: 0.2s;
+}
+#page-container .card__subtitle {
+  color: var(--secondary-text-colour);
+  margin: 0 0 0.5rem;
+}
+#page-container .card__body > .btn {
+  margin-top: auto;
+}
+#page-container .card__meta + .btn {
+  margin-top: 0.75rem;
+}
+/* The date block on an event card. */
+#page-container .card__date {
+  flex: none;
+  width: 4rem;
+  display: grid;
+  text-align: center;
+  background: var(--primary-colour);
+  color: var(--text-on-primary);
+  border-radius: 10px;
+  padding: 0.4rem 0.25rem;
+}
+/* A badge over the image, e.g. "Course". */
+#page-container .card__media > .pill {
+  position: absolute;
+  top: 0.6em;
+  left: 0.6em;
+}
+/* Icon: a primary-colour circle with a glyph in it; --plain is the bare glyph, large. */
+#page-container .card__icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background-color: var(--primary-colour);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+}
+#page-container .card__icon i {
+  font-size: 2rem;
+  color: var(--text-on-primary);
+}
+#page-container .card__icon img {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+#page-container .card__icon.card__icon--plain {
+  width: auto;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  margin: auto 0 0;
+  padding-top: 1.5rem;
+}
+#page-container .card__icon--plain i {
+  font-size: 4.5rem;
+  color: var(--primary-colour);
+}
+#page-container .card__icon--plain img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+}
+#page-container .card__number {
+  color: var(--primary-colour);
+}
+
+/* --link: the whole card is the link, so it lifts on hover and rings when the link inside has keyboard focus. */
+#page-container .card--link {
+  cursor: pointer;
+}
+#page-container .card--link:hover {
+  transform: translateY(-3px);
+  box-shadow: 8px 12px 29px -3px color-mix(in srgb, var(--shadow-colour) 40%, transparent);
+}
+#page-container .card--link:has(.stretched-link:focus-visible),
+#page-container a.card--link:focus-visible {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 3px;
+}
+#page-container .card--link:hover .card__cta i {
+  transform: translateX(3px);
+}
+
+/* --row */
+#page-container .card--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 5rem;
+}
+#page-container .card--row > .card__img {
+  flex: none;
+  width: 72px;
+  height: auto;
+  align-self: stretch;
+}
+#page-container .card--row > .card__date {
+  margin: 0.75rem 0 0.75rem 0.75rem;
+}
+#page-container .card--row .card__body {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  justify-content: center;
+  gap: 0.1rem;
+}
+#page-container .card--row > .card__img + .card__body {
+  padding-left: 0;
+}
+@media (max-width: 576px) {
+  #page-container .card--row > .card__img {
+    width: 64px;
+  }
+}
+
+/* --accent and --tint: the burgundy-topped tinted card. */
+#page-container .card--accent {
+  border-top: 6px solid var(--primary-colour);
+  border-radius: 0 0 var(--card-radius) var(--card-radius);
+}
+#page-container .card--tint {
+  background-color: var(--secondary-colour);
+  box-shadow: none;
+}
+#page-container .card--accent:not(.card--tint) {
+  box-shadow: 0 4px 8px color-mix(in srgb, var(--shadow-colour) 25%, transparent);
+}
+
+/* --action: icon, text and button. Where subgrid is supported the three rows are shared by the cards in a row, so the buttons start at the same height. */
+#page-container .card--action {
+  padding: 1.75rem 1.5rem;
+  text-align: left;
+}
+@supports (grid-template-rows: subgrid) {
+  #page-container .card--action {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
+    row-gap: 0;
+  }
+  #page-container .card--action > .btn {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+#page-container .card--action > .btn {
+  margin-top: auto;
+}
+
+/* --numbered */
+#page-container .card--numbered {
+  max-width: 210px;
+  min-width: 185px;
+  padding: 16px;
+}
+#page-container .card--numbered h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--card-text-colour);
+  margin: 0;
+}
+@media (max-width: 768px) {
+  #page-container .card--numbered {
+    flex-direction: row;
+    align-items: center;
+    max-width: none;
+    min-width: 0;
+  }
+  #page-container .card--numbered h3 {
+    flex: 1;
+  }
+  #page-container .card--numbered .card__icon--plain {
+    margin: 0 0 0 1rem;
+    padding-top: 0;
+    flex-shrink: 0;
+  }
+}
+
+/* --tile: the whole card is an <a>; the image zooms on hover. */
+#page-container .card--tile {
+  --card-radius: 20px;
+  display: block;
+  height: 100%;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  transition: 0.4s ease-out;
+}
+#page-container .card--tile .card__media {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0;
+}
+#page-container .card--tile .card__img {
+  height: auto;
+  max-width: none;
+  transition: 0.4s ease-out;
+}
+#page-container .card--tile .card__body {
+  justify-content: center;
+  text-align: center;
+  padding: 0 16px;
+  margin-block: 1em;
+}
+#page-container .card--tile .card__title {
+  font-size: 16px;
+  color: var(--primary-colour);
+  text-decoration: underline;
+  transition: 0.2s ease-out;
+}
+#page-container .card--tile:hover .card__title {
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  #page-container .card--tile:hover {
+    transform: translateY(-4px);
+    box-shadow: 8px 14px 28px -4px color-mix(in srgb, var(--shadow-colour) 40%, transparent);
+    background-color: var(--secondary-colour);
+  }
+  #page-container .card--tile:hover .card__img {
+    transform: scale(1.15);
+  }
+}
+#page-container .card--tile:focus-visible {
+  transform: translateY(-4px);
+  background-color: var(--secondary-colour);
+}
+#page-container .card--tile:focus-visible .card__img {
+  transform: scale(1.15);
+}
+
+/* Card grid. Default: as many columns as fit, cards 260px to 300px wide, all the same width in every row.
+   In the 568px text column that is 2 across; on phones 1 across.
+     --2         two equal columns (one on phones)
+     --3         three equal columns (one on tablets and phones)
+     --numbered  185px to 210px columns, centred; --start left-aligns them
+     --capped    columns never wider than 450px (directory pages)
+     --even      every row the same height
+     --list      one column, full width of the content column (events)
+     --tiles     centred rows of tiles; --columns sets how many per row, each tile is a .card-grid__item */
+#page-container .card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  justify-content: start;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin-inline: 0;
+}
+#page-container .card-grid > .card {
+  max-width: 300px;
+  width: 100%;
+}
+#page-container .card-grid.card-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#page-container .card-grid--2 > .card {
+  max-width: none;
+}
+@media (max-width: 576px) {
+  #page-container .card-grid.card-grid--2 {
+    grid-template-columns: 1fr;
+  }
+}
+#page-container .card-grid.card-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+#page-container .card-grid--3 > .card {
+  max-width: none;
+}
+#page-container .card-grid.card-grid--numbered {
+  grid-template-columns: repeat(auto-fit, minmax(185px, 210px));
+  justify-content: center;
+  gap: 1.5rem;
+}
+#page-container .card-grid--numbered > .card {
+  max-width: 210px;
+}
+#page-container .card-grid.card-grid--numbered.card-grid--start {
+  justify-content: start;
+}
+#page-container .card-grid.card-grid--2.card-grid--capped {
+  grid-template-columns: repeat(2, minmax(0, 450px));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+@media (max-width: 768px) {
+  #page-container .card-grid.card-grid--3,
+  #page-container .card-grid.card-grid--numbered {
+    grid-template-columns: 1fr;
+  }
+  #page-container .card-grid.card-grid--2.card-grid--capped {
+    grid-template-columns: minmax(0, 450px); /* a single column is never wider than 450px */
+  }
+}
+#page-container .card-grid--even {
+  grid-auto-rows: 1fr;
+}
+#page-container .card-grid.card-grid--list {
+  grid-template-columns: 1fr;
+  max-width: none; /* slim cards run the full width of the content column, one per row */
+}
+#page-container .card-grid--list > .card {
+  max-width: none;
+}
+#page-container .card-grid.card-grid--tiles {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+#page-container .card-grid__item {
+  width: calc(100% / var(--columns, 3));
+  margin-bottom: 16px;
+  padding: 0 8px;
+  min-width: 215px;
+}
+#page-container .card-grid__item > .card {
+  max-width: none;
+}
+@media (max-width: 768px) {
+  #page-container .card-grid__item {
+    width: 100%;
+    max-width: 450px;
+    min-width: 0;
+    padding-inline: 0;
+  }
+}
+
+/* Media beside text: one .media-text for every "picture and words" layout. Parts: __media and __body, in either order in the HTML
+   (the CSS places them, so the same markup can put the picture on either side).
+     (none)     a picture a little narrower than the text, on the left        (two-column)
+     --flip     the picture on the right
+     --center   even columns, vertically centred, 320px picture                (text and video)
+     --feature  a portrait picture and a heading, for one important document   (featured publication)
+     --intro    page intro: text and a banner picture, in place of the banner image
+     --hero     programme hero: text and a large picture, with a facts strip over it
+     --profile  a small picture and a wide text column                         (educator, provider)
+   On tablets and phones everything stacks; the picture goes first unless the variant puts the text first (intro, hero, or a button group in the media column). */
+#page-container .media-text {
+  --media-col: 0.8fr;
+  --body-col: 1fr;
+  --gap: 2rem;
+  --media-offset: 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, var(--media-col)) minmax(0, var(--body-col));
+  grid-template-areas: "media body";
+  gap: var(--gap);
+  align-items: start;
+}
+#page-container .media-text__media {
+  grid-area: media;
+  min-width: 0;
+}
+#page-container .media-text__body {
+  grid-area: body;
+  min-width: 0;
+}
+#page-container .media-text__media img,
+#page-container .media-text__media iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+#page-container .media-text__media iframe {
+  aspect-ratio: 16 / 9;
+  border: none;
+}
+@media (min-width: 769px) {
+  #page-container .media-text__media {
+    margin-top: var(--media-offset);
+  }
+  #page-container .media-text.media-text--flip {
+    grid-template-columns: minmax(0, var(--body-col)) minmax(0, var(--media-col));
+    grid-template-areas: "body media";
+  }
+}
+
+/* --center */
+#page-container .media-text--center {
+  --media-col: 1fr;
+  --gap: 3rem;
+  --media-offset: 0;
+  align-items: center;
+}
+#page-container .media-text--center .media-text__media {
+  justify-self: end;
+  width: 100%;
+}
+#page-container .media-text--center .media-text__media img {
+  max-width: 320px;
+  margin-left: auto;
+  border-radius: 16px;
+}
+/* Text and actions: a button group in the media column. It has a fixed width, starts level with the text and comes after the text on phones. */
+#page-container .media-text__media:has(> .btn-group) {
+  align-self: start;
+  max-width: 280px;
+  justify-self: end;
+}
+#page-container .media-text__media > .btn-group {
+  margin-top: 0;
+}
+
+/* --feature */
+#page-container .media-text--feature {
+  --media-col: 4fr;
+  --body-col: 5fr;
+  --gap: 1.5rem 2rem;
+  --media-offset: 0;
+  margin-block: 1.5rem;
+}
+#page-container .media-text--feature .media-text__media img {
+  aspect-ratio: 5 / 6;
+  object-fit: cover;
+  border-radius: 20px;
+}
+#page-container .media-text--feature .media-text__body h3 {
+  margin-top: 0;
+  font-size: var(--heading-2);
+  color: inherit;
+}
+
+/* --intro: text on the left (never wider than 450px), a banner picture on the right. */
+#page-container .media-text--intro {
+  --media-col: 380px;
+  --body-col: 1fr;
+  --gap: 3rem;
+  --media-offset: 0;
+  grid-template-columns: minmax(0, var(--body-col)) minmax(0, var(--media-col));
+  grid-template-areas: "body media";
+  max-width: 960px; /* two 450px columns, a 24px gap and 16px of padding each side */
+  margin-inline: auto;
+  padding: 1.5rem 1rem 0.5rem;
+}
+#page-container .media-text--intro .media-text__body {
+  max-width: 450px;
+}
+#page-container .media-text--intro .media-text__media img {
+  max-height: 250px; /* banner cap, as on every page */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* --hero: the programme hero. The facts strip (.hero__facts) sits over the bottom of the picture on desktop. */
+#page-container .media-text--hero {
+  --media-col: 1fr;
+  --body-col: 1.5fr;
+  --media-offset: 0;
+  grid-template-columns: minmax(0, var(--body-col)) minmax(0, var(--media-col));
+  grid-template-areas: "body media";
+  justify-items: center;
+}
+/* The section around the hero: positions the facts strip and sets the width. */
+#page-container .hero {
+  max-width: 1140px;
+  margin-inline: auto;
+  position: relative;
+}
+#page-container .media-text--hero .media-text__body {
+  padding-inline: 2rem;
+}
+#page-container .media-text--hero h1 {
+  font-size: var(--heading-1);
+  line-height: 120%;
+  margin-block: 1.5rem;
+}
+#page-container .media-text--hero .media-text__media {
+  width: 100%;
+}
+#page-container .media-text--hero .media-text__media img {
+  height: 415px;
+  border-radius: 20px;
+  object-fit: cover;
+}
+#page-container .hero__logo {
+  width: 60px;
+}
+
+/* --profile */
+#page-container .media-text--profile {
+  --media-col: 1fr;
+  --body-col: 3fr;
+  --media-offset: 0;
+  align-items: center;
+}
+#page-container .media-text--profile .media-text__media {
+  justify-self: center;
+  width: 100%;
+  text-align: center;
+}
+#page-container .media-text--profile .media-text__media img {
+  width: 85%;
+  margin-inline: auto;
+  border-radius: 0;
+  object-fit: contain;
+}
+#page-container .media-text--profile .media-text__body {
+  padding-right: 2rem;
+}
+
+/* The facts strip over the hero: three facts, each with an icon and an optional info callout. */
+#page-container .hero__facts {
+  display: flex;
+  position: absolute;
+  bottom: 35px;
+  width: 100%;
+}
+#page-container .hero__facts-list {
+  display: flex;
+  margin-inline: auto;
+  justify-content: center;
+  list-style: none;
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 0.8rem;
+  border-radius: 20px;
+}
+#page-container .hero__facts-list li {
+  position: relative;
+  display: flex;
+  align-items: start;
+  padding-inline: 2.5rem;
+}
+#page-container .hero__facts-list li:not(:last-child) {
+  border-right: 1px var(--tile-border-colour) solid;
+}
+#page-container .hero__facts-list li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#page-container .hero__facts-list i {
+  width: 20px;
+  margin-right: 0.4rem;
+  font-size: 20px;
+  text-align: center;
+  color: var(--primary-colour);
+}
+/* On phones the facts are a plain list under the picture. */
+#page-container .hero__facts-mobile {
+  display: none;
+}
+#page-container .hero__facts-mobile li {
+  position: relative;
+  display: flex;
+  line-height: 1.8rem;
+}
+#page-container .hero__facts-mobile i {
+  width: 22px;
+  margin-right: 12px;
+  font-size: 22px;
+  text-align: center;
+  color: var(--primary-colour);
+  align-self: center;
+}
+
+@media (max-width: 1200px) {
+  #page-container .hero {
+    max-width: 960px;
+  }
+  #page-container .media-text--hero .media-text__body {
+    padding-inline: 0;
+  }
+}
+@media (max-width: 992px) {
+  #page-container .hero {
+    max-width: 750px;
+  }
+  #page-container .hero__facts {
+    position: relative;
+    bottom: 0;
+  }
+  #page-container .hero__facts-list {
+    width: 100%;
+    margin-bottom: 0;
+  }
+  #page-container .hero__facts-list li {
+    padding-inline: 1.5rem;
+    font-size: smaller;
+  }
+}
+
+/* Tablets and phones: stack. */
+@media (max-width: 768px) {
+  #page-container .media-text:not(.media-text--profile) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "body";
+    gap: 1.5rem;
+  }
+  #page-container .media-text--intro,
+  #page-container .media-text--hero,
+  #page-container .media-text:has(.media-text__media > .btn-group) {
+    grid-template-areas: "body" "media";
+  }
+  #page-container .media-text--intro {
+    padding-inline: 1.2rem;
+  }
+  #page-container .hero {
+    max-width: 100%;
+    padding-inline: 1.2rem;
+  }
+  #page-container .media-text--hero .media-text__body {
+    padding-inline: 0;
+  }
+  #page-container .media-text:not(.media-text--profile) .media-text__media img {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: top;
+    margin-inline: auto;
+  }
+  #page-container .media-text--feature .media-text__media img {
+    aspect-ratio: 16 / 10;
+  }
+  #page-container .media-text--intro .media-text__media img {
+    aspect-ratio: 16 / 9;
+    object-position: center;
+  }
+  #page-container .media-text--center .media-text__media {
+    justify-self: stretch;
+  }
+  #page-container .media-text--center .media-text__media img {
+    max-width: 100%;
+  }
+  #page-container .media-text__media:has(> .btn-group) {
+    max-width: none;
+  }
+}
+@media (max-width: 576px) {
+  #page-container .media-text--hero .media-text__media img {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-position: 0% 20%;
+  }
+  #page-container .hero__facts {
+    display: none;
+  }
+  #page-container .hero__facts-mobile {
+    padding-left: 0;
+    list-style-type: none;
+    display: block;
+    margin-top: 2rem;
+  }
+  #page-container .media-text--profile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "media" "body";
+    gap: 1rem;
+  }
+  #page-container .media-text--profile .media-text__body {
+    padding-right: 0;
+  }
+}
+
+/* Subnav: a coloured band whose links go to other pages in the same section, or to sections of one page.
+   The current link carries aria-current="page" and is a shade darker.
+     (none)    under the banner, links to other pages (About, Policies)
+     --sticky  sticks under the navbar, larger links spread across the band, links to sections of this page (programme).
+               ytd-template.js measures .subnav--sticky so anchored sections clear it. */
+#page-container .subnav {
+  width: 100%;
+  background: var(--primary-colour);
+}
+#page-container .subnav__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  list-style: none;
+  margin-block: 0; /* margin-inline is left to .standard-container, which centres the list */
+  padding: 0; /* the links fill the band, so the current page's highlight reaches its full height */
+}
+#page-container .subnav__list li {
+  padding: 0;
+  margin: 0;
+}
+#page-container .subnav a {
+  display: block;
+  padding: 1.3rem 1rem;
+  color: var(--text-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+#page-container .subnav a:hover {
+  background: color-mix(in srgb, var(--primary-colour), black 15%);
+}
+#page-container .subnav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--primary-colour), black 25%);
+}
+#page-container .subnav a:focus-visible {
+  outline: 3px solid var(--text-on-primary);
+  outline-offset: -3px;
+}
+
+#page-container .subnav--sticky {
+  position: sticky;
+  top: var(--thinqi-navbar-height, 95px);
+  z-index: 10;
+}
+#page-container .subnav--sticky .subnav__list {
+  justify-content: space-between;
+}
+#page-container .subnav--sticky .subnav__list.standard-container {
+  max-width: 860px;
+}
+#page-container .subnav--sticky a {
+  padding: 0.8rem;
+  font-size: 1.25rem;
+}
+@media (max-width: 1024px) {
+  #page-container .subnav--sticky .subnav__list {
+    justify-content: center;
+    padding-block: 0.5rem;
+  }
+}
+@media (max-width: 992px) {
+  #page-container .subnav--sticky .subnav__list.standard-container {
+    max-width: 750px;
+  }
+  #page-container .subnav--sticky a {
+    padding-block: 0.5rem;
+  }
+}
+@media (max-width: 768px) {
+  #page-container .subnav--sticky .subnav__list.standard-container {
+    max-width: 100%;
+    padding-inline: 1.2rem;
+  }
+}
+@media (max-width: 576px) {
+  #page-container .subnav--sticky {
+    position: relative;
+    top: 0;
+  }
+  #page-container .subnav--sticky a {
+    font-size: 1rem;
+  }
+}
+
+/* Content blocks that stand on their own (no overlap with the families in 10- to 40-). */
+
+/* Key facts: a tinted panel with a grid of labels and values. */
+#page-container .key-facts {
+  background: var(--secondary-colour);
+  border-radius: 16px;
+  padding: 1rem 1.5rem;
+  margin-block: 1rem;
+}
+#page-container .key-facts h2 {
+  margin-top: 0.25rem;
+}
+#page-container .key-facts dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+#page-container .key-facts dt {
+  font-weight: 600;
+  color: var(--primary-colour);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+#page-container .key-facts dd {
+  margin: 0;
+}
+#page-container .key-facts__note {
+  text-align: center;
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+#page-container .cohorts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+#page-container .cohorts li {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+}
+
+/* Pills: .pill is a small rounded label. Colour modifiers: --open, --soon, --closed.
+   --badge sits over a card image (position it by putting it in .card__media). --chip is a filter button; .is-on marks the chosen one. */
+#page-container .pill {
+  display: inline-block; /* not inline, so an underlined parent (an accordion title) does not underline the pill */
+  text-decoration: none;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+#page-container .pill--open {
+  background: #dff3e3;
+  color: #14602a;
+}
+#page-container .pill--soon {
+  background: #fff0cf;
+  color: #7a5200;
+}
+#page-container .pill--closed {
+  background: #eee;
+  color: #555;
+}
+#page-container .pill--badge {
+  background: color-mix(in srgb, var(--primary-colour) 70%, #000);
+  color: #fff;
+  font: 600 0.8rem/1 sans-serif;
+  padding: 0.4em 0.7em;
+  border: 2px solid #fff;
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+}
+#page-container .pill--chip {
+  border: 1px solid var(--primary-colour);
+  background: #fff;
+  color: var(--primary-colour);
+  padding: 0.25rem 1rem;
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+#page-container .pill--chip.is-on {
+  background: var(--primary-colour);
+  color: #fff;
+}
+#page-container .pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Filter bar: a search box above a row of chips (see ytd-template.js, "Resource filter"). */
+#page-container .filter-bar {
+  display: grid;
+  gap: 0.75rem;
+}
+#page-container .filter-bar input {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+/* Data list: label and value rows in a <dl> (a contact card's email, phone and hours). */
+#page-container .data-list {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--tile-border-colour);
+}
+#page-container .data-list > div {
+  display: grid;
+  grid-template-columns: var(--label-width, 5.5rem) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--tile-border-colour);
+}
+#page-container .data-list > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+#page-container .data-list dt {
+  font-weight: 600;
+}
+#page-container .data-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  #page-container .data-list > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}
+
+/* Numbered list with the numbers in the primary colour. */
+#page-container .numbered-list {
+  list-style: none;
+  counter-reset: num;
+  padding-left: 40px;
+}
+#page-container .numbered-list li {
+  counter-increment: num;
+}
+#page-container .numbered-list li::before {
+  content: counter(num) ". ";
+  font-weight: bold;
+  color: var(--primary-colour);
+}
+
+/* Clauses: numbered paragraphs for policies. */
+#page-container .clauses {
+  counter-reset: c;
+  list-style: none;
+  padding: 0;
+}
+#page-container .clauses li {
+  counter-increment: c;
+  padding-left: 2.5rem;
+  position: relative;
+  margin-block: 1rem;
+}
+#page-container .clauses li::before {
+  content: counter(c) ".";
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: var(--primary-colour);
+}
+#page-container .clauses p {
+  margin: 0.25rem 0 0;
+}
+
+
+/* Participant quotes. */
+#page-container .quotes figcaption {
+  font-weight: bold;
+  color: var(--primary-colour);
+  margin-top: 0.5rem;
+}
+#page-container .quotes figure,
+#page-container .quotes blockquote {
+  margin-inline: 0;
+  margin-bottom: 2rem;
+}
+
+/* Info toggle and callout: a small (i) button that opens a short note. ytd-template.js opens and closes it (click, click outside, Escape).
+   The callout is [hidden] until opened. Default: opens above the toggle, left-aligned to the field it sits in.
+   --centered: centred above the toggle. --mobile: full width, opens below. */
+#page-container .info-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--primary-colour);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+}
+#page-container .info-toggle:focus-visible {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+#page-container .info-callout {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 0.3rem);
+  left: 0;
+  width: min(260px, 85vw);
+  background: #fff;
+  border: 1px solid var(--primary-colour);
+  border-radius: 10px;
+  padding: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+#page-container .info-callout strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+#page-container .info-callout[hidden] {
+  display: none;
+}
+#page-container .info-callout.info-callout--centered {
+  left: 50%;
+  transform: translateX(-50%);
+}
+#page-container .info-callout.info-callout--mobile {
+  top: 100%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  margin-top: 0.3rem;
+  transform: none;
+}
+
+/* Filters: a heading with a show/hide button over a panel of dropdowns, a checkbox and actions.
+   The button and the panel are wired up by ytd-template.js ("Collapsible panel"); Apply and Clear are visual only. */
+#page-container .filters__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+#page-container .filters__header h2 {
+  color: var(--primary-colour);
+  margin: 0;
+}
+#page-container .filters__panel {
+  background-color: var(--hover-background);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+#page-container .filters__panel[hidden] {
+  display: none;
+}
+#page-container .filters__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 768px) {
+  #page-container .filters__row {
+    grid-template-columns: 1fr;
+  }
+}
+#page-container .filters__field {
+  position: relative;
+}
+#page-container .filters__field label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+#page-container .filters__field select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--card-text-colour);
+}
+#page-container .filters__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 1.25rem;
+}
+#page-container .filters__checkbox input {
+  width: auto;
+  accent-color: var(--primary-colour);
+}
+#page-container .filters__actions {
+  display: flex;
+  gap: 1rem;
+}

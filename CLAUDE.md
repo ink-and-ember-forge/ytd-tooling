@@ -8,3 +8,11 @@
 - The builder has no bundler: `src/` is loaded by the browser as ES modules. Keep `generateHTML` functions pure (no DOM) so they run in Node tests.
 - UI changes: run `npm run test:e2e` (needs Playwright). It drives the real builder in a browser; add a check there for any new interaction.
 - The sandbox may block the CDNs (Quill, Bootstrap); serve Quill locally when browser-testing.
+
+# Version 4 (`v4/`)
+
+- `v4/` holds the v4 page templates and central CSS/JS, built beside the v3 builder. It is deliberately separate: do not edit v3 files for v4 work, and do not add v4 releases to `changelog/changelog.json` (its newest entry is the v3 version). v3 is frozen at 3.7.0.
+- Read `v4/README.md` and `v4/docs/release-workflow.md` first. Run `npm run test:v4` before and after every v4 change (`npm test` covers v3 only).
+- `v4/dist/` is generated from `v4/src/`: edit `src/`, then `npm run build:v4`. Never edit `dist/` or a pinned page link by hand. A tagged version must never change.
+- Inside a major version a release may add classes, custom properties and `window` functions but never remove them (`v4/contract/`, checked by `npm run test:v4`).
+- The `ytd-templating` repo is frozen while v4 is built here: do not change it.

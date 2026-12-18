@@ -1,0 +1,89 @@
+/* Buttons: one .btn for every button and button-like link; modifiers change size and look.
+     .btn            filled in the primary colour
+     .btn--sm        smaller padding (cards, forms)
+     .btn--block     full width of its container
+     .btn--outline   white with a grey border (a second, quieter action next to a primary one)
+     .btn--ghost     small and transparent (toggles)
+   Works on <a>, <button> and <span> (a span inside a card whose whole area is already a link).
+   .btn-group lays buttons out in a row; inside .media-text it stacks them. */
+#page-container .btn {
+  display: inline-block;
+  text-align: center;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 14px 28px;
+  border: 1px solid var(--primary-colour);
+  border-radius: 10px;
+  background: var(--primary-colour);
+  color: var(--text-on-primary) !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: 0.2s;
+}
+#page-container .btn:hover {
+  background: color-mix(in srgb, var(--primary-colour), black 15%);
+  border-color: color-mix(in srgb, var(--primary-colour), black 15%);
+}
+#page-container .btn:focus-visible {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 3px;
+}
+#page-container .btn--sm {
+  padding: 0.6rem 1.5rem;
+}
+#page-container .btn--block {
+  display: block;
+  width: 100%;
+}
+#page-container .btn--outline {
+  background: #fff;
+  color: var(--card-text-colour) !important;
+  border-color: var(--tile-border-colour);
+}
+#page-container .btn--outline:hover {
+  background: #fff;
+  border-color: var(--secondary-text-colour);
+}
+#page-container .btn--ghost {
+  background: transparent;
+  color: var(--secondary-text-colour) !important;
+  border-color: var(--tile-border-colour);
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+}
+#page-container .btn--ghost:hover {
+  background: transparent;
+  border-color: var(--primary-colour);
+  color: var(--primary-colour) !important;
+}
+
+/* Button group: centred, wraps, 250px buttons. --start left-aligns it on desktop; --stack puts one button under another. */
+#page-container .btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+#page-container .btn-group .btn {
+  width: 250px;
+  max-width: 100%;
+}
+@media (min-width: 769px) {
+  #page-container .btn-group.btn-group--start {
+    justify-content: flex-start;
+  }
+}
+#page-container .btn-group.btn-group--stack,
+#page-container .media-text .btn-group {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 1.5rem;
+}
+#page-container .btn-group.btn-group--stack .btn,
+#page-container .media-text .btn-group .btn {
+  width: 100%;
+  max-width: none;
+}
