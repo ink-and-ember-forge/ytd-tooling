@@ -1,0 +1,67 @@
+// Drives the real v4 builder in a browser: template picker, page settings, add block, preview, undo, code.
+// Run with: npm run test:e2e:v4 (needs Playwright). Quill is served from node_modules because CDNs may be blocked.
+const { chromium } = require("playwright");
+const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
+const root = path.resolve(__dirname, "../..");
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
+const server = http.createServer((req, res) => {
+  const f = path.join(root, decodeURIComponent(req.url.split("?")[0]));
+  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
+});
+(async () => {
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://localhost:${server.address().port}/v4/builder/index.html`;
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1400, height: 850 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route(/cdn\.jsdelivr\.net\/npm\/quill@2\.0\.2\/dist\//, (r) => {
+    const f = path.join(root, "node_modules/quill/dist", r.request().url().split("/dist/")[1]);
+    fs.existsSync(f) ? r.fulfill({ path: f }) : r.abort();
+  });
+  await page.route(/(cdnjs|youtube|heiw|cdn\.jsdelivr\.net\/(npm\/bootstrap|gh))/, (r) => r.abort());
+  const step = async (name, fn) => { await fn(); console.log("ok -", name); };
+
+  await step("picker shows templates with a thumbnail and a sentence each", async () => {
+    await page.goto(base);
+    const cards = page.locator(".template-card");
+    assert.ok((await cards.count()) >= 8);
+    assert.ok((await page.locator(".template-card svg").count()) >= 8);
+    assert.equal(await page.locator("button.template-card:disabled").count(), 2);
+  });
+  await step("choosing a template opens page settings", async () => {
+    await page.locator("button.template-card").first().click();
+    assert.equal(await page.locator("#form-title").textContent(), "Page settings");
+    assert.equal(await page.locator("body.view-picker").count(), 0);
+  });
+  await step("typing the title updates the preview without losing focus", async () => {
+    const title = page.getByLabel("Page title");
+    await title.fill("Test page");
+    await page.waitForTimeout(700);
+    assert.ok(await title.evaluate((e) => e === document.activeElement));
+    assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Test page/);
+  });
+  await step("add block opens the library and adds a section", async () => {
+    await page.getByRole("button", { name: /add block/i }).first().click();
+    await page.locator(".library-block", { hasText: /^Section/ }).first().click();
+    assert.equal(await page.locator("#form-title").textContent(), "Section");
+  });
+  await step("undo removes it and redo brings it back", async () => {
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    assert.equal(await page.locator("#form-title").textContent(), "Page settings");
+    await page.getByRole("button", { name: "Redo", exact: true }).click();
+    assert.ok(await page.locator(".outline-item", { hasText: "New section" }).count());
+  });
+  await step("the page survives a reload", async () => {
+    await page.reload();
+    assert.ok(await page.locator(".outline-item", { hasText: "New section" }).count());
+  });
+  await step("get code shows checks and clean code", async () => {
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog textarea").first().inputValue();
+    assert.ok(code.includes("data-base-version") && !code.includes("<!--ytd:"));
+  });
+  assert.deepEqual(errors, []);
+  await browser.close(); server.close();
+})().catch((e) => { console.error(e); process.exit(1); });

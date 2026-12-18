@@ -16,6 +16,11 @@ export const accordion = {
     { type: "select", id: "level", label: "Heading level", options: [{ value: "h3", label: "h3: under a section heading" }, { value: "h4", label: "h4" }] },
   ],
   defaults: () => ({ name: "", level: "h3" }),
+  // a new accordion starts with two items
+  starter: () => [
+    { type: "accordion-item", values: { title: "First question" } },
+    { type: "accordion-item", values: { title: "Second question" } },
+  ],
   resolve: (node, ctx) => ({ id: ctx.ids.claim(node.values.name || "accordion"), level: node.values.level || "h3", slugs: new Set() }),
   scope: (info, ctx) => ({ ...ctx, accordion: info }),
   generateHTML: (v, ctx, children, info) => `<div class="accordion" id="${info.id}">${children}</div>`,
@@ -36,7 +41,7 @@ export const accordionItem = {
   accepts: "content",
   uses: ["accordion"],
   fields: [{ type: "text", id: "title", label: "Title" }],
-  defaults: () => ({ title: "" }),
+  defaults: () => ({ title: "New item" }),
   resolve: (node, ctx) => ({ slug: uniqueSlug(slugify(node.values.title), ctx.accordion.slugs) }),
   generateHTML: (v, ctx, children, info) => {
     const { id, level } = ctx.accordion;

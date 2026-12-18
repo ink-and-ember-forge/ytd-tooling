@@ -1,6 +1,6 @@
 // The page model, and the pure functions that change it. A page is plain data (it saves as JSON):
 //
-//   { schema, baseVersion, theme, shell: { preset, top, toc, width }, meta: { title, crumb, breadcrumb[], updated },
+//   { schema, baseVersion, theme, shell: { preset, top, toc, width, subnav, glance }, meta: { title, crumb, breadcrumb[], updated },
 //     banner, subnav, atAGlance, children: [node], nextUid }
 //   node = { uid, type, values, children: [node] }
 //
@@ -18,7 +18,7 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
     schema: SCHEMA,
     baseVersion,
     theme,
-    shell: { preset, top: s.top, toc: s.toc, width: s.width },
+    shell: { preset, top: s.top, toc: s.toc, width: s.width, subnav: s.subnav, glance: s.atAGlance },
     meta: { title: "", crumb: "", breadcrumb: [{ label: "Home", url: "/" }], updated: "[date]" },
     banner: s.top === "banner" ? { src: "", alt: "" } : null,
     subnav: s.subnav ? { label: "", items: [] } : null,
@@ -77,11 +77,19 @@ function editList(page, parentUid, fn) {
 
 const clamp = (i, len) => (i === undefined || i > len ? len : Math.max(0, i));
 
-export function addNode(page, parentUid, type, { index, values, children = [] } = {}, registry = BLOCKS) {
+export function addNode(page, parentUid, type, { index, values, children } = {}, registry = BLOCKS) {
   if (!canContain(page, parentUid, type, registry)) throw new Error(`A "${type}" block can't go there`);
-  const uid = page.nextUid;
-  const node = { uid, type, values: { ...registry[type].defaults(), ...values }, children };
-  const next = editList({ ...page, nextUid: uid + 1 }, parentUid, (list) => {
+  let nextUid = page.nextUid;
+  const make = (t, v, kids) => {
+    const n = { uid: nextUid++, type: t, values: { ...registry[t].defaults(), ...v }, children: [] };
+    n.children = kids.map((k) => make(k.type, k.values, k.children ?? []));
+    return n;
+  };
+  // a block that comes with parts (an accordion with two items) gives them to a new one, unless the caller says otherwise
+  const kids = children ?? registry[type].starter?.() ?? [];
+  const node = make(type, values, kids);
+  const uid = node.uid;
+  const next = editList({ ...page, nextUid }, parentUid, (list) => {
     const at = clamp(index, list.length);
     return [...list.slice(0, at), node, ...list.slice(at)];
   });

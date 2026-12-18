@@ -13,7 +13,8 @@
     "new-block": "node scripts/new-block.js",
     "serve": "npx --yes serve .",
     "test:v4": "node --test v4/test/*.test.js",
-    "build:v4": "node v4/scripts/build-central.mjs && node v4/scripts/build.mjs"
+    "build:v4": "node v4/scripts/build-central.mjs && node v4/scripts/build.mjs",
+    "test:e2e:v4": "node v4/e2e/builder.e2e.cjs"
   },
   "devDependencies": {
     "linkedom": "^0.18.15",

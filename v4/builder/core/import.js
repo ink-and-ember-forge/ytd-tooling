@@ -110,7 +110,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     schema: SCHEMA,
     baseVersion: container.getAttribute("data-base-version") ?? "4",
     theme: container.getAttribute("data-theme") ?? "gwella",
-    shell: { preset, top: bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard" },
+    shell: { preset, top: bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard", subnav: !!subnavEl, glance: !!glanceEl },
     meta: { title: textOf(h1), crumb, breadcrumb, updated: textOf(timestamp?.querySelector(".timestamp__date")) },
     banner: bannerEl ? { src: bannerEl.querySelector("img")?.getAttribute("src") ?? "", alt: bannerEl.querySelector("img")?.getAttribute("alt") ?? "" } : null,
     subnav: subnavEl

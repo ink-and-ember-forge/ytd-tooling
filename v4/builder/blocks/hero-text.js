@@ -13,7 +13,7 @@ export default {
     { type: "rich-text", id: "intro", label: "Opening paragraph", inline: true },
     { type: "rich-text", id: "body", label: "More text" },
   ],
-  defaults: () => ({ intro: "", body: "" }),
+  defaults: () => ({ intro: "Write a short opening paragraph here.", body: "" }),
   generateHTML: (v) => `<div class="hero-text"><p class="hero-text__intro">${v.intro}</p>${v.body}</div>`,
   match: (el) => has(el, "hero-text") && has(el.firstElementChild || el, "hero-text__intro"),
   parse: (el) => {

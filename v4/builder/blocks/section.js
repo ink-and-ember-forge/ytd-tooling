@@ -17,7 +17,7 @@ export default {
     { type: "text", id: "tocLabel", label: "Name in the contents list", help: "Leave blank to use the heading." },
     { type: "text", id: "id", label: "Link name", help: "Made from the heading. Only change it if other pages link here." },
   ],
-  defaults: () => ({ title: "", inContents: true, tocLabel: "", id: "" }),
+  defaults: () => ({ title: "New section", inContents: true, tocLabel: "", id: "" }),
   // Claims the section's id and lists it for the contents, before its children are written.
   resolve: (node, ctx) => {
     const v = node.values;

@@ -19,3 +19,9 @@ export const SHELLS = {
 };
 
 export const THEMES = ["gwella", "ytydysgu"];
+
+// The two fixed layouts. Shown in the template picker but not yet available: they need their own blocks (a hero, a facts strip, filters).
+export const COMING_SOON = [
+  { id: "programme", label: "Programme page", use: "Help someone decide whether to take part, and apply." },
+  { id: "directory-pathways", label: "Directory page: pathways", use: "Choose a learning pathway from cards you can filter." },
+];
