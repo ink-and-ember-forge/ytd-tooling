@@ -145,3 +145,33 @@ dialog.library { width: min(900px, 94vw); }
 #library-search { margin-bottom: .25rem; }
 #library-search:focus-visible { outline-offset: 0; }
 .library-list { padding-right: .25rem; }
+
+/* Welsh translation view */
+.mode-switch { display: flex; gap: .25rem; }
+.mode-switch button { border: 1px solid var(--line); background: var(--white); padding: .3rem .8rem; border-radius: 6px; cursor: pointer; }
+.mode-switch button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.workbench.mode-translate { grid-template-columns: minmax(460px, 640px) 1fr; }
+.translate-pane .pane-head { display: flex; flex-direction: column; gap: .4rem; }
+.tr-summary { font-weight: 600; margin: 0; }
+.tr-progress { width: 100%; height: .6rem; accent-color: var(--accent); }
+.tr-tools { display: flex; align-items: center; gap: .4rem; }
+.tr-tools select { padding: .3rem .5rem; border: 1px solid #9aa2b1; border-radius: 6px; background: var(--white); }
+.tr-body { padding: 1rem; }
+.tr-paste { border: 1px solid var(--line); border-radius: 8px; padding: .6rem .8rem; margin: .5rem 0 1rem; background: var(--soft); }
+.tr-paste summary { cursor: pointer; font-weight: 600; }
+.tr-paste textarea { width: 100%; margin: .3rem 0 .5rem; padding: .45rem; border: 1px solid #9aa2b1; border-radius: 6px; }
+.tr-rows { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .75rem; }
+.tr-row { border: 1px solid var(--line); border-left-width: 5px; border-radius: 8px; padding: .6rem .75rem; display: grid; gap: .5rem; background: var(--white); }
+.tr-row[data-state="done"] { border-left-color: #1d7a3d; }
+.tr-row[data-state="missing"] { border-left-color: #b26a00; }
+.tr-row[data-state="problem"] { border-left-color: #b42318; }
+.tr-meta { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.tr-english { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+.tr-tag { background: #fff3c4; border-radius: 3px; padding: 0 .2rem; font-size: .85em; }
+.tr-target label { font-weight: 600; display: flex; gap: .5rem; align-items: center; margin-bottom: .2rem; }
+.tr-badge { font-size: .75rem; font-weight: 600; border: 1px solid var(--line); border-radius: 99px; padding: 0 .5rem; color: var(--muted); }
+.tr-target textarea { width: 100%; padding: .45rem .55rem; border: 1px solid #9aa2b1; border-radius: 6px; font: inherit; }
+.tr-target textarea[aria-invalid="true"] { border-color: #b42318; }
+.tr-problem { color: #b42318; margin: .25rem 0 0; font-size: .9rem; }
+.tr-piece { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+@media (max-width: 1000px) { .workbench.mode-translate { grid-template-columns: 1fr; } }

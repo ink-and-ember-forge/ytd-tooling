@@ -9,6 +9,9 @@ import { createLibrary } from "./library.js";
 import { createPreview } from "./preview.js";
 import { createExport } from "./export.js";
 import { drawPicker } from "./picker.js";
+import { createTranslate } from "./translate.js";
+import { welshPageHtml } from "../translate/translate.js";
+import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
 
 const releases = await (await fetch(new URL("../../releases.json", import.meta.url))).json();
@@ -20,13 +23,34 @@ const outline = createOutline($("outline"), store, library);
 let fromPreview = false;
 const selectFromPreview = (uid) => { fromPreview = true; store.select(uid); fromPreview = false; };
 const preview = createPreview($("preview"), store, selectFromPreview);
-const exporter = createExport(store, releases, (where) => store.select(where));
+const exporter = createExport(store, releases, (where) => (where === "translate" ? setMode("translate") : (mode !== "edit" && setMode("edit"), store.select(where))));
+
+let mode = "edit"; // "edit" or "translate"
+const translate = createTranslate($("translate"), store, { onChange: () => preview.schedule() });
+
+function setMode(next) {
+  mode = next;
+  const wb = $("workbench");
+  wb.classList.toggle("mode-translate", mode === "translate");
+  $("outline").hidden = $("form-pane").hidden = mode === "translate";
+  $("translate").hidden = mode !== "translate";
+  $("get-code").hidden = mode === "translate";
+  $("get-welsh-code").hidden = mode !== "translate";
+  $("mode-edit").setAttribute("aria-pressed", String(mode === "edit"));
+  $("mode-translate").setAttribute("aria-pressed", String(mode === "translate"));
+  if (mode === "translate") { translate.draw(); preview.useHtml(() => welshPageHtml(store.page, { parse: parseHtml })); }
+  else { preview.useHtml(null); drawForm(); outline.draw(); }
+}
+$("mode-edit").addEventListener("click", () => setMode("edit"));
+$("mode-translate").addEventListener("click", () => setMode("translate"));
+$("get-welsh-code").addEventListener("click", () => exporter.open({ welsh: true }));
 
 let pickerTheme = "gwella";
 const theme = () => store.page?.theme ?? pickerTheme;
 
 // ---- views --------------------------------------------------------------------------------------------------------------
 function showPicker({ canCancel = false } = {}) {
+  if (mode !== "edit") setMode("edit");
   document.body.classList.add("view-picker");
   $("workbench").hidden = true;
   $("picker").hidden = false;
@@ -91,6 +115,15 @@ function paintAll() {
 
 store.subscribe((type, detail) => {
   if (!store.page || document.body.classList.contains("view-picker")) return;
+  if (mode === "translate") {
+    if (type === "page") {
+      paintTheme();
+      paintButtons();
+      if (!String(detail.source).startsWith("translate") || detail.source === "translate-bulk" || detail.source === "translate-split") translate.draw();
+      preview.schedule();
+    }
+    return;
+  }
   if (type === "selection") {
     outline.draw();
     drawForm();

@@ -77,6 +77,25 @@ const server = http.createServer((req, res) => {
     const code = await page.locator("dialog textarea").first().inputValue();
     assert.ok(code.includes("subnav--sticky") && code.includes('<section id="structure">'));
   });
+  await step("the Welsh translation view lists sentences, takes Welsh, and builds the Welsh page", async () => {
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Welsh translation" }).click();
+    assert.ok((await page.locator(".tr-row").count()) > 10);
+    const row = page.locator(".tr-row", { hasText: "Back to Top" }).first();
+    await row.locator("textarea").fill("Yn ôl i'r brig");
+    assert.ok(await row.evaluate((e) => e.dataset.state === "done"));
+    // a bad paste is refused and changes nothing
+    await page.locator(".tr-paste summary").click();
+    await page.locator("#tr-paste").fill("one line only");
+    await page.getByRole("button", { name: "Fill in the boxes" }).click();
+    assert.match(await page.locator(".tr-paste [role=status]").textContent(), /Nothing was changed/);
+    await page.getByRole("button", { name: "Get Welsh code" }).click();
+    const cy = await page.locator("dialog textarea").first().inputValue();
+    assert.ok(cy.includes('lang="cy"') && cy.includes("Yn ôl i'r brig") && !cy.includes("<!--ytd:"));
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    assert.equal(await page.locator("#translate").isHidden(), true);
+  });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

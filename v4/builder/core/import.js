@@ -140,7 +140,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
       baseVersion: container.getAttribute("data-base-version") ?? "4",
       theme: container.getAttribute("data-theme") ?? "gwella",
       shell: { preset: "programme", fixed: true, top: "none", toc: false, width: "standard", subnav: false, glance: false },
-      meta: { title: textOf(heroBody?.querySelector("h1")), crumb: crumb2, breadcrumb: breadcrumb2, updated: textOf(timestamp2).replace(/^Webpage last updated on /, "").replace(/\.$/, "") },
+      meta: { title: textOf(heroBody?.querySelector("h1")), crumb: crumb2, breadcrumb: breadcrumb2, updated: textOf(timestamp2.querySelector(".timestamp__date")) || textOf(timestamp2).replace(/^Webpage last updated on /, "").replace(/\.$/, "") },
       banner: null,
       subnav: null,
       atAGlance: null,
