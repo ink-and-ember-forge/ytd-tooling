@@ -34,7 +34,7 @@ export default {
     const cards = v.cards
       .map((c) => {
         const filter = esc((c.keywords || `${c.title} ${c.kind}`).trim().toLowerCase());
-        return `<div class="card card--link" data-filter="${filter}"><img src="${esc(c.image)}" alt="" class="card__img" /><div class="card__body"><a href="${esc(c.url)}" class="stretched-link card__title" aria-label="${esc(c.title)}"><strong>${esc(c.title)} <i class="fa-solid fa-up-right-from-square"></i></strong></a><p class="card__meta"><strong>${esc(c.kind)}</strong><span>${esc(c.detail)}</span></p></div></div>`;
+        return `<div class="card card--link" data-filter="${filter}"><img src="${esc(c.image)}" alt="" class="card__img" /><div class="card__body"><a href="${esc(c.url)}" class="stretched-link card__title" aria-label="${esc(c.title)}"><strong>${esc(c.title)} <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></strong></a><p class="card__meta"><strong>${esc(c.kind)}</strong><span>${esc(c.detail)}</span></p></div></div>`;
       })
       .join("");
     return `<div class="card-grid${v.variant ? ` card-grid--${v.variant}` : ""}">${cards}</div>`;

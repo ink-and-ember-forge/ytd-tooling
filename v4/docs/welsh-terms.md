@@ -29,6 +29,10 @@ How to read it:
 | `sub navigation` | Name of the row of links under the banner, read out by screen readers | |
 | `Framework Level` | Key facts strip, wide screens | |
 | `Eligibility` | Key facts strip, wide screens | |
+| `Open` | Value of the Applications fact when applications are open (set by the How to apply section) | |
+| `Closed` | Value of the Applications fact when applications are closed (set by the How to apply section) | |
+| `Applications are now closed.` | Start of the How to apply section when applications are closed | |
+| `Express your interest` | Button when applications are closed and people can express an interest (editors can change it) | |
 | `Applications` | Key facts strip, wide screens | |
 | `Framework Level:` | Key facts list, phones (with a colon) | |
 | `Eligibility:` | Key facts list, phones (with a colon) | |

@@ -14,7 +14,7 @@ export function checkPage(page, registry = BLOCKS) {
     if (!p.logo.src.trim()) add("page", "The programme logo has no web address yet.");
     if (!p.image.src.trim()) add("page", "The picture beside the title has no web address yet.");
     if (!p.intro.trim()) add("page", "The introduction under the title is empty.");
-    if (!p.level.trim() || !p.eligibility.trim() || !p.applications.trim()) add("page", "One of the key facts (level, who can take part, applications) is empty.");
+    if (!p.level.trim() || !p.eligibility.trim()) add("page", "One of the key facts (level, who can take part) is empty.");
     if (unfinished(p.levelUrl)) add("page", "The link to the Leadership and Management Framework has no real web address yet.");
   }
   if (page.shell.top === "banner" && !(page.banner?.src ?? "").trim()) add("page", "The banner picture has no web address yet.");
@@ -31,9 +31,11 @@ export function checkPage(page, registry = BLOCKS) {
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
     }
     if ((node.type === "media-text" || node.type === "image-text") && !v.image.src.trim()) here("it has no picture yet.");
-    if (node.type === "programme-apply" && unfinished(v.buttonUrl)) here(`the "${v.buttonLabel}" button has no real web address yet.`);
+    const applyStatus = node.type === "programme-apply" ? v.status || "open" : "";
+    if (applyStatus === "open" && unfinished(v.buttonUrl)) here(`the "${v.buttonLabel}" button has no real web address yet.`);
+    if (applyStatus === "closed-interest" && unfinished(v.interestUrl)) here(`the "${v.interestLabel}" button has no real web address yet.`);
     if (node.type === "quote" && /^\[.*\]$/.test(String(v.text).trim())) here("the quote is still the example text.");
-    for (const key of ["body", "html"]) if (typeof v[key] === "string" && /\[(Write|Say|List|Describe)[^\]]*\]/.test(v[key])) here("it still has the instructions in square brackets. Replace them with your text.");
+    for (const key of applyStatus && applyStatus !== "open" ? ["html"] : ["body", "html"]) if (typeof v[key] === "string" && /\[(Write|Say|List|Describe)[^\]]*\]/.test(v[key])) here("it still has the instructions in square brackets. Replace them with your text.");
     if (typeof v.html === "string" && /href="#placeholder"/.test(v.html)) here("a link in the text still says #placeholder.");
   }
   return out;

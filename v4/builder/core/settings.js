@@ -29,7 +29,6 @@ export function settingsToValues(page) {
       pLevel: page.programme.level,
       pLevelUrl: page.programme.levelUrl,
       pEligibility: page.programme.eligibility,
-      pApplications: page.programme.applications,
     }),
   };
 }
@@ -42,7 +41,7 @@ export function applySettings(page, v) {
   };
   // A fixed layout (Programme) has its own settings and none of the layout options.
   if (page.shell.fixed) {
-    return { ...common, programme: { logo: { ...v.pLogo }, intro: v.pIntro, image: { ...v.pImage }, level: v.pLevel, levelUrl: v.pLevelUrl, eligibility: v.pEligibility, applications: v.pApplications } };
+    return { ...common, programme: { logo: { ...v.pLogo }, intro: v.pIntro, image: { ...v.pImage }, level: v.pLevel, levelUrl: v.pLevelUrl, eligibility: v.pEligibility, applications: page.programme.applications } };
   }
   return {
     ...common,

@@ -17,7 +17,6 @@ export function programmeFields(releases) {
     { type: "text", id: "pLevel", label: "Framework level", help: "For example Foundation Stage." },
     { type: "text", id: "pLevelUrl", label: "Web address of the Leadership and Management Framework", help: "The page that explains the levels. It opens in a new tab." },
     { type: "text", id: "pEligibility", label: "Who can take part", help: "A few words, for example Open to all." },
-    { type: "text", id: "pApplications", label: "Applications", help: "A few words, for example Open or Closed." },
     ...publishing,
   ];
 }

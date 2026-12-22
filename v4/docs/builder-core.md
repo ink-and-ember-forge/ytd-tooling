@@ -68,4 +68,4 @@ These are differences in the mockups, not bugs in the builder. Each stays Custom
 - **Hub home:** a bare `<h2>` outside a section.
 - **`mock-new`:** a highlight that marks new blocks on the stakeholder pages. It is in the mockup CSS only and never on a live page. What it wraps (contact card, link list, course cards, events list) is a to-do list for the library.
 - **Not yet in the library:** table, navigation cards (button, numbered), directory tiles, contact card, link list, course cards, events list, numbered clauses, pills, info callout, data list, key facts, filters.
-- **Programme page:** uses Font Awesome 7.0.1 with a different hash from the 7.0.0 the other pages use. Pick one when it is built.
+- **Font Awesome:** every page, the preview and Get code use 7.0.1 (`core/vendor.js`).

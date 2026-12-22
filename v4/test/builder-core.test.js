@@ -282,3 +282,64 @@ test("a quote can be a YouTube video: it comes back as a quote, not Custom code,
   assert.equal(q.values.video, "https://youtube.com/embed/8z7ZEk9GPYg?si=abc");
   assert.equal(q.values.role, "Consultant Plastic Surgeon");
 });
+
+test("a button that opens in a new tab has one gap before its icon (the icon's own margin), not a space as well; Font Awesome is 7.0.1 everywhere", () => {
+  const html = BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Apply", url: "https://x.org", newTab: true, outline: false }] });
+  assert.match(html, /Apply<i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"><\/i>/);
+  assert.doesNotMatch(html, /\s<i /);
+  assert.ok(VENDOR.fontAwesomeCss.url.includes("/7.0.1/"));
+  const tags = assetTags("4", JSON.parse(read("releases.json"))).head;
+  assert.match(tags, /font-awesome\/7\.0\.1\/[^>]*referrerpolicy="no-referrer"/);
+  for (const f of fs.readdirSync(path.join(root, "pages"))) assert.ok(!read(`pages/${f}`).includes("font-awesome/7.0.0"), `${f} still loads 7.0.0`);
+});
+
+test("every icon the builder writes is hidden from screen readers", () => {
+  const rendered = renderPage(imp("programme.html").page) + renderPage(imp("resources-full.html").page);
+  const icons = rendered.match(/<i [^>]*>/g) ?? [];
+  assert.ok(icons.length > 10, "the test found icons to check");
+  for (const i of icons) assert.match(i, /aria-hidden="true"/, i);
+  for (const f of fs.readdirSync(path.join(root, "pages"))) for (const i of read(`pages/${f}`).match(/<i [^>]*>/g) ?? []) assert.match(i, /aria-hidden="true"/, `${f}: ${i}`);
+});
+
+test("How to apply can be open, closed, or closed with an expression of interest button; each writes its own markup, comes back as the same block, and sets the Applications fact", async () => {
+  const { checkPage } = await import("../builder/core/checks.js");
+  const base = imp("programme.html").page;
+  const withApply = (values) => ({ ...base, children: base.children.map((n) => (n.type === "programme-apply" ? { ...n, values: { ...n.values, ...values } } : n)) });
+  const apply = (html) => html.match(/<section id="apply">.*?<\/section>/s)[0];
+  const fact = (html) => html.match(/<span>Applications<strong>(.*?)<\/strong>/)[1];
+  const reread = (html) => importPage(parse(html).firstElementChild, { parse });
+
+  const open = renderPage(withApply({ status: "open" }));
+  assert.match(apply(open), /class="btn btn--sm"/);
+  for (const html of [open]) assert.match(apply(html), /<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a>/, "the Apply button says it opens in a new tab");
+  assert.equal(fact(open), "Open");
+
+  const closed = renderPage(withApply({ status: "closed", nextCohort: "in June 2027." }));
+  assert.match(apply(closed), /<h2>[^<]*<\/h2><p>Applications are now closed\. The next cohort is expected to start in June 2027\.<\/p><\/section>/);
+  assert.doesNotMatch(apply(closed), /class="btn/);
+  assert.equal(fact(closed), "Closed");
+
+  const noCohort = renderPage(withApply({ status: "closed", nextCohort: "  " }));
+  assert.match(apply(noCohort), /<p>Applications are now closed\.<\/p><\/section>/);
+
+  const interest = renderPage(withApply({ status: "closed-interest", nextCohort: "in autumn 2027", interestLabel: "Tell me when it opens", interestUrl: "https://example.org/interest" }));
+  assert.match(apply(interest), /<p>Applications are now closed\. The next cohort is expected to start in autumn 2027\.<\/p><a href="https:\/\/example\.org\/interest" class="btn btn--sm" target="_blank" rel="noopener noreferrer">Tell me when it opens <i [^>]*aria-hidden="true"><\/i><span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/section>/);
+  assert.equal(fact(interest), "Closed");
+
+  for (const [html, status, cohort] of [[open, "open", ""], [closed, "closed", "in June 2027"], [noCohort, "closed", ""], [interest, "closed-interest", "in autumn 2027"]]) {
+    const r = reread(html);
+    assert.deepEqual(r.raw, [], `${status}: nothing falls back to Custom code`);
+    assert.equal(r.same, true, `${status}: comes back identical`);
+    const v = r.page.children.find((n) => n.type === "programme-apply").values;
+    assert.equal(v.status, status);
+    assert.equal(v.nextCohort, cohort);
+  }
+  assert.equal(reread(interest).page.children.find((n) => n.type === "programme-apply").values.interestUrl, "https://example.org/interest");
+
+  // The checks look at the button that is on the page, not the hidden ones.
+  const says = (page, re) => checkPage(page).some((c) => re.test(c.message));
+  assert.ok(says(withApply({ status: "open", buttonUrl: "#placeholder" }), /Apply now|button/));
+  assert.ok(!says(withApply({ status: "closed", buttonUrl: "#placeholder", body: "<p>[Say how to apply.]</p>" }), /button|square brackets/), "a closed page is not asked about the hidden Apply button or text");
+  assert.ok(says(withApply({ status: "closed-interest", interestUrl: "#placeholder" }), /Express your interest/));
+  assert.ok(!says(withApply({ status: "closed-interest", interestUrl: "https://example.org" }), /Express your interest/));
+});

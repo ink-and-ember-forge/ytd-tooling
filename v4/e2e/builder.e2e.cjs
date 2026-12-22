@@ -76,6 +76,21 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Get code" }).click();
     const code = await page.locator("dialog textarea").first().inputValue();
     assert.ok(code.includes("subnav--sticky") && code.includes('<section id="structure">'));
+    assert.ok(code.includes("<strong>Open</strong>"), "applications start open");
+    await page.keyboard.press("Escape");
+    // Applications closed: the open-only fields go away, the closed ones appear, and the Applications fact at the top follows
+    await page.locator(".outline-item", { hasText: "How do I apply?" }).click();
+    assert.ok(await page.getByLabel("Web address of the application form").isVisible());
+    assert.equal(await page.getByLabel("The next cohort is expected to start", { exact: false }).isVisible(), false);
+    await page.getByLabel("Applications are").selectOption("closed-interest");
+    assert.equal(await page.getByLabel("Web address of the application form").isVisible(), false);
+    await page.getByLabel("The next cohort is expected to start", { exact: false }).fill("in June 2027");
+    await page.getByLabel("Web address for expressing interest").fill("https://example.org/interest");
+    await page.getByRole("button", { name: "Get code" }).click();
+    const closedCode = await page.locator("dialog textarea").first().inputValue();
+    assert.ok(closedCode.includes("<p>Applications are now closed. The next cohort is expected to start in June 2027.</p>"));
+    assert.ok(closedCode.includes('href="https://example.org/interest"') && closedCode.includes("Express your interest"));
+    assert.ok(closedCode.includes("<strong>Closed</strong>") && !closedCode.includes("<strong>Open</strong>"), "the Applications fact follows");
   });
   await step("the Welsh translation view lists sentences, takes Welsh, and builds the Welsh page", async () => {
     await page.keyboard.press("Escape");
