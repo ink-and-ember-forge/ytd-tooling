@@ -8,7 +8,7 @@ import { BLOCKS, BLOCK_LIST } from "../blocks/index.js";
 import { TEXT_TAGS } from "../blocks/text.js";
 import { SHELLS } from "./shells.js";
 import { SCHEMA } from "./page.js";
-import { canonical, canonicalSelf, kidsOf, has, textOf } from "./dom.js";
+import { canonicalTidy, canonicalSelfTidy, kidsOf, has, textOf } from "./dom.js";
 import { newContext, renderNode, renderPage } from "./serialize.js";
 
 export function importPage(container, { parse, registry = BLOCKS } = {}) {
@@ -30,7 +30,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
   const lossless = (node, el) => {
     try {
       const html = renderNode(node, newContext(), registry);
-      return canonical(parse(html)) === canonicalSelf(el);
+      return canonicalTidy(parse(html)) === canonicalSelfTidy(el);
     } catch {
       return false;
     }
@@ -153,7 +153,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     const number2 = (list) => list.forEach((n) => { n.uid = uid2++; stats.blocks[n.type] = (stats.blocks[n.type] ?? 0) + 1; number2(n.children); });
     number2(page.children);
     page.nextUid = uid2;
-    const same2 = canonical(parse(renderPage(page, registry))) === canonicalSelf(withoutCrumb());
+    const same2 = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
     return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks };
   }
 
@@ -187,6 +187,6 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
   page.nextUid = uid;
 
   // the whole page must come back identical too
-  const same = canonical(parse(renderPage(page, registry))) === canonicalSelf(withoutCrumb());
+  const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
   return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks };
 }

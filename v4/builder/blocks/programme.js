@@ -1,9 +1,7 @@
 // The parts of a Programme page. The Programme layout is fixed (see core/shells.js), so these blocks belong to it alone:
 // `page: "programme"` keeps them out of the block library and out of the importer on every other page.
-import { esc, slugify, NEW_TAB_NOTE } from "./util.js";
+import { esc, slugify, newTabAttrs, NEW_TAB_TAIL } from "./util.js";
 import { kidsOf, has, textOf, innerOf } from "../core/dom.js";
-
-const ICON = ' <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>';
 
 const heading = { type: "text", id: "title", label: "Heading" };
 const navLabel = {
@@ -69,7 +67,7 @@ export const programmePeople = {
 // One quote: who said it, and what.
 // A quote is written, or it is a video of the person speaking. A video has no quotation text: the role is its caption and gives the
 // video its name for screen readers ("Video: Staff nurse").
-const VIDEO_ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+export const VIDEO_ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
 
 // Editors may paste the address from the browser bar or a Share button. YouTube only plays inside a page from its embed address, so the
 // other two forms are turned into it. An embed address (or anything else) is left as it is.
@@ -135,7 +133,7 @@ const COHORT_START = "The next cohort is expected to start";
 const statusOf = (v) => v.status || "open";
 const isOpen = (v) => statusOf(v) === "open";
 const isClosed = (v) => !isOpen(v);
-const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON}${NEW_TAB_NOTE}</a>`;
+const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm"${newTabAttrs(url)}>${esc(label)}${NEW_TAB_TAIL}</a>`;
 // "in June 2027." and "in June 2027" both finish the sentence the same way.
 const cohortSentence = (text) => {
   const t = String(text ?? "").trim().replace(/[.\s]+$/, "");

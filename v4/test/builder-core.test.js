@@ -65,8 +65,10 @@ test("the Programme page imports with no custom code and comes back identical", 
 });
 
 test("a block the importer can't reproduce exactly is kept as custom code, with the reason", () => {
-  const r = imp("about.html");
-  assert.ok(r.raw.some((x) => x.startsWith("buttons:")), "the About page's button has an icon the template does not give a same-tab button");
+  const container = containerOf("about.html");
+  container.querySelector(".btn-group .btn").setAttribute("data-track", "yes"); // an attribute the builder has no field for
+  const r = importPage(container, { parse });
+  assert.ok(r.raw.some((x) => x.startsWith("buttons:")), "an attribute the builder has no field for would be lost, so the block is kept as it is");
   assert.ok(r.blocks.html >= 1);
 });
 
@@ -89,7 +91,8 @@ test("a block only writes classes the release defines (or Bootstrap and Font Awe
   const ctx = { ...newContext(), accordion: { id: "a", level: "h3", slugs: new Set() } };
   for (const d of BLOCK_LIST) {
     const v = d.defaults();
-    if (d.id === "resource-cards") v.cards = [{ title: "t", url: "u", image: "i", kind: "k", detail: "d", keywords: "" }];
+    if (d.id === "resource-cards") v.cards = [{ title: "t", url: "u", newTab: true, image: "i", kind: "k", fileSize: "PDF, 1KB", detail: "d", keywords: "" }];
+    if (d.id === "image-text") v.video = "https://www.youtube.com/watch?v=abc123XYZ_-";
     if (d.id === "buttons") v.items = [{ label: "x", url: "https://example.org", newTab: true, outline: true }];
     const html = renderNode({ uid: 1, type: d.id, values: v, children: [] }, ctx);
     parse(html).querySelectorAll("*").forEach((e) =>
@@ -285,7 +288,7 @@ test("a quote can be a YouTube video: it comes back as a quote, not Custom code,
 
 test("a button that opens in a new tab has one gap before its icon (the icon's own margin), not a space as well; Font Awesome is 7.0.1 everywhere", () => {
   const html = BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Apply", url: "https://x.org", newTab: true, outline: false }] });
-  assert.match(html, /Apply<i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"><\/i>/);
+  assert.match(html, /Apply<span class="visually-hidden"> \(opens in a new tab\)<\/span><i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"><\/i>/);
   assert.doesNotMatch(html, /\s<i /);
   assert.ok(VENDOR.fontAwesomeCss.url.includes("/7.0.1/"));
   const tags = assetTags("4", JSON.parse(read("releases.json"))).head;
@@ -311,7 +314,7 @@ test("How to apply can be open, closed, or closed with an expression of interest
 
   const open = renderPage(withApply({ status: "open" }));
   assert.match(apply(open), /class="btn btn--sm"/);
-  for (const html of [open]) assert.match(apply(html), /<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a>/, "the Apply button says it opens in a new tab");
+  for (const html of [open]) assert.match(apply(html), /<span class="visually-hidden"> \(opens in a new tab\)<\/span><i [^>]*><\/i><\/a>/, "the Apply button says it opens in a new tab, then shows the icon");
   assert.equal(fact(open), "Open");
 
   const closed = renderPage(withApply({ status: "closed", nextCohort: "in June 2027." }));
@@ -323,7 +326,7 @@ test("How to apply can be open, closed, or closed with an expression of interest
   assert.match(apply(noCohort), /<p>Applications are now closed\.<\/p><\/section>/);
 
   const interest = renderPage(withApply({ status: "closed-interest", nextCohort: "in autumn 2027", interestLabel: "Tell me when it opens", interestUrl: "https://example.org/interest" }));
-  assert.match(apply(interest), /<p>Applications are now closed\. The next cohort is expected to start in autumn 2027\.<\/p><a href="https:\/\/example\.org\/interest" class="btn btn--sm" target="_blank" rel="noopener noreferrer">Tell me when it opens <i [^>]*aria-hidden="true"><\/i><span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/section>/);
+  assert.match(apply(interest), /<p>Applications are now closed\. The next cohort is expected to start in autumn 2027\.<\/p><a href="https:\/\/example\.org\/interest" class="btn btn--sm" target="_blank" rel="noopener noreferrer">Tell me when it opens<span class="visually-hidden"> \(opens in a new tab\)<\/span><i [^>]*aria-hidden="true"><\/i><\/a><\/section>/);
   assert.equal(fact(interest), "Closed");
 
   for (const [html, status, cohort] of [[open, "open", ""], [closed, "closed", "in June 2027"], [noCohort, "closed", ""], [interest, "closed-interest", "in autumn 2027"]]) {
@@ -342,4 +345,138 @@ test("How to apply can be open, closed, or closed with an expression of interest
   assert.ok(!says(withApply({ status: "closed", buttonUrl: "#placeholder", body: "<p>[Say how to apply.]</p>" }), /button|square brackets/), "a closed page is not asked about the hidden Apply button or text");
   assert.ok(says(withApply({ status: "closed-interest", interestUrl: "#placeholder" }), /Express your interest/));
   assert.ok(!says(withApply({ status: "closed-interest", interestUrl: "https://example.org" }), /Express your interest/));
+});
+
+// ---- one new-tab link structure, resource cards, video beside text ---------------------------------------------------------
+
+const NEW_TAB = '<span class="visually-hidden"> (opens in a new tab)</span><i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i>';
+// Put markup into a real page (so it has its main area), then open that page the way the importer does.
+const roundTrip = (html) => {
+  const { page } = addNode(newPage("information"), null, "html", { values: { html: "<p>MARK</p>" } });
+  const r = importPage(parse(renderPage(page).replace("<p>MARK</p>", html)).firstElementChild, { parse });
+  assert.ok(r.ok, r.reason);
+  return r;
+};
+
+test("every link that opens in a new tab is written one way: text, hidden notice, icon, no spaces, no aria-label; rel depends on the host", () => {
+  const cases = {
+    button: [BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "https://x.org", newTab: true, outline: false }] }), "noopener noreferrer"],
+    "button on our own host": [BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "https://ytydysgu.heiw.wales/x.pdf", newTab: true, outline: false }] }), "noopener"],
+    "card, relative address": [BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ title: "Go", url: "/x.pdf", newTab: true, image: "", kind: "PDF", fileSize: "", detail: "", keywords: "" }] }), "noopener"],
+    "card, other site": [BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ title: "Go", url: "https://example.org/x.pdf", newTab: true, image: "", kind: "PDF", fileSize: "", detail: "", keywords: "" }] }), "noopener noreferrer"],
+    "framework link": [[...renderPage(imp("programme.html").page).matchAll(/<div class="info-callout.*?<\/div>/g)].map((m) => m[0].replace(/Leadership and Management Framework/g, "Go")).join(""), "noopener"], // the test page still has the #placeholder address
+  };
+  for (const [name, [html, rel]] of Object.entries(cases)) {
+    const links = html.match(/<a [^>]*target="_blank"[^>]*>.*?<\/a>/g) ?? [];
+    assert.ok(links.length, name);
+    for (const a of links) {
+      assert.ok(a.includes(`rel="${rel}"`), `${name}: ${a}`);
+      assert.doesNotMatch(a, /aria-label/, `${name}: an aria-label would replace the visible text and the notice`);
+      assert.ok(a.includes(`Go${NEW_TAB}</`), `${name}: ${a}`);
+    }
+  }
+  assert.match(BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "/a", newTab: false, outline: false }] }), /<a class="btn" href="\/a">Go<\/a>/);
+});
+
+test("which addresses are our own: relative links and ytydysgu.heiw.wales say noopener, everything else also says noreferrer", async () => {
+  const { isLocal } = await import("../builder/blocks/util.js");
+  for (const u of ["/page", "page.html", "../page", "#section", "", "#placeholder", "https://ytydysgu.heiw.wales/x", "https://www.ytydysgu.heiw.wales/x"]) assert.equal(isLocal(u), true, u);
+  for (const u of ["https://example.org", "https://leadershipportal.heiw.wales/x", "https://nhs.wales", "mailto:a@b.org", "https://notytydysgu.heiw.wales", "//example.org/x"]) assert.equal(isLocal(u), false, u);
+});
+
+test("a link typed into a rich text box has no space before its icon", async () => {
+  const { tidyTypedLinks } = await import("../builder/blocks/util.js");
+  const typed = 'See <a href="https://x.org" rel="noopener noreferrer" target="_blank">the guide <span class="visually-hidden"> (opens in a new tab)</span><i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i></a>.';
+  assert.equal(tidyTypedLinks(typed), `See <a href="https://x.org" rel="noopener noreferrer" target="_blank">the guide${NEW_TAB}</a>.`);
+  assert.equal(tidyTypedLinks("<p>No links, and  spaces.</p>"), "<p>No links, and  spaces.</p>");
+  // the editor's own clean-up (shared with the v3 builder) is the source of that space: prove it, so this tidy-up is still needed
+  const { DOMParser } = await import("linkedom");
+  globalThis.DOMParser = DOMParser;
+  const { cleanQuillHTML } = await import("../../src/lib/richtext.js");
+  const cleaned = cleanQuillHTML('<p>See <a href="https://x.org" rel="noopener noreferrer" target="_blank">the guide</a></p>');
+  assert.match(cleaned, /the guide <span class="visually-hidden">/);
+  assert.equal(tidyTypedLinks(cleaned).replace(/<i aria-hidden="true" class="([^"]*)">/, '<i class="$1" aria-hidden="true">'), `<p>See <a href="https://x.org" rel="noopener noreferrer" target="_blank">the guide${NEW_TAB}</a></p>`); // (linkedom writes the icon's attributes in the other order)
+  delete globalThis.DOMParser;
+});
+
+const CARD_NEW = `<div class="card-grid"><div class="card card--link" data-filter="all wales flexible working policy publication long read"><img alt="" class="card__img" src="IMAGE"><div class="card__body"><a class="stretched-link card__title" href="URL" rel="noopener noreferrer" target="_blank"><strong>All Wales Flexible Working Policy${NEW_TAB}</strong><span class="file-size">(PDF, 584KB)</span></a><p class="card__meta"><strong>Publication</strong><span>Long Read</span></p></div></div></div>`;
+
+test("resource cards: a card opens in a new tab only when told to, and can show a file size", () => {
+  const r = roundTrip(CARD_NEW);
+  assert.equal(r.same, true);
+  assert.deepEqual(r.raw, []);
+  assert.equal(r.page.children[0].type, "resource-cards");
+  const card = r.page.children[0].values.cards[0];
+  assert.deepEqual({ title: card.title, url: card.url, newTab: card.newTab, kind: card.kind, fileSize: card.fileSize, detail: card.detail }, { title: "All Wales Flexible Working Policy", url: "URL", newTab: true, kind: "Publication", fileSize: "PDF, 584KB", detail: "Long Read" });
+  assert.equal(card.keywords, "all wales flexible working policy publication long read");
+
+  const spec = BLOCKS["resource-cards"].fields.find((f) => f.id === "cards").item;
+  assert.deepEqual(spec.filter((f) => ["newTab", "fileSize"].includes(f.id)).map((f) => [f.id, f.type, f.label]), [["newTab", "checkbox", "Open in a new tab"], ["fileSize", "text", "File size (optional)"]]);
+
+  // same tab: no notice, icon, target or rel. No detail: no second span. No file size: no file-size span.
+  const plain = BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ ...card, newTab: false, fileSize: "", detail: "" }] });
+  assert.doesNotMatch(plain, /target|rel=|visually-hidden|<i |file-size|<span>/);
+  assert.match(plain, /<p class="card__meta"><strong>Publication<\/strong><\/p>/);
+  // the file size may be typed with or without its brackets
+  for (const typed of ["PDF, 584KB", "(PDF, 584KB)"]) assert.match(BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ ...card, fileSize: typed }] }), /<span class="file-size">\(PDF, 584KB\)<\/span>/);
+});
+
+test("pages made with the old card, button and framework-link markup still open as blocks, and are written the new way", () => {
+  const oldCard = '<div class="card-grid"><div class="card card--link" data-filter="a guide pdf"><img src="i.png" alt="" class="card__img" /><div class="card__body"><a href="g.pdf" class="stretched-link card__title" aria-label="A guide"><strong>A guide <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></strong></a><p class="card__meta"><strong>PDF</strong><span></span></p></div></div></div>';
+  const oldButtons = '<div class="btn-group"><a class="btn" href="https://x.org" target="_blank" rel="noopener">Apply <i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i><span class="visually-hidden"> (opens in a new tab)</span></a><a class="btn" href="#y">Plain<i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i></a></div>';
+  for (const [name, html, type] of [["card", oldCard, "resource-cards"], ["buttons", oldButtons, "buttons"]]) {
+    const r = roundTrip(html);
+    assert.deepEqual(r.raw, [], name);
+    assert.equal(r.same, true, name);
+    assert.equal(r.page.children[0].type, type, name);
+  }
+  const card = roundTrip(oldCard).page.children[0].values.cards[0];
+  assert.equal(card.title, "A guide");
+  assert.equal(card.newTab, false, "the old card had no target, so it stays in the same tab");
+  const items = roundTrip(oldButtons).page.children[0].values.items;
+  assert.deepEqual(items.map((b) => [b.label, b.newTab]), [["Apply", true], ["Plain", false]]);
+  assert.match(renderPage(roundTrip(oldButtons).page), new RegExp(`Apply${NEW_TAB.replace(/[()/.]/g, "\\$&")}</a>`));
+  // every page in the library of test pages still opens with no custom code that it did not have before
+  for (const name of SUPPORTED) assert.ok(imp(`${name}.html`).same, name);
+  // the changes that must stay changes: a missing target is not a tidy-up
+  assert.ok(roundTrip('<div class="btn-group"><a class="btn" href="#y" target="_blank" data-x="1">Go</a></div>').raw.length >= 1, "an attribute with no field is still not lost");
+});
+
+const VIDEO_NEW = '<div class="image-text-section"><iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube.com/embed/VIDEO_ID" title="TITLE"></iframe><div><p>Text</p></div></div>';
+
+test("Picture with text can show a YouTube video instead of a picture, and comes back as the same block", () => {
+  const r = roundTrip(VIDEO_NEW);
+  assert.equal(r.same, true);
+  assert.deepEqual(r.raw, []);
+  const node = r.page.children[0];
+  assert.equal(node.type, "image-text");
+  assert.deepEqual({ video: node.values.video, videoTitle: node.values.videoTitle, body: node.values.body }, { video: "https://www.youtube.com/embed/VIDEO_ID", videoTitle: "TITLE", body: "<p>Text</p>" });
+  assert.equal(importPage(parse(renderPage(r.page)).firstElementChild, { parse }).ok, true);
+
+  const def = BLOCKS["image-text"];
+  const labels = Object.fromEntries(def.fields.map((f) => [f.id, f.label]));
+  assert.equal(labels.video, "YouTube video address (optional)");
+  assert.equal(labels.videoTitle, "Video title");
+  const withVideo = { ...node.values };
+  assert.ok(!def.fields.find((f) => f.id === "image").showIf(withVideo), "the picture box goes while a video is set");
+  assert.ok(def.fields.find((f) => f.id === "videoTitle").showIf(withVideo));
+  assert.ok(!def.fields.find((f) => f.id === "videoTitle").showIf({ ...withVideo, video: "" }), "no video, no video title");
+
+  // watch and share addresses become the embed address; no video means the picture, exactly as before
+  for (const addr of ["https://www.youtube.com/watch?v=abc123XYZ_-", "https://youtu.be/abc123XYZ_-"]) assert.match(def.generateHTML({ ...withVideo, video: addr }), /src="https:\/\/www\.youtube\.com\/embed\/abc123XYZ_-"/);
+  assert.equal(def.generateHTML({ image: { src: "a.png", alt: "A" }, video: "", videoTitle: "", body: "<p>x</p>" }), '<div class="image-text-section"><img src="a.png" alt="A" style="width:100%" /><div><p>x</p></div></div>');
+  const oldPicture = roundTrip('<div class="image-text-section"><img src="a.png" alt="A" style="width:100%" /><div><p>x</p></div></div>');
+  assert.equal(oldPicture.same, true);
+  assert.deepEqual(oldPicture.page.children[0].values.image, { src: "a.png", alt: "A" });
+});
+
+test("a video with no title is flagged, and a video needs no picture", async () => {
+  const { checkPage } = await import("../builder/core/checks.js");
+  const r = roundTrip(VIDEO_NEW);
+  const problems = (page) => checkPage(page).map((x) => x.message ?? x.text ?? String(x));
+  const patch = (values) => ({ ...r.page, children: r.page.children.map((n) => ({ ...n, values: { ...n.values, ...values } })) });
+  assert.ok(!problems(patch({})).some((m) => /Picture with text: it has no picture/.test(m)), "a video needs no picture");
+  assert.ok(problems(patch({ videoTitle: "" })).some((m) => /video has no title/i.test(m)));
+  assert.ok(problems(patch({ video: "", image: { src: "", alt: "" } })).some((m) => /Picture with text: it has no picture/.test(m)), "with no video, no picture is still flagged");
+  assert.ok(!problems(patch({ video: "", image: { src: "a.png", alt: "" }, videoTitle: "" })).some((m) => /Picture with text/.test(m)));
 });

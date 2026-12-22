@@ -93,13 +93,16 @@ if (window.opener) window.opener.postMessage({ ytd: "window-ready" }, "*");
 </script></body></html>`;
 
 // While someone is typing, the preview waits for this long without a key before it redraws, so it does not flash and jump under them.
-export const TYPING_PAUSE = 2500;
+export const TYPING_PAUSE = 1500;
+const AUTO_KEY = "ytd-v4-preview-auto";
 
 export function createPreview(root, store, onSelect, { onWindowChange = () => {} } = {}) {
   root.innerHTML = `
     <div class="preview-bar">
       <h2>Preview</h2>
-      <span class="preview-pending" hidden>Updates when you stop typing</span>
+      <label class="preview-auto"><input type="checkbox" checked /> Update automatically</label>
+      <button type="button" class="preview-reload" hidden title="Show your latest changes in the preview">Refresh preview</button>
+      <span class="preview-pending" hidden></span>
       <div class="device-switch" role="group" aria-label="Preview size"></div>
       <button type="button" class="preview-real" aria-pressed="false" title="Show the page at its true size instead of shrinking it to fit">Real size</button>
       <button type="button" class="preview-popout" title="Open the preview in its own window, for a second screen or the full width of this one">Open in a window</button>
@@ -111,6 +114,14 @@ export function createPreview(root, store, onSelect, { onWindowChange = () => {}
   const scroller = root.querySelector(".preview-scroll");
   const note = root.querySelector(".preview-note");
   const pendingNote = root.querySelector(".preview-pending");
+  const autoBox = root.querySelector(".preview-auto input");
+  const reloadBtn = root.querySelector(".preview-reload");
+  let auto = true; // false: the preview only changes when "Refresh preview" is pressed
+  let dirty = false; // changes the preview has not shown yet
+  let waiting = false; // a redraw is booked (the typing pause)
+  try { auto = globalThis.localStorage?.getItem(AUTO_KEY) !== "off"; } catch { /* storage may be blocked */ }
+  autoBox.checked = auto;
+  const say = (text) => { pendingNote.textContent = text ?? ""; pendingNote.hidden = !text; };
   const switcher = root.querySelector(".device-switch");
   const realBtn = root.querySelector(".preview-real");
   const popBtn = root.querySelector(".preview-popout");
@@ -158,7 +169,9 @@ export function createPreview(root, store, onSelect, { onWindowChange = () => {}
   const open = () => win && !win.closed;
   const render = () => {
     clearTimeout(timer);
-    pendingNote.hidden = true;
+    dirty = false;
+    waiting = false;
+    say(null);
     let bodyHtml = null;
     try { bodyHtml = provider ? provider() : null; } catch (e) { bodyHtml = `<p style="padding:1rem">The Welsh preview could not be made: ${String(e.message).replace(/[<&]/g, "")}</p>`; }
     const html = previewDocument(store.page, { scroll, selected: selected(), bodyHtml });
@@ -168,9 +181,22 @@ export function createPreview(root, store, onSelect, { onWindowChange = () => {}
   // Most changes show at once (a short wait lets a burst of them draw once). Typing passes a longer wait.
   const schedule = (wait = 150) => {
     clearTimeout(timer);
-    pendingNote.hidden = wait <= 500;
+    if (!auto) { dirty = true; say("Changes not shown yet"); return; }
+    say(wait > 500 ? "Updates when you stop typing" : null);
+    waiting = true;
     timer = setTimeout(render, wait);
   };
+  const paintAuto = () => { reloadBtn.hidden = auto; };
+  paintAuto();
+  autoBox.addEventListener("change", () => {
+    auto = autoBox.checked;
+    try { globalThis.localStorage?.setItem(AUTO_KEY, auto ? "on" : "off"); } catch { /* storage may be blocked */ }
+    paintAuto();
+    if (auto && dirty) render(); // switching automatic updates back on brings the preview up to date
+    else if (!auto && waiting) { clearTimeout(timer); waiting = false; dirty = true; say("Changes not shown yet"); } // a booked redraw is cancelled, not lost
+    else if (!auto) say(null);
+  });
+  reloadBtn.addEventListener("click", render);
 
   window.addEventListener("message", (e) => {
     if (!e.data?.ytd) return;
