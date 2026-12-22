@@ -480,3 +480,70 @@ test("a video with no title is flagged, and a video needs no picture", async () 
   assert.ok(problems(patch({ video: "", image: { src: "", alt: "" } })).some((m) => /Picture with text: it has no picture/.test(m)), "with no video, no picture is still flagged");
   assert.ok(!problems(patch({ video: "", image: { src: "a.png", alt: "" }, videoTitle: "" })).some((m) => /Picture with text/.test(m)));
 });
+
+// ---- opening a page from its code: what to do with each part that does not fit --------------------------------------------
+
+test("parts that do not fit are listed with a reason, and each can be kept as code, used as the template's block, or left out", () => {
+  const withTrack = () => {
+    const c = containerOf("about.html");
+    c.querySelector(".btn-group .btn").setAttribute("data-track", "yes"); // an attribute the template has no field for
+    return c;
+  };
+  const kept = importPage(withTrack(), { parse });
+  // the About page also has a table, which the template has no block for yet: that is listed too (p1), and the button is p2
+  assert.deepEqual(kept.problems.map((p) => [p.id, p.kind]), [["p1", "unreadable"], ["p2", "lossy"]]);
+  const lossy = kept.problems[1];
+  assert.deepEqual({ label: lossy.label, choice: lossy.choice, leave: lossy.leave }, { label: "Buttons", choice: "custom", leave: "remove" });
+  assert.ok(lossy.before.includes("data-track") && !lossy.after.includes("data-track"), "before and after show what would change");
+  assert.ok(kept.raw.length >= 1 && renderPage(kept.page).includes('data-track="yes"'), "kept as code, exactly");
+
+  const template = importPage(withTrack(), { parse, choices: { p2: "template" } });
+  assert.ok(!template.raw.some((x) => x.startsWith("buttons")));
+  assert.ok(!renderPage(template.page).includes("data-track"));
+  assert.ok(JSON.stringify(template.page.children).includes('"type":"buttons"'));
+  assert.equal(template.problems.length, 2, "the section around the button is not flagged again for the same difference");
+
+  const left = importPage(withTrack(), { parse, choices: { p2: "leave" } });
+  assert.ok(!renderPage(left.page).includes("btn-group"), "left out");
+});
+
+test("a fixed section of the Programme page that does not fit can be left blank, never missing; a part inside a section is left out", () => {
+  const sectionCount = imp("programme.html").page.children.length;
+  const apply = () => {
+    const c = containerOf("programme.html");
+    c.querySelector("#apply a.btn").setAttribute("data-track", "yes");
+    return c;
+  };
+  const base = importPage(apply(), { parse });
+  assert.deepEqual(base.problems.map((p) => [p.kind, p.block, p.leave]), [["lossy", "programme-apply", "blank"]]);
+  const blank = importPage(apply(), { parse, choices: { p1: "leave" } });
+  assert.equal(blank.page.children.length, sectionCount, "the layout still has every section");
+  const node = blank.page.children.find((n) => n.type === "programme-apply");
+  assert.deepEqual(node.values, BLOCKS["programme-apply"].defaults(), "the template's blank section");
+  const used = importPage(apply(), { parse, choices: { p1: "template" } });
+  assert.notDeepEqual(used.page.children.find((n) => n.type === "programme-apply").values, BLOCKS["programme-apply"].defaults());
+
+  // the quotes section reads its own quotes, so a quote that does not fit makes that whole section the part to decide about
+  const quotes = () => {
+    const c = containerOf("programme.html");
+    c.querySelector("#stories figure").setAttribute("data-track", "yes");
+    return c;
+  };
+  assert.deepEqual(importPage(quotes(), { parse }).problems.map((p) => [p.kind, p.block, p.leave]), [["lossy", "programme-quotes", "blank"]]);
+  const blankQuotes = importPage(quotes(), { parse, choices: { p1: "leave" } }).page.children.find((n) => n.type === "programme-quotes");
+  assert.equal(blankQuotes.children.length, BLOCKS["programme-quotes"].starter().length, "the template's own starting quotes");
+});
+
+test("something the template has no block for is kept as code or left out", () => {
+  const withAside = () => {
+    const c = containerOf("programme.html");
+    c.querySelector(".standard-container--narrow").insertAdjacentHTML("afterbegin", '<aside class="note">A note.</aside>');
+    return c;
+  };
+  const kept = importPage(withAside(), { parse });
+  assert.deepEqual(kept.problems.map((p) => [p.kind, p.choice, p.tag]), [["unreadable", "custom", '<aside class="note">']]);
+  assert.ok(renderPage(kept.page).includes("A note."));
+  const left = importPage(withAside(), { parse, choices: { p1: "leave" } });
+  assert.ok(!renderPage(left.page).includes("A note."));
+  assert.equal(importPage(containerOf("programme.html"), { parse }).problems.length, 0, "a clean page lists nothing");
+});

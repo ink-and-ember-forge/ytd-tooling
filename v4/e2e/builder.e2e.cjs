@@ -96,14 +96,14 @@ const server = http.createServer((req, res) => {
   });
   await step("get code shows checks and clean code", async () => {
     await page.getByRole("button", { name: "Get code" }).click();
-    const code = await page.locator("dialog textarea").first().inputValue();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
     assert.ok(code.includes("data-base-version") && !code.includes("<!--ytd:"));
   });
   await step("resource cards have a new-tab tick box and a file size; Picture with text can show a video; the code uses the one new-tab link", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog
     const code = async () => {
       await page.getByRole("button", { name: "Get code" }).click();
-      const text = await page.locator("dialog textarea").first().inputValue();
+      const text = await page.locator("dialog.export textarea").first().inputValue();
       await page.keyboard.press("Escape");
       return text;
     };
@@ -142,7 +142,7 @@ const server = http.createServer((req, res) => {
     await page.locator(".outline-item", { hasText: "What is the programme format?" }).click();
     assert.equal(await page.getByRole("button", { name: "Remove" }).count(), 0);
     await page.getByRole("button", { name: "Get code" }).click();
-    const code = await page.locator("dialog textarea").first().inputValue();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
     assert.ok(code.includes("subnav--sticky") && code.includes('<section id="structure">'));
     assert.ok(code.includes("<strong>Open</strong>"), "applications start open");
     await page.keyboard.press("Escape");
@@ -158,7 +158,7 @@ const server = http.createServer((req, res) => {
     await page.getByLabel("The next cohort is expected to start", { exact: false }).fill("in June 2027");
     await page.getByLabel("Web address for expressing interest").fill("https://example.org/interest");
     await page.getByRole("button", { name: "Get code" }).click();
-    const closedCode = await page.locator("dialog textarea").first().inputValue();
+    const closedCode = await page.locator("dialog.export textarea").first().inputValue();
     assert.ok(closedCode.includes("<p>Applications are now closed. The next cohort is expected to start in June 2027.</p>"));
     assert.ok(closedCode.includes('href="https://example.org/interest"') && closedCode.includes("Express your interest"));
     assert.ok(closedCode.includes("<strong>Closed</strong>") && !closedCode.includes("<strong>Open</strong>"), "the Applications fact follows");
@@ -175,7 +175,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator(".tr-grouphead", { hasText: "Top of the page" }).count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "the page itself does not scroll or leave empty space below the builder");
     await page.getByRole("button", { name: "Get Welsh code" }).click();
-    const cy = await page.locator("dialog textarea").first().inputValue();
+    const cy = await page.locator("dialog.export textarea").first().inputValue();
     assert.ok(cy.includes('lang="cy"') && cy.includes("Yn ôl i'r brig") && !cy.includes("<!--ytd:"));
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Edit", exact: true }).click();
@@ -249,6 +249,50 @@ const server = http.createServer((req, res) => {
     assert.equal(pop.isClosed(), true);
     assert.equal(await page.locator("#preview").isVisible(), true);
     await page.frameLocator("iframe").getByRole("heading", { name: "Window test" }).first().waitFor();
+  });
+  await step("a live page's code can be pasted in, reviewed part by part, and opened to edit", async () => {
+    const live = fs.readFileSync(path.join(root, "v4/pages/programme.html"), "utf8");
+    const openDialog = async () => {
+      await page.locator("#menu-project summary").click();
+      await page.locator("#import-code-open").click();
+      assert.equal(await page.locator("dialog.import").isVisible(), true);
+    };
+    const read = async (code) => {
+      await page.locator("#import-code").fill(code);
+      await page.getByRole("button", { name: "Read the page" }).click();
+    };
+    // nothing, and something that is not a page
+    await openDialog();
+    await read("   ");
+    assert.match(await page.locator(".import-error").innerText(), /Paste the page's code first/);
+    await read("<p>Not a page</p>");
+    assert.match(await page.locator(".import-error").innerText(), /could not find the page/);
+    // a clean Programme page comes back identical, with nothing to decide
+    await read(live);
+    assert.match(await page.locator(".import-review").innerText(), /comes back identical/);
+    assert.equal(await page.locator(".import-problem").count(), 0);
+    assert.match(await page.locator(".import-review").innerText(), /replaces the page you are working on/);
+    await page.getByRole("button", { name: "Open the page" }).click();
+    assert.equal(await page.locator("dialog.import").isVisible(), false);
+    assert.equal(await page.locator(".outline-root > li > .outline-head > .outline-item").count(), 12);
+    assert.equal(await page.getByLabel("Page title").inputValue(), "Emerging Leaders");
+    // a part that does not fit: the template's version is the starting choice, and the other choices are there
+    await openDialog();
+    await read(live.replace('class="btn btn--sm"', 'class="btn btn--sm" data-track="yes"'));
+    assert.equal(await page.locator(".import-problem").count(), 1);
+    assert.equal(await page.getByLabel("Use the template's version").isChecked(), true);
+    assert.equal(await page.getByLabel("Keep it as it is (Custom code)").isChecked(), false);
+    assert.equal(await page.getByLabel("Start this section blank").count(), 1, "a fixed section can be left blank");
+    await page.getByLabel("Keep it as it is (Custom code)").check();
+    await page.getByRole("button", { name: "Open the page" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
+    assert.ok((await page.locator("dialog.export textarea").first().inputValue()).includes('data-track="yes"'), "kept exactly as it was");
+    await page.keyboard.press("Escape");
+    // a different template is turned away with a reason
+    await openDialog();
+    await read(fs.readFileSync(path.join(root, "v4/pages/information.html"), "utf8"));
+    assert.match(await page.locator(".import-error").innerText(), /Only Programme pages/);
+    await page.keyboard.press("Escape");
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();

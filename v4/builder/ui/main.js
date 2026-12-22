@@ -13,6 +13,7 @@ import { createTranslate } from "./translate.js";
 import { welshPageHtml } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
+import { createImport } from "./import.js";
 
 const releases = await (await fetch(new URL("../../releases.json", import.meta.url))).json();
 const store = createStore();
@@ -32,6 +33,7 @@ const preview = createPreview($("preview"), store, selectFromPreview, {
 $("popout-back").addEventListener("click", () => preview.bringBack());
 $("popout-focus").addEventListener("click", () => preview.focusWindow());
 document.querySelectorAll("[data-window-width]").forEach((b) => b.addEventListener("click", () => preview.resizeWindow(Number(b.dataset.windowWidth))));
+const pageImport = createImport(store, { onOpened: () => showWorkbench() });
 const exporter = createExport(store, releases, (where) => (where === "translate" ? setMode("translate") : (mode !== "edit" && setMode("edit"), store.select(where))));
 
 let mode = "edit"; // "edit" or "translate"
@@ -180,6 +182,7 @@ $("save-file").addEventListener("click", () => {
   $("menu-project").open = false;
   toast("Saved. The file is in your downloads.");
 });
+$("import-code-open").addEventListener("click", () => { $("menu-project").open = false; pageImport.open(); });
 $("open-file").addEventListener("click", () => { $("menu-project").open = false; $("file-input").click(); });
 $("file-input").addEventListener("change", async (e) => {
   const file = e.target.files[0];
