@@ -11,8 +11,16 @@ import { SCHEMA } from "./page.js";
 import { canonicalTidy, canonicalSelfTidy, kidsOf, has, textOf } from "./dom.js";
 import { newContext, renderNode, renderPage } from "./serialize.js";
 
-export function importPage(container, { parse, registry = BLOCKS } = {}) {
+// Reads a page into blocks. `choices` says what to do with each part that does not come back identical, by the id the part has in the
+// `problems` list this returns ("p1", "p2" ... in reading order, the same every time for the same page):
+//   - a part the template can edit but would write differently ("lossy"): "template" (use the block, written the template's way),
+//     "custom" (keep its code exactly, the default here so that nothing changes unless asked) or "leave" (for one of the fixed
+//     sections of the Programme page: the template's blank section; for anything else: leave it out);
+//   - a part the template has no block for ("unreadable"): "custom" (the default) or "leave" (leave it out).
+export function importPage(container, { parse, registry = BLOCKS, choices = {} } = {}) {
   const stats = { blocks: {}, raw: [] };
+  const problems = [];
+  let accepted = 0; // changes accepted by a choice: a part that holds one is not also a difference of its own
   const fail = (reason) => ({ ok: false, reason });
 
   let layout = "free";
@@ -36,6 +44,30 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     }
   };
 
+  // A new block with what the template starts it with (for "leave" on a fixed layout).
+  const blank = (type) => {
+    const def = registry[type];
+    const make = (spec) => ({ type: spec.type, values: { ...registry[spec.type].defaults(), ...spec.values }, children: (spec.children ?? registry[spec.type].starter?.() ?? []).map(make) });
+    return make({ type, children: def.starter?.() });
+  };
+  const report = (kind, def, el, node, reason) => {
+    const p = {
+      id: `p${problems.length + 1}`,
+      kind,
+      block: def?.id ?? null,
+      label: def?.label ?? null,
+      tag: `<${el.tagName.toLowerCase()}${el.id ? ` id="${el.id}"` : ""}${el.className ? ` class="${el.className}"` : ""}>`,
+      text: textOf(el).slice(0, 160),
+      reason,
+      leave: def?.placement === "programme" ? "blank" : "remove", // what "leave" does: put the template's blank section there, or leave it out
+      before: el.outerHTML,
+      after: node ? renderNode(node, newContext(), registry) : "",
+      choice: "",
+    };
+    problems.push(p);
+    return p;
+  };
+
   const nodes = (els) => {
     const out = [];
     let run = [];
@@ -47,10 +79,25 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     for (const el of els) {
       const def = defsFor().find((d) => d.match(el));
       if (def) {
+        const before = accepted;
         const node = build(el, def);
-        if (lossless(node, el)) {
+        if (accepted !== before || lossless(node, el)) {
           flush();
           out.push(node);
+          continue;
+        }
+        const p = report("lossy", def, el, node, "The template can edit this, but would write it a little differently.");
+        p.choice = choices[p.id] ?? "custom";
+        if (p.choice === "template") {
+          accepted++;
+          flush();
+          out.push(node);
+          continue;
+        }
+        if (p.choice === "leave") {
+          accepted++;
+          flush();
+          if (def.placement === "programme") out.push(blank(def.id)); // a fixed section of the Programme page cannot be missing
           continue;
         }
         stats.raw.push(`${def.id}: ${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ""} would not come back identical`);
@@ -58,6 +105,13 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
         run.push(el);
         continue;
       } else {
+        const p = report("unreadable", null, el, null, "The template has no block for this.");
+        p.choice = choices[p.id] ?? "custom";
+        if (p.choice === "leave") {
+          accepted++;
+          flush();
+          continue;
+        }
         stats.raw.push(`<${el.tagName.toLowerCase()}${el.className ? ` class="${el.className}"` : ""}>`);
       }
       flush();
@@ -154,7 +208,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     number2(page.children);
     page.nextUid = uid2;
     const same2 = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
-    return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks };
+    return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks, problems };
   }
 
   const timestamp = kidsOf(body).find((e) => e.tagName === "P" && has(e, "timestamp"));
@@ -188,5 +242,5 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
 
   // the whole page must come back identical too
   const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
-  return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks };
+  return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems };
 }

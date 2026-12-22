@@ -9,7 +9,8 @@ Open `v4/builder/index.html` from a web server (the gallery links to it). No bun
 3. **Workbench**: outline (`ui/outline.js`), form for the selected item (`ui/fields.js`), live preview (`ui/preview.js`).
    - **Add block** opens the block library (`ui/library.js`), which lists only blocks allowed in that place.
    - The preview is a sandboxed iframe using the real `v4/dist` CSS and JS. Clicking a block selects it. Blocks are marked with `<!--ytd:UID-->` comments in the preview only; Get code never contains them.
-4. **Get code** (`ui/export.js`): "before you publish" checks (`core/checks.js`), then the code to paste into the platform.
+4. **Open a page from its code** (Project menu, `ui/import.js`): paste the code of a live page (from `<div id="page-container"` to the end; the style and script tags may come with it). The builder reads it (`core/import.js`) and shows a review: the template, how many blocks it found, and either "comes back identical" or one box per part that does not fit, each with its choices (use the template's version, which is the starting choice; keep it as it is as Custom code; leave it out, or on a fixed Programme section start it blank) and a Before and After to look at. "Open the page" replaces the page being worked on (the dialog says so), so it is a new page in the editor and the Welsh view. Only Programme pages open for now (`OPENS` in `ui/import.js`); any other template is turned away with a reason.
+5. **Get code** (`ui/export.js`): "before you publish" checks (`core/checks.js`), then the code to paste into the platform.
 
 ## The Programme page
 

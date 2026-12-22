@@ -222,3 +222,14 @@ body.preview-popped .workbench { grid-template-columns: 270px minmax(360px, 1fr)
 body.preview-popped .preview-pane { display: none; }
 body.preview-popped .form-pane > * { max-width: 780px; }
 body.preview-popped .workbench.mode-translate { grid-template-columns: minmax(460px, 1fr); }
+
+/* open a page from its code */
+dialog.import { width: min(860px, 94vw); }
+.import-body { padding: 1.25rem; overflow: auto; max-height: calc(88vh - 4rem); }
+.import-error { color: #a00; font-weight: 600; }
+.import-ok { color: #1c6b2e; font-weight: 600; }
+.import-problem { border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; margin: 0 0 .9rem; }
+.import-problem legend { font-weight: 600; padding: 0 .35rem; }
+.import-option { display: grid; grid-template-columns: auto 1fr; column-gap: .5rem; align-items: start; }
+.import-option .help { grid-column: 2; margin: 0 0 .4rem; }
+.import-code { max-height: 12rem; overflow: auto; background: #f4f5f7; padding: .5rem; border-radius: 6px; font-size: .8rem; white-space: pre-wrap; word-break: break-word; }

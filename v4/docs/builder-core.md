@@ -59,6 +59,18 @@ Rules for a new block:
 
 `npm run test:v4` imports every test page, and for the six supported shells checks the page comes back identical and that write-then-read gives the same model. The Information page imports with no Custom code at all.
 
+## Parts that do not fit the template
+
+`importPage(container, { parse, choices })` also returns `problems`: every part that would not come back identical, in reading order, with an id (`p1`, `p2` … the same every time for the same page), a `kind`, the block it would be (`block`, `label`), a plain `reason`, the `before` code and the `after` code the template would write, and what `leave` means for it.
+
+- **`lossy`**: the template has a block for it but would write it differently (an attribute with no field, say). Choices: `template` (use the block), `custom` (keep the code exactly; this is the default in the core, so nothing changes unless asked) or `leave`.
+- **`unreadable`**: the template has no block for it. Choices: `custom` (default) or `leave`.
+- **`leave`** puts the template's blank section in its place when the part is one of the 12 fixed sections of the Programme page (`leave: "blank"`; the page cannot be missing a section), and leaves the part out otherwise (`leave: "remove"`).
+- A difference someone has accepted (`template` or `leave`) is not counted again against the section around it.
+- The Programme quotes section reads its own quotes, so a quote that does not fit makes that whole section the part to decide about.
+
+The screen (`ui/import.js`) starts every `lossy` part on `template`, as agreed. The core's own default stays `custom` so that tests and scripts never change a page by accident.
+
 ## Links that open in a new tab
 
 Every one is written the same way (`NEW_TAB_ATTRS`, `NEW_TAB_NOTE`, `NEW_TAB_ICON` in `blocks/util.js`):
