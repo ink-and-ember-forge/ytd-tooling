@@ -43,6 +43,46 @@ export function canonicalSelf(el) {
   return canonical(holder);
 }
 
+// Pages made earlier wrote links that open in a new tab in other ways: an aria-label in place of the hidden notice, an icon before the
+// notice or with a space in front of it, an icon with no new tab at all, rel="noopener" alone, and an empty second span on a card.
+// The builder writes them one way now (see blocks/util.js). So that those pages still open as blocks, these differences are set aside
+// before two pieces of markup are compared. They are the only differences set aside, and the page is written out the new way.
+export function tidyLinks(root) {
+  for (const a of root.querySelectorAll("a")) {
+    a.querySelectorAll(".visually-hidden").forEach((n) => /opens in a new tab/i.test(n.textContent) && n.remove());
+    a.querySelectorAll("i.fa-up-right-from-square").forEach((n) => n.remove());
+    const text = a.textContent.replace(/\s+/g, " ").trim();
+    const label = (a.getAttribute("aria-label") ?? "").replace(/\s*\(opens in a new tab\)\s*$/i, "").replace(/\s+/g, " ").trim();
+    if (a.hasAttribute("aria-label") && (label === text || label === text.replace(/\s*\([^)]*\)\s*$/, "").trim())) a.removeAttribute("aria-label");
+    if (a.getAttribute("target") === "_blank") a.setAttribute("rel", "noopener noreferrer");
+    mergeText(a);
+  }
+  root.querySelectorAll(".card__meta > span").forEach((n) => !n.textContent.trim() && n.remove());
+  return root;
+}
+function mergeText(el) {
+  for (const node of [...el.childNodes]) {
+    while (node.nodeType === 3 && node.nextSibling?.nodeType === 3) {
+      node.nodeValue += node.nextSibling.nodeValue;
+      node.nextSibling.remove();
+    }
+    if (node.nodeType === 1) mergeText(node);
+  }
+}
+
+// `canonical`, after the clean-up above, on a copy so the original is not touched.
+export function canonicalTidy(root) {
+  const copy = root.cloneNode(true);
+  tidyLinks(copy);
+  return canonical(copy);
+}
+export function canonicalSelfTidy(el) {
+  const holder = el.ownerDocument.createElement("div");
+  holder.appendChild(el.cloneNode(true));
+  tidyLinks(holder);
+  return canonical(holder);
+}
+
 export const kidsOf = (el) => [...el.children];
 export const has = (el, cls) => el.classList.contains(cls);
 export const textOf = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");

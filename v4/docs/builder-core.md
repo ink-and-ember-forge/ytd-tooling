@@ -59,11 +59,33 @@ Rules for a new block:
 
 `npm run test:v4` imports every test page, and for the six supported shells checks the page comes back identical and that write-then-read gives the same model. The Information page imports with no Custom code at all.
 
+## Links that open in a new tab
+
+Every one is written the same way (`NEW_TAB_ATTRS`, `NEW_TAB_NOTE`, `NEW_TAB_ICON` in `blocks/util.js`):
+
+```html
+<a href="URL" rel="noopener noreferrer" target="_blank">Link text<span class="visually-hidden"> (opens in a new tab)</span><i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i></a>
+```
+
+- Text, then the hidden notice, then the icon, with no space between them. The icon's own margin makes the gap.
+- No `aria-label`: it would replace the visible text and the notice for screen readers.
+- `rel` is always `noopener noreferrer`, including for our own hosts. A link that stays in the same tab has no `target`, `rel`, notice or icon.
+- This covers buttons, resource cards, the Programme buttons, the framework link and links typed in a rich text box. The editor's clean-up (`src/lib/richtext.js`) is shared with the v3 builder and puts a space before the icon, so the v4 form calls `tidyTypedLinks` straight after it instead of changing the shared file.
+
+**Older pages still open as blocks.** Before two pieces of markup are compared, `tidyLinks` (`core/dom.js`) sets aside exactly these differences: an `aria-label` that only repeats the link text, an icon before the notice or with a space in front, an icon on a link with no new tab, `rel="noopener"` on a new-tab link, and an empty second span on a card. Nothing else is set aside. The page is then written the new way, so opening and saving an old page tidies it.
+
+## Resource cards
+
+Each card has **Open in a new tab** (a tick box, never worked out from the address: PDFs on our own hosts open in a new tab too), an optional **File size** (`PDF, 584KB`, shown as `<span class="file-size">(PDF, 584KB)</span>` inside the link, under the title) and an optional **Detail** (the second span in `card__meta`, left out when empty). The brackets around the file size are added for you; typing them is also fine.
+
+## Picture with text, with a video
+
+"Picture with text" takes a YouTube address instead of a picture. It reuses `videoAddress` and `VIDEO_ALLOW` from `blocks/programme.js`, so a watch or share address becomes the embed address. The video needs a title (screen readers say it); Check my page flags a video without one. While a video address is filled in the picture box is hidden, and with no address the block is a picture block exactly as before.
+
 ## Things the importer found in the test pages
 
 These are differences in the mockups, not bugs in the builder. Each stays Custom code until the page or the library changes.
 
-- **About page button:** shows the new-tab icon on a button that doesn't open a new tab. The template's convention is the icon (and the "opens in a new tab" note) only when it does.
 - **Resource card search words:** `data-filter` holds hand-picked words ("first week video" for a card titled "A first week done well"), so cards have an optional Search words field. Blank means the title and kind.
 - **Hub home:** a bare `<h2>` outside a section.
 - **`mock-new`:** a highlight that marks new blocks on the stakeholder pages. It is in the mockup CSS only and never on a live page. What it wraps (contact card, link list, course cards, events list) is a to-do list for the library.

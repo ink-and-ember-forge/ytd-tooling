@@ -1,7 +1,7 @@
 // Page model in, HTML out. Pure: no DOM, so it runs the same in the browser and in Node.
 import { BLOCKS } from "../blocks/index.js";
 import { createIds } from "./ids.js";
-import { esc } from "../blocks/util.js";
+import { esc, NEW_TAB_ATTRS, NEW_TAB_TAIL } from "../blocks/util.js";
 import { VENDOR, REPO } from "./vendor.js";
 
 // Writes one block and everything inside it. A block may `resolve` first (claim its ids, list itself for the contents), then
@@ -42,7 +42,7 @@ const BACK_TO_TOP = '<button class="back-to-top" aria-label="Back to top"><i cla
 const FACT_ICONS = { level: "fa-layer-group", eligibility: "fa-user-check", applications: "fa-clipboard-check" };
 const LEVEL_ASK = "Unsure what is your leadership level?";
 const levelCallout = (cls, id, url) =>
-  `<div class="info-callout ${cls}" id="${id}" hidden><strong>${LEVEL_ASK}</strong> Learn more about the <a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Leadership and Management Framework (opens in a new tab)">Leadership and Management Framework <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a>.</div>`;
+  `<div class="info-callout ${cls}" id="${id}" hidden><strong>${LEVEL_ASK}</strong> Learn more about the <a href="${esc(url)}"${NEW_TAB_ATTRS}>Leadership and Management Framework${NEW_TAB_TAIL}</a>.</div>`;
 const infoToggle = (id) => `<button type="button" class="info-toggle" aria-label="More information about leadership level" aria-expanded="false" aria-controls="${id}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>`;
 const fact = (key, inner) => `<li><i class="fa-solid ${FACT_ICONS[key]}" aria-hidden="true"></i>${inner}</li>`;
 

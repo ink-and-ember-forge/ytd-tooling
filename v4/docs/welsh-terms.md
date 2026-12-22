@@ -39,7 +39,6 @@ How to read it:
 | `Applications:` | Key facts list, phones (with a colon) | |
 | `More information about leadership level` | Button beside the level, read out by screen readers | |
 | `<1>Unsure what is your leadership level?</1> Learn more about the <2>Leadership and Management Framework</2>.` | Box that opens beside the level. Keep <1>…</1> (bold) and <2>…</2> (the link) | |
-| `Leadership and Management Framework (opens in a new tab)` | The same link, as read out by screen readers | |
 | `Leadership and Management Framework` | Name of the framework, if it appears on its own | |
 
 ## Programme pages: links under the banner

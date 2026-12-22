@@ -99,6 +99,38 @@ const server = http.createServer((req, res) => {
     const code = await page.locator("dialog textarea").first().inputValue();
     assert.ok(code.includes("data-base-version") && !code.includes("<!--ytd:"));
   });
+  await step("resource cards have a new-tab tick box and a file size; Picture with text can show a video; the code uses the one new-tab link", async () => {
+    await page.keyboard.press("Escape"); // close the Get code dialog
+    const code = async () => {
+      await page.getByRole("button", { name: "Get code" }).click();
+      const text = await page.locator("dialog textarea").first().inputValue();
+      await page.keyboard.press("Escape");
+      return text;
+    };
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Resource cards/ }).first().click();
+    assert.equal(await page.getByLabel("Open in a new tab").count(), 1, "the card has the tick box");
+    assert.equal(await page.getByLabel("File size (optional)").count(), 1);
+    assert.doesNotMatch(await code(), /card__title"[^>]*target/, "a card stays in the same tab until it is ticked");
+    await page.getByLabel("File size (optional)").fill("PDF, 584KB");
+    await page.getByLabel("Open in a new tab").check();
+    const withCard = await code();
+    assert.match(withCard, /<a [^>]*class="stretched-link card__title"[^>]*target="_blank"/);
+    assert.match(withCard, /<strong>Card title<span class="visually-hidden"> \(opens in a new tab\)<\/span><i [^>]*button-icon[^>]*><\/i><\/strong><span class="file-size">\(PDF, 584KB\)<\/span>/);
+    assert.doesNotMatch(withCard, /aria-label="Card title"/);
+    assert.doesNotMatch(withCard, /<span><\/span>/, "no empty detail span");
+
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Picture with text/ }).first().click();
+    assert.equal(await page.getByLabel("Video title").isVisible(), false, "no video, no video title box");
+    await page.getByLabel("YouTube video address (optional)").fill("https://www.youtube.com/watch?v=abc123XYZ_-");
+    assert.equal(await page.getByLabel("Video title").isVisible(), true);
+    await page.getByLabel("Video title").fill("Welcome to the programme");
+    const withVideo = await code();
+    assert.match(withVideo, /<div class="image-text-section"><iframe [^>]*src="https:\/\/www\.youtube\.com\/embed\/abc123XYZ_-"[^>]*title="Welcome to the programme"/);
+  });
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();
@@ -118,6 +150,7 @@ const server = http.createServer((req, res) => {
     await page.locator(".outline-item", { hasText: "How do I apply?" }).click();
     assert.ok(await page.getByLabel("Web address of the application form").isVisible());
     assert.equal(await page.getByLabel("The next cohort is expected to start", { exact: false }).isVisible(), false);
+    await page.waitForTimeout(600); // a key pressed in the last half second still counts as typing; the Escape above was one
     await page.getByLabel("Applications are").selectOption("closed-interest");
     await page.waitForTimeout(900);
     assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Applications are now closed/, "choosing from a list shows in the preview straight away, without the typing pause");

@@ -30,7 +30,9 @@ export function checkPage(page, registry = BLOCKS) {
       v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || "(no title)"}" has no real web address yet.`));
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
     }
-    if ((node.type === "media-text" || node.type === "image-text") && !v.image.src.trim()) here("it has no picture yet.");
+    const video = node.type === "image-text" && String(v.video ?? "").trim();
+    if (video && !String(v.videoTitle ?? "").trim()) here("the video has no title yet. Screen readers say it.");
+    if ((node.type === "media-text" || node.type === "image-text") && !video && !v.image.src.trim()) here("it has no picture yet.");
     const applyStatus = node.type === "programme-apply" ? v.status || "open" : "";
     if (applyStatus === "open" && unfinished(v.buttonUrl)) here(`the "${v.buttonLabel}" button has no real web address yet.`);
     if (applyStatus === "closed-interest" && unfinished(v.interestUrl)) here(`the "${v.interestLabel}" button has no real web address yet.`);

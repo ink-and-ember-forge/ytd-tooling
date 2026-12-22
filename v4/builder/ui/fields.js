@@ -6,6 +6,7 @@
 // list (a repeating group, or a list of plain strings when `item` is "text"), heading (a label that groups fields).
 // A field with `showIf(values)` is shown only while that is true.
 import { cleanQuillHTML } from "../../../src/lib/richtext.js";
+import { tidyTypedLinks } from "../blocks/util.js";
 
 let counter = 0;
 const uid = (p) => `${p}-${++counter}`;
@@ -49,7 +50,7 @@ function richText(def, value, set, labelId) {
   quill.root.setAttribute("aria-labelledby", labelId);
   quill.on("text-change", (_d, _o, source) => {
     if (source === "api") return; // loading the value is not an edit
-    const clean = cleanQuillHTML(quill.root.innerHTML);
+    const clean = tidyTypedLinks(cleanQuillHTML(quill.root.innerHTML)); // v3's clean-up, then v4's one new-tab link structure
     set(def.inline ? unwrap(clean) : clean);
   });
   return holder;
