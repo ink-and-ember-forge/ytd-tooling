@@ -405,6 +405,9 @@
   #page-container .card-grid.card-grid--2.card-grid--capped {
     grid-template-columns: minmax(0, 450px); /* a single column is never wider than 450px */
   }
+  #page-container .card-grid--numbered > .card {
+    max-width: none; /* the single column is full width: the 210px cap above would outrank .card--numbered's own max-width: none */
+  }
 }
 #page-container .card-grid--even {
   grid-auto-rows: 1fr;

@@ -34,3 +34,13 @@ test("the Programme links bar stays on one line when its labels are longer (Wels
   assert.match(wide, /min-width:\s*860px/, "never narrower than before");
   assert.match(wide, /max-width:\s*100%/);
 });
+
+test("numbered cards fill their single column at 768px and under: the 210px cap on the grid's cards is overridden there, after the base rule", () => {
+  const base = css.indexOf("#page-container .card-grid--numbered > .card {");
+  const over = css.indexOf("#page-container .card-grid--numbered > .card {", base + 1);
+  assert.ok(base > 0 && over > base, "an override follows the base rule");
+  assert.match(css.slice(over, over + 200), /max-width:\s*none/);
+  assert.match(css.slice(base, base + 60), /max-width:\s*210px/, "the base cap is unchanged");
+  const query = css.lastIndexOf("@media (max-width: 768px)", over);
+  assert.ok(query > base && !css.slice(query, over).includes("\n}\n"), "the override sits inside the 768px query");
+});
