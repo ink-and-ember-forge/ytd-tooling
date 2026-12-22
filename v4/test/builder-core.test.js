@@ -189,9 +189,11 @@ test("the platform paste: floating loads @4 with no hash, a pinned version carri
   const floating = assetTags("4", releases);
   assert.match(floating.head, /ytd-tooling@4\/v4\/dist\/ytd-template\.css" rel="stylesheet" crossorigin="anonymous"/);
   assert.doesNotMatch(floating.head.split("\n")[0], /integrity/);
-  const pinned = assetTags("4.0.0", releases);
-  assert.match(pinned.head, new RegExp(`ytd-tooling@v4\\.0\\.0/v4/dist/ytd-template\\.css" rel="stylesheet" integrity="${releases["4.0.0"].css.replace(/[+/]/g, "\\$&")}"`));
-  assert.match(pinned.scriptsAfter, /ytd-tooling@v4\.0\.0\/v4\/dist\/ytd-template\.js/);
+  const version = Object.keys(releases).at(-1); // whichever release is listed, so this does not change with each version
+  const dots = version.replace(/\./g, "\\.");
+  const pinned = assetTags(version, releases);
+  assert.match(pinned.head, new RegExp(`ytd-tooling@v${dots}/v4/dist/ytd-template\\.css" rel="stylesheet" integrity="${releases[version].css.replace(/[+/]/g, "\\$&")}"`));
+  assert.match(pinned.scriptsAfter, new RegExp(`ytd-tooling@v${dots}/v4/dist/ytd-template\\.js`));
   assert.throws(() => assetTags("9", releases), /No 9\.x\.x release/);
   assert.throws(() => assetTags("4.9.9", releases), /No release 4\.9\.9/);
   const p = newPage("policy");
