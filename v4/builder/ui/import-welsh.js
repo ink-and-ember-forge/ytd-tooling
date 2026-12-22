@@ -12,6 +12,30 @@ const el = (tag, props = {}, ...kids) => {
 };
 const SHOWN = 12;
 
+// The lines that say how a Welsh page was paired: what lined up, and every part that did not. Shared with "Open a page from its code".
+export function welshReport(r) {
+  const list = (summary, items, show) => {
+    if (!items.length) return null;
+    const more = items.length > SHOWN ? el("li", { textContent: `… and ${items.length - SHOWN} more` }) : null;
+    return el("details", {}, el("summary", { textContent: summary }), el("ul", { className: "import-list" }, ...items.slice(0, SHOWN).map((x) => el("li", {}, show(x))), more));
+  };
+  const out = [];
+  out.push(el("p", {}, el("strong", { textContent: `${r.paired} ${r.paired === 1 ? "sentence" : "sentences"}` }), " have their Welsh from the Welsh page."));
+  const trouble = r.clashes.length + r.noWelsh.length + r.noEnglish.length;
+  if (!trouble && !r.kept && !r.differs.length) out.push(el("p", { className: "import-ok", textContent: "✓ The two pages line up sentence for sentence." }));
+  const parts = [
+    r.kept ? el("p", { className: "help", textContent: `${r.kept} ${r.kept === 1 ? "paragraph has" : "paragraphs have"} a different number of sentences in Welsh, so ${r.kept === 1 ? "it is" : "they are"} kept as one piece (you can split ${r.kept === 1 ? "it" : "them"} again in the Welsh view).` }) : null,
+    list(`${r.noWelsh.length} English ${r.noWelsh.length === 1 ? "part has" : "parts have"} nothing to pair with in the Welsh page`, r.noWelsh, (x) => x),
+    list(`${r.noEnglish.length} Welsh ${r.noEnglish.length === 1 ? "part has" : "parts have"} nothing to pair with in the English page`, r.noEnglish, (x) => x),
+    list(`${r.clashes.length} English ${r.clashes.length === 1 ? "sentence has" : "sentences have"} two different Welsh in this page (the first is kept)`, r.clashes, (c) => `${c.english} — kept: "${c.kept}"; not used: "${c.other}"`),
+    list(`${r.differs.length} ${r.differs.length === 1 ? "sentence differs" : "sentences differ"} from the agreed wording (this page's Welsh is used)`, r.differs, (d) => `${d.english} — agreed: "${d.agreed}"; this page: "${d.found}"`),
+    list(`${r.tagProblems.length} ${r.tagProblems.length === 1 ? "sentence has" : "sentences have"} links or bold text that do not match the English (they show as "Needs checking")`, r.tagProblems, (x) => x),
+    r.same ? el("p", { className: "help", textContent: `${r.same} ${r.same === 1 ? "piece is" : "pieces are"} the same in both pages (names, perhaps). They count as done.` }) : null,
+  ];
+  parts.forEach((p) => p && out.push(p));
+  return out;
+}
+
 export function createWelshImport(store, { onImported = () => {} } = {}) {
   const dialog = document.createElement("dialog");
   dialog.className = "import import-welsh";
@@ -24,6 +48,7 @@ export function createWelshImport(store, { onImported = () => {} } = {}) {
         <p class="help">Open the English page first: this is the page you are editing now. Then paste the code of its Welsh version, starting at <code>&lt;div id="page-container"</code>. The builder pairs each Welsh sentence with its English sentence and keeps the Welsh with the page.</p>
         <p class="import-note"><strong>The builder takes the Welsh page to be an accurate translation of the English page.</strong> It cannot check this, so it trusts the Welsh as it is. It is also what later edits to the English are compared with, to show which Welsh needs checking.</p>
         <p class="help">Welsh you have already written for the same English sentences is replaced.</p>
+        <p class="import-note"><strong>Import the Welsh before you edit the English.</strong> The Welsh is compared with the English as it is now. If you have edited the English since you opened this page, Welsh that was written for the earlier wording could look up to date.</p>
         <label for="import-welsh-code">The Welsh page's code</label>
         <textarea id="import-welsh-code" class="code-box" rows="10" spellcheck="false" lang="cy"></textarea>
         <p class="import-error" role="alert" hidden></p>
@@ -42,30 +67,12 @@ export function createWelshImport(store, { onImported = () => {} } = {}) {
     errorBox.hidden = false;
   };
 
-  const list = (summary, items, show) => {
-    if (!items.length) return null;
-    const more = items.length > SHOWN ? el("li", { textContent: `… and ${items.length - SHOWN} more` }) : null;
-    return el("details", {}, el("summary", { textContent: summary }), el("ul", { className: "import-list" }, ...items.slice(0, SHOWN).map((x) => el("li", {}, show(x))), more));
-  };
-
   const showReport = (result) => {
     const r = result.report;
     paste.hidden = true;
     review.hidden = false;
     review.replaceChildren();
-    review.append(el("p", {}, el("strong", { textContent: `${r.paired} ${r.paired === 1 ? "sentence" : "sentences"}` }), " now have their Welsh from this page."));
-    const trouble = r.clashes.length + r.noWelsh.length + r.noEnglish.length;
-    if (!trouble && !r.kept && !r.differs.length) review.append(el("p", { className: "import-ok", textContent: "✓ The two pages line up sentence for sentence." }));
-    const parts = [
-      r.kept ? el("p", { className: "help", textContent: `${r.kept} ${r.kept === 1 ? "paragraph has" : "paragraphs have"} a different number of sentences in Welsh, so ${r.kept === 1 ? "it is" : "they are"} kept as one piece (you can split ${r.kept === 1 ? "it" : "them"} again in the Welsh view).` }) : null,
-      list(`${r.noWelsh.length} English ${r.noWelsh.length === 1 ? "part has" : "parts have"} nothing to pair with in the Welsh page`, r.noWelsh, (x) => x),
-      list(`${r.noEnglish.length} Welsh ${r.noEnglish.length === 1 ? "part has" : "parts have"} nothing to pair with in the English page`, r.noEnglish, (x) => x),
-      list(`${r.clashes.length} English ${r.clashes.length === 1 ? "sentence has" : "sentences have"} two different Welsh in this page (the first is kept)`, r.clashes, (c) => `${c.english} — kept: "${c.kept}"; not used: "${c.other}"`),
-      list(`${r.differs.length} ${r.differs.length === 1 ? "sentence differs" : "sentences differ"} from the agreed wording (this page's Welsh is used)`, r.differs, (d) => `${d.english} — agreed: "${d.agreed}"; this page: "${d.found}"`),
-      list(`${r.tagProblems.length} ${r.tagProblems.length === 1 ? "sentence has" : "sentences have"} links or bold text that do not match the English (they show as "Needs checking")`, r.tagProblems, (x) => x),
-      r.same ? el("p", { className: "help", textContent: `${r.same} ${r.same === 1 ? "piece is" : "pieces are"} the same in both pages (names, perhaps). They count as done.` }) : null,
-    ];
-    parts.forEach((p) => p && review.append(p));
+    welshReport(r).forEach((n) => review.append(n));
     review.append(el("p", { className: "help", textContent: "Using this replaces the Welsh already on this page for the same English sentences. You can undo it." }));
     const actions = el("div", { className: "export-actions" });
     const use = el("button", { type: "button", className: "btn-primary", textContent: "Use this Welsh" });
