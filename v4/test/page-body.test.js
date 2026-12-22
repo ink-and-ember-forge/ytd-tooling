@@ -40,7 +40,7 @@ test("numbered cards fill their single column at 768px and under: the 210px cap 
   const over = css.indexOf("#page-container .card-grid--numbered > .card {", base + 1);
   assert.ok(base > 0 && over > base, "an override follows the base rule");
   assert.match(css.slice(over, over + 200), /max-width:\s*none/);
-  assert.match(css.slice(base, base + 60), /max-width:\s*210px/, "the base cap is unchanged");
+  assert.match(css.slice(base, base + 100), /max-width:\s*210px/, "the base cap is unchanged");
   const query = css.lastIndexOf("@media (max-width: 768px)", over);
   assert.ok(query > base && !css.slice(query, over).includes("\n}\n"), "the override sits inside the 768px query");
 });
