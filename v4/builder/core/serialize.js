@@ -43,21 +43,21 @@ const FACT_ICONS = { level: "fa-layer-group", eligibility: "fa-user-check", appl
 const LEVEL_ASK = "Unsure what is your leadership level?";
 const levelCallout = (cls, id, url) =>
   `<div class="info-callout ${cls}" id="${id}" hidden><strong>${LEVEL_ASK}</strong> Learn more about the <a href="${esc(url)}" target="_blank" rel="noopener" aria-label="Leadership and Management Framework (opens in a new tab)">Leadership and Management Framework <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i></a>.</div>`;
-const infoToggle = (id) => `<button type="button" class="info-toggle" aria-label="More information about leadership level" aria-expanded="false" aria-controls="${id}"><i class="fa-solid fa-circle-info"></i></button>`;
-const fact = (key, inner) => `<li><i class="fa-solid ${FACT_ICONS[key]}" aria-hidden="true"></i> ${inner}</li>`;
+const infoToggle = (id) => `<button type="button" class="info-toggle" aria-label="More information about leadership level" aria-expanded="false" aria-controls="${id}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>`;
+const fact = (key, inner) => `<li><i class="fa-solid ${FACT_ICONS[key]}" aria-hidden="true"></i>${inner}</li>`;
 
 // The Programme hero: logo, title, intro and picture, then the facts strip (once for wide screens, once for phones).
 function programmeHero(page) {
   const { programme: p, meta } = page;
   const img = (i, cls = "") => `<img${cls} src="${esc(i.src)}" alt="${esc(i.alt)}" />`;
   const desktop = [
-    fact("level", `<span> Framework Level<strong>${esc(p.level)}</strong> </span> ${infoToggle("leadership-level-info")}${levelCallout("info-callout--centered", "leadership-level-info", p.levelUrl)}`),
-    fact("eligibility", `<span> Eligibility <strong>${esc(p.eligibility)}</strong></span>`),
+    fact("level", `<span>Framework Level<strong>${esc(p.level)}</strong></span>${infoToggle("leadership-level-info")}${levelCallout("info-callout--centered", "leadership-level-info", p.levelUrl)}`),
+    fact("eligibility", `<span>Eligibility<strong>${esc(p.eligibility)}</strong></span>`),
     fact("applications", `<span>Applications<strong>${esc(p.applications)}</strong></span>`),
   ].join("");
   const mobile = [
-    fact("level", `<span>Framework Level: <strong>${esc(p.level)}</strong> ${infoToggle("leadership-level-info-mobile")}</span> ${levelCallout("info-callout--mobile", "leadership-level-info-mobile", p.levelUrl)}`),
-    fact("eligibility", `<span> Eligibility: <strong>${esc(p.eligibility)}</strong></span>`),
+    fact("level", `<span>Framework Level: <strong>${esc(p.level)}</strong> ${infoToggle("leadership-level-info-mobile")}</span>${levelCallout("info-callout--mobile", "leadership-level-info-mobile", p.levelUrl)}`),
+    fact("eligibility", `<span>Eligibility: <strong>${esc(p.eligibility)}</strong></span>`),
     fact("applications", `<span>Applications: <strong>${esc(p.applications)}</strong></span>`),
   ].join("");
   return `<section class="hero"><div class="media-text media-text--hero"><div class="media-text__body"><div>${img(p.logo, ' class="hero__logo"')}<h1>${esc(meta.title)}</h1><p>${esc(p.intro)}</p></div></div><div class="media-text__media">${img(p.image)}</div></div><div class="hero__facts"><ul class="hero__facts-list">${desktop}</ul></div><ul class="hero__facts-mobile">${mobile}</ul></section>`;
@@ -78,7 +78,7 @@ function renderProgramme(page, registry, mark) {
     content,
     `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(page.meta.updated)}</span>.</p>`,
     "</div>",
-    BACK_TO_TOP.replace("</i><span>", "</i> <span>"), // the Programme template has a space here
+    BACK_TO_TOP,
     "</div>",
   ]
     .filter((x) => x !== "")
