@@ -4,6 +4,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* A deliberate exception to "all CSS inside #page-container": the browser's default 8px body margin leaves a gap either side of the
+   full-width sub-nav. Only pages that use the template (they have #page-container) are affected. */
+body:has(#page-container) {
+  margin: 0;
+}
+
 /* Anyone who asks their system for less motion gets none: no smooth scrolling, no lifting cards, no sliding arrows. */
 @media (prefers-reduced-motion: reduce) {
   html {
