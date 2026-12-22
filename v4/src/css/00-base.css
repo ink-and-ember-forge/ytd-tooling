@@ -129,6 +129,19 @@ body > main > article.plain-text {
   h5 { font-size: 0.83em; }
   h6 { font-size: 0.67em; }
 
+  /* Text only a screen reader gets, for example " (opens in a new tab)" after a link. The page does not load Bootstrap, so this is ours. */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
   p {
     margin-block: 1em;
   }

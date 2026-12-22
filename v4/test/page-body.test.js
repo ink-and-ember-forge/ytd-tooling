@@ -25,3 +25,10 @@ test("the platform's `font: inherit` reset is undone inside the page: bold, ital
   assert.match(inPage, /sub,\s*sup,\s*small\s*\{\s*font-size: smaller/);
   assert.match(inPage, /h3 \{ font-size: 1\.17em; \}/);
 });
+
+test("the page provides .visually-hidden, because the CMS pages do not load Bootstrap (which would have supplied it)", () => {
+  const rule = css.match(/\.visually-hidden\s*\{([^}]*)\}/)?.[1] ?? "";
+  for (const decl of ["position: absolute", "width: 1px", "height: 1px", "margin: -1px", "overflow: hidden", "clip: rect(0 0 0 0)", "white-space: nowrap"]) assert.ok(rule.includes(decl), decl);
+  const contract = JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../contract/4.0.1.json"), "utf8"));
+  assert.ok(JSON.stringify(contract).includes("visually-hidden"), "and it is in the frozen class contract");
+});

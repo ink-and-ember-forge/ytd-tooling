@@ -119,7 +119,8 @@
     "table-scroll",
     "tight-heading",
     "timestamp",
-    "toc-link"
+    "toc-link",
+    "visually-hidden"
   ],
   "variables": [
     "--body-col",
