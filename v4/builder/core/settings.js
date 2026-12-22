@@ -10,8 +10,6 @@ export function settingsToValues(page) {
   const { shell, meta } = page;
   return {
     title: meta.title,
-    crumb: meta.crumb,
-    breadcrumb: meta.breadcrumb.map((b) => ({ ...b })),
     updated: meta.updated,
     top: shell.top,
     banner: { ...(page.banner ?? blankBanner()) },
@@ -40,7 +38,7 @@ export function applySettings(page, v) {
   const common = {
     ...page,
     baseVersion: v.baseVersion,
-    meta: { ...page.meta, title: v.title, crumb: v.crumb, breadcrumb: v.breadcrumb.map((b) => ({ ...b })), updated: v.updated },
+    meta: { ...page.meta, title: v.title, updated: v.updated },
   };
   // A fixed layout (Programme) has its own settings and none of the layout options.
   if (page.shell.fixed) {

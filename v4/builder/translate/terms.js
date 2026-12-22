@@ -5,14 +5,11 @@
 const t = (group, en, where, cy = "") => ({ group, en, where, cy });
 
 export const TERMS = [
-  t("On every page", "breadcrumb", "Name of the breadcrumb trail, read out by screen readers"),
-  t("On every page", "Home", "First step of the breadcrumb trail (editors can change it)"),
   t("On every page", "Table of Contents", "Heading of the contents list"),
   t("On every page", "At a glance", "Heading of the summary box (editors can change it)"),
   t("On every page", "Webpage last updated on <1/>.", "Line at the bottom. The date is a separate row: give the date in Welsh form"),
   t("On every page", "Back to Top", "Button that scrolls to the top (also read out by screen readers; capitals do not matter)"),
   t("On every page", "(opens in a new tab)", "Read out after a link that opens in a new tab"),
-  t("Programme pages", "Programmes", "Second step of the breadcrumb trail (editors can change it)"),
   t("Programme pages", "sub navigation", "Name of the row of links under the banner, read out by screen readers"),
   t("Programme pages", "Framework Level", "Key facts strip, wide screens"),
   t("Programme pages", "Eligibility", "Key facts strip, wide screens, and the link to the who-it-is-for section"),

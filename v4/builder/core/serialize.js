@@ -23,12 +23,6 @@ export function newContext({ mark = false } = {}) {
 
 const li = (s) => `<li>${s}</li>`;
 
-function breadcrumb(page) {
-  const { meta } = page;
-  const parents = meta.breadcrumb.map((b) => li(`<a href="${esc(b.url)}">${esc(b.label)}</a>`)).join("");
-  return `<nav aria-label="breadcrumb" id="breadcrumb-nav"><ol id="breadcrumb-nav__list">${parents}${li(esc(meta.crumb || meta.title))}</ol></nav>`;
-}
-
 const banner = (b) => `<header class="header"><img id="header-img" src="${esc(b.src)}" alt="${esc(b.alt)}" /></header>`;
 
 const subnav = (s) =>
@@ -69,7 +63,7 @@ function programmeHero(page) {
   return `<section class="hero"><div class="media-text media-text--hero"><div class="media-text__body"><div>${img(p.logo, ' class="hero__logo"')}<h1>${esc(meta.title)}</h1><p>${esc(p.intro)}</p></div></div><div class="media-text__media">${img(p.image)}</div></div><div class="hero__facts"><ul class="hero__facts-list">${desktop}</ul></div><ul class="hero__facts-mobile">${mobile}</ul></section>`;
 }
 
-// The Programme page: breadcrumb, hero, a row of links to its sections, then the sections in a narrow column.
+// The Programme page: hero, a row of links to its sections, then the sections in a narrow column.
 function renderProgramme(page, registry, mark) {
   const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n");
@@ -78,7 +72,6 @@ function renderProgramme(page, registry, mark) {
     : "";
   return [
     `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
-    breadcrumb(page),
     programmeHero(page),
     nav,
     '<div class="standard-container standard-container--narrow">',
@@ -102,7 +95,6 @@ export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
   const grid = ["main-grid", shell.width === "wide" ? "main-grid--wide" : "", "standard-container", withToc ? "" : "no-toc"].filter(Boolean).join(" ");
   const parts = [
     `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
-    breadcrumb(page),
     shell.top === "banner" && page.banner ? banner(page.banner) : "",
     shell.subnav && page.subnav ? subnav(page.subnav) : "",
     `<div class="${grid}">`,

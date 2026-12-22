@@ -1,6 +1,6 @@
 // The page model, and the pure functions that change it. A page is plain data (it saves as JSON):
 //
-//   { schema, baseVersion, theme, shell: { preset, top, toc, width, subnav, glance }, meta: { title, crumb, breadcrumb[], updated },
+//   { schema, baseVersion, theme, shell: { preset, top, toc, width, subnav, glance }, meta: { title, updated },
 //     banner, subnav, atAGlance, children: [node], nextUid }
 //   node = { uid, type, values, children: [node] }
 //
@@ -34,7 +34,7 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
     baseVersion,
     theme,
     shell: { preset, top: s.top, toc: s.toc, width: s.width, subnav: s.subnav, glance: s.atAGlance },
-    meta: { title: "", crumb: "", breadcrumb: [{ label: "Home", url: "/" }], updated: "[date]" },
+    meta: { title: "", updated: "[date]" },
     banner: s.top === "banner" ? { src: "", alt: "" } : null,
     subnav: s.subnav ? { label: "", items: [] } : null,
     atAGlance: s.atAGlance ? { heading: "At a glance", items: [] } : null,
@@ -50,7 +50,7 @@ function newProgramme({ theme, baseVersion }) {
     baseVersion,
     theme,
     shell: { preset: "programme", fixed: true, top: "none", toc: false, width: "standard", subnav: false, glance: false },
-    meta: { title: "", crumb: "", breadcrumb: [{ label: "Home", url: "/" }, { label: "Programmes", url: "#placeholder" }], updated: "[date]" },
+    meta: { title: "", updated: "[date]" },
     banner: null,
     subnav: null,
     atAGlance: null,

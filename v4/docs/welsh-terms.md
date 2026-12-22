@@ -15,8 +15,6 @@ How to read it:
 
 | English | Where it appears | Welsh |
 |---|---|---|
-| `breadcrumb` | Name of the breadcrumb trail, read out by screen readers | |
-| `Home` | First step of the breadcrumb trail (editors can change it) | |
 | `Table of Contents` | Heading of the contents list | |
 | `At a glance` | Heading of the summary box (editors can change it) | |
 | `Webpage last updated on <1/>.` | Line at the bottom. The date is a separate row: give the date in Welsh form | |
@@ -28,7 +26,6 @@ How to read it:
 
 | English | Where it appears | Welsh |
 |---|---|---|
-| `Programmes` | Second step of the breadcrumb trail (editors can change it) | |
 | `sub navigation` | Name of the row of links under the banner, read out by screen readers | |
 | `Framework Level` | Key facts strip, wide screens | |
 | `Eligibility` | Key facts strip, wide screens | |

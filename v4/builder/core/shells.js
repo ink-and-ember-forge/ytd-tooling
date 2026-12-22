@@ -1,6 +1,6 @@
 // Page shells: the skeleton around a page's content. The seven page templates are presets over a few options, not seven layouts.
 //
-//   top     "banner"  breadcrumb, then a full-width banner picture      "none"  breadcrumb only
+//   top     "banner"  a full-width banner picture at the top      "none"  no banner
 //   toc     show the contents list (built from the page's sections)
 //   width   "standard" (568px text) or "wide" (960px, for pages of cards)
 //   subnav  a row of links to sibling pages under the banner (the About section), or none

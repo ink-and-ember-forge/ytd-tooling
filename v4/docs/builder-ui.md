@@ -5,7 +5,7 @@ Open `v4/builder/index.html` from a web server (the gallery links to it). No bun
 ## Flow
 
 1. **Template picker** (`ui/picker.js`, thumbnails from `ui/thumbnail.js`): each template has a wireframe and one sentence. Programme and Directory (pathways) show as "Coming soon".
-2. **Page settings** (`ui/settings.js`, logic in `core/settings.js`): template, title, breadcrumb, last updated, banner, and the optional contents list, sub-navigation and "At a glance" box. Changing the template keeps the blocks.
+2. **Page settings** (`ui/settings.js`, logic in `core/settings.js`): template, title, last updated, banner, and the optional contents list, sub-navigation and "At a glance" box. Changing the template keeps the blocks.
 3. **Workbench**: outline (`ui/outline.js`), form for the selected item (`ui/fields.js`), live preview (`ui/preview.js`).
    - **Add block** opens the block library (`ui/library.js`), which lists only blocks allowed in that place.
    - The preview is a sandboxed iframe using the real `v4/dist` CSS and JS. Clicking a block selects it. Blocks are marked with `<!--ytd:UID-->` comments in the preview only; Get code never contains them.

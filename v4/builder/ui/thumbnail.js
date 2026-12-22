@@ -15,8 +15,7 @@ function frame(inner) {
 
 function shellDrawing(s, c) {
   let y = 8;
-  let out = line(14, y, 56, PALE.replace("ef", "d0")); // breadcrumb
-  y = 17;
+  let out = "";
   if (s.top === "banner") {
     out += `<rect x="0" y="${y}" width="200" height="24" fill="${c}" opacity=".85"/>`;
     y += 30;

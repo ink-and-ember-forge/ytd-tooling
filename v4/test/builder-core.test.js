@@ -244,3 +244,14 @@ test("drag and drop: where a block may land, and where it may not", () => {
   const first = prog.children[0].uid;
   assert.equal(resolveDrop(prog, first, { uid: prog.children[1].uid, zone: "after" }), null);
 });
+
+test("the CMS draws the breadcrumb: a page never writes one, and an old page that has one opens without it", () => {
+  const html = read("pages/about.html");
+  assert.ok(!html.includes("breadcrumb-nav"), "the test pages have no breadcrumb");
+  const old = html.replace('<div id="page-container" data-theme="gwella" data-base-version="4">', '$&<nav aria-label="breadcrumb" id="breadcrumb-nav"><ol id="breadcrumb-nav__list"><li><a href="/">Home</a></li><li>About</li></ol></nav>');
+  assert.ok(old.includes("breadcrumb-nav"), "the test set up an old page");
+  const r = importPage(parseHTML(old).document.getElementById("page-container"), { parse });
+  assert.equal(r.ok, true);
+  assert.equal(r.same, true, "the page is read as if the breadcrumb was never there");
+  assert.ok(!renderPage(r.page).includes("breadcrumb"), "and is written without it");
+});
