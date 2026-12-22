@@ -13,6 +13,7 @@ export const keyOf = (english) => english.replace(/\s+/g, " ").trim().toLowerCas
 
 const standard = Object.fromEntries(TERMS.filter((t) => t.cy).map((t) => [keyOf(t.en), t.cy]));
 export const isStandard = (english) => keyOf(english) in standard;
+export const standardWelsh = (english) => standard[keyOf(english)];
 
 // Sets (or, when blank, clears) the Welsh for one English sentence. The same English anywhere on the page shares it.
 export function setWelsh(page, english, welsh) {
@@ -34,7 +35,7 @@ export function setWhole(page, paragraph, on) {
   return { ...page, translations: { ...t, whole } };
 }
 
-const lookupFor = (page) => {
+export const lookupFor = (page) => {
   const { memory } = translationsOf(page);
   return (english) => memory[keyOf(english)]?.trim() || memory[english]?.trim() || standard[keyOf(english)];
 };

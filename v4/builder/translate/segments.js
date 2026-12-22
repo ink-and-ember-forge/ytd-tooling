@@ -240,6 +240,16 @@ export function scan(root, { whole = {} } = {}) {
   return units.filter((u) => u.type !== "run" || u.parts.length > 0);
 }
 
+// Every sentence or phrase of the page, in page order, one per occurrence (the same words in two places are two rows here).
+// `node` is where it sits in the page, for finding what it belongs to. A run that is not split gives the whole paragraph as one row.
+export function listRows(root, { whole = {} } = {}) {
+  return scan(root, { whole }).flatMap((u) =>
+    u.type === "run"
+      ? u.parts.map((source) => ({ source, node: u.nodes[0], section: u.section, unit: u }))
+      : [{ source: u.source, node: u.el, section: u.section, unit: u }],
+  );
+}
+
 // ---- writing the Welsh copy -------------------------------------------------------------------------------------------
 
 // Rebuilds a run's nodes from a string that has numbered tags in it.
