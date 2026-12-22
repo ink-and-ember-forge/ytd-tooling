@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
   });
   await step("typing waits for a pause before the preview redraws (once), and does not lose focus", async () => {
     const title = page.getByLabel("Page title");
-    const mark = () => page.evaluate(() => { window.__draws = 0; document.querySelector(".preview-frame").addEventListener("load", () => window.__draws++); });
+    const mark = () => page.evaluate(() => { window.__draws = 0; if (!window.__drawCounter) { window.__drawCounter = true; document.querySelector(".preview-frame").addEventListener("load", () => window.__draws++); } });
     await mark();
     await title.click();
     await page.keyboard.type("Test page", { delay: 120 }); // a steady stream of keys, each under a second apart
@@ -45,11 +45,38 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => window.__draws), 0, "the preview does not redraw while keys are still arriving");
     assert.equal(await page.locator(".preview-pending").isVisible(), true, "and says it is waiting");
     assert.doesNotMatch(await page.frameLocator("iframe").locator("body").innerText(), /Test page/);
-    await page.waitForTimeout(2300); // 2.5 seconds after the last key
+    await page.waitForTimeout(1300); // 1.5 seconds after the last key
     assert.equal(await page.evaluate(() => window.__draws), 1, "after the pause it redraws once");
     assert.equal(await page.locator(".preview-pending").isVisible(), false);
     assert.ok(await title.evaluate((e) => e === document.activeElement));
     assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Test page/);
+  });
+  await step("automatic updates can be turned off: the preview then changes only when Refresh preview is pressed", async () => {
+    const auto = page.getByLabel("Update automatically");
+    const mark = () => page.evaluate(() => { window.__draws = 0; if (!window.__drawCounter) { window.__drawCounter = true; document.querySelector(".preview-frame").addEventListener("load", () => window.__draws++); } });
+    assert.equal(await auto.isChecked(), true);
+    assert.equal(await page.locator(".preview-reload").isVisible(), false);
+    await auto.uncheck();
+    assert.equal(await page.locator(".preview-reload").isVisible(), true);
+    await mark();
+    await page.getByLabel("Page title").fill("Changed while paused");
+    await page.waitForTimeout(2200);
+    assert.equal(await page.evaluate(() => window.__draws), 0, "nothing redraws by itself");
+    assert.equal(await page.locator(".preview-pending").textContent(), "Changes not shown yet");
+    assert.doesNotMatch(await page.frameLocator("iframe").locator("body").innerText(), /Changed while paused/);
+    await page.getByRole("button", { name: "Refresh preview" }).click();
+    await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => window.__draws), 1);
+    assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Changed while paused/);
+    assert.equal(await page.locator(".preview-pending").isVisible(), false);
+    // pending changes are drawn when the tick box comes back on, and the choice is remembered
+    await page.getByLabel("Page title").fill("Back on");
+    await auto.check();
+    await page.waitForTimeout(700);
+    assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Back on/);
+    assert.equal(await page.locator(".preview-reload").isVisible(), false);
+    await page.getByLabel("Page title").fill("Test page");
+    await page.waitForTimeout(2200);
   });
   await step("add block opens the library and adds a section", async () => {
     await page.getByRole("button", { name: /add block/i }).first().click();
