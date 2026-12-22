@@ -1,6 +1,6 @@
 // The parts of a Programme page. The Programme layout is fixed (see core/shells.js), so these blocks belong to it alone:
 // `page: "programme"` keeps them out of the block library and out of the importer on every other page.
-import { esc, slugify } from "./util.js";
+import { esc, slugify, NEW_TAB_NOTE } from "./util.js";
 import { kidsOf, has, textOf, innerOf } from "../core/dom.js";
 
 const ICON = ' <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>';
@@ -135,7 +135,7 @@ const COHORT_START = "The next cohort is expected to start";
 const statusOf = (v) => v.status || "open";
 const isOpen = (v) => statusOf(v) === "open";
 const isClosed = (v) => !isOpen(v);
-const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON}</a>`;
+const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON}${NEW_TAB_NOTE}</a>`;
 // "in June 2027." and "in June 2027" both finish the sentence the same way.
 const cohortSentence = (text) => {
   const t = String(text ?? "").trim().replace(/[.\s]+$/, "");
@@ -199,12 +199,12 @@ export const programmeApply = {
       const cohort = rest.match(new RegExp(`^${COHORT_START} (.*)\\.$`))?.[1] ?? "";
       const a = kids.length === 3 && kids[2].tagName === "A" ? kids[2] : null;
       const copy = a?.cloneNode(true);
-      copy?.querySelectorAll("i").forEach((n) => n.remove());
+      copy?.querySelectorAll("i, .visually-hidden").forEach((n) => n.remove());
       return { values: { ...base, status: a ? "closed-interest" : "closed", nextCohort: cohort, interestLabel: copy ? copy.textContent.trim() : base.interestLabel, interestUrl: a ? a.getAttribute("href") ?? "" : base.interestUrl } };
     }
     const a = kids.pop();
     const copy = a.cloneNode(true);
-    copy.querySelectorAll("i").forEach((n) => n.remove());
+    copy.querySelectorAll("i, .visually-hidden").forEach((n) => n.remove());
     return { values: { ...base, body: innerOf(kids.slice(1)), buttonLabel: copy.textContent.trim(), buttonUrl: a.getAttribute("href") ?? "" } };
   },
 };

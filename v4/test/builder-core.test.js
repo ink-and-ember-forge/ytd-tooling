@@ -311,6 +311,7 @@ test("How to apply can be open, closed, or closed with an expression of interest
 
   const open = renderPage(withApply({ status: "open" }));
   assert.match(apply(open), /class="btn btn--sm"/);
+  for (const html of [open]) assert.match(apply(html), /<span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a>/, "the Apply button says it opens in a new tab");
   assert.equal(fact(open), "Open");
 
   const closed = renderPage(withApply({ status: "closed", nextCohort: "in June 2027." }));
@@ -322,7 +323,7 @@ test("How to apply can be open, closed, or closed with an expression of interest
   assert.match(apply(noCohort), /<p>Applications are now closed\.<\/p><\/section>/);
 
   const interest = renderPage(withApply({ status: "closed-interest", nextCohort: "in autumn 2027", interestLabel: "Tell me when it opens", interestUrl: "https://example.org/interest" }));
-  assert.match(apply(interest), /<p>Applications are now closed\. The next cohort is expected to start in autumn 2027\.<\/p><a href="https:\/\/example\.org\/interest" class="btn btn--sm" target="_blank" rel="noopener noreferrer">Tell me when it opens <i [^>]*aria-hidden="true"><\/i><\/a><\/section>/);
+  assert.match(apply(interest), /<p>Applications are now closed\. The next cohort is expected to start in autumn 2027\.<\/p><a href="https:\/\/example\.org\/interest" class="btn btn--sm" target="_blank" rel="noopener noreferrer">Tell me when it opens <i [^>]*aria-hidden="true"><\/i><span class="visually-hidden"> \(opens in a new tab\)<\/span><\/a><\/section>/);
   assert.equal(fact(interest), "Closed");
 
   for (const [html, status, cohort] of [[open, "open", ""], [closed, "closed", "in June 2027"], [noCohort, "closed", ""], [interest, "closed-interest", "in autumn 2027"]]) {
