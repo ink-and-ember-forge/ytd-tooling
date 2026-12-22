@@ -27,3 +27,13 @@ Not built yet: the pathways directory (its filters must really filter, which nee
 - `v4/e2e/builder.e2e.cjs`: `npm run test:e2e:v4`, the real builder in a browser.
 
 Words people read follow docs/STYLEGUIDE.md: plain language, no code names.
+
+## Moving blocks in the outline
+
+Each block in the outline is its own card, with the blocks inside it nested in smaller cards, so neighbours are easy to tell apart.
+
+- **Drag**: pick a block up by its grip (⠿) and drop it on another block's top half (before it), bottom half (after it, or inside it if it holds blocks) or on a container's "Add" button (the end of that container). A block always brings what is inside it.
+- **Where it may go** is decided by `core/drag.js` (`resolveDrop`), which uses the same `canContain` rules as everything else, so a block never lands somewhere it isn't allowed. Impossible spots show no marker. The sections of a fixed layout (Programme) have no grip.
+- **Closed containers**: the ▾ button folds a container shut (this is only how the outline looks; it isn't saved). Hovering a dragged block over a closed container for a moment opens it. Selecting a block always opens the containers around it.
+- **Keyboard**: select a block and use Move up, Move down, Move out (to just after its container) and Move into the block above. Dragging is mouse only, so these buttons are the way to do the same with a keyboard.
+- Every move is one undoable step.
