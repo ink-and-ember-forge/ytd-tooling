@@ -82,6 +82,53 @@ body > main > article.plain-text {
     box-sizing: border-box;
   }
 
+  /* The platform's own stylesheet resets `font: inherit` on nearly every element (html, body, div, span, strong, em, sub, sup, h1 to h6 ...).
+     That removes what the browser gives these tags: bold, italic, smaller sub/superscript, monospace. Put it back, here, because the
+     id makes these rules win over the platform's. Icons (<i class="fa-...">) are left alone: Font Awesome sets their style. */
+  strong,
+  b {
+    font-weight: bolder;
+  }
+  em,
+  cite,
+  dfn,
+  var,
+  address,
+  i:not([class*="fa-"]) {
+    font-style: italic;
+  }
+  sub,
+  sup,
+  small {
+    font-size: smaller;
+  }
+  big {
+    font-size: larger;
+  }
+  code,
+  kbd,
+  samp,
+  tt,
+  pre {
+    font-family: monospace;
+    font-size: 1em;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: bold;
+  }
+  /* The browser's heading sizes. The template styles the headings it uses further down, and those rules come later, so they win. */
+  h1 { font-size: 2em; }
+  h2 { font-size: 1.5em; }
+  h3 { font-size: 1.17em; }
+  h4 { font-size: 1em; }
+  h5 { font-size: 0.83em; }
+  h6 { font-size: 0.67em; }
+
   p {
     margin-block: 1em;
   }

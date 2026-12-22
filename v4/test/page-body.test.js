@@ -17,3 +17,11 @@ test("template pages get a white body with no margin, and the rule is specific e
 test("the page container has no top margin: the platform header takes its own space", () => {
   assert.doesNotMatch(css, /margin-top:\s*var\(--thinqi-navbar-height/);
 });
+
+test("the platform's `font: inherit` reset is undone inside the page: bold, italic, sub/superscript and heading sizes come back", () => {
+  const inPage = css.slice(css.indexOf("#page-container {"));
+  assert.match(inPage, /strong,\s*b\s*\{\s*font-weight: bolder/);
+  assert.match(inPage, /em,\s*cite,[^{]*\{\s*font-style: italic/);
+  assert.match(inPage, /sub,\s*sup,\s*small\s*\{\s*font-size: smaller/);
+  assert.match(inPage, /h3 \{ font-size: 1\.17em; \}/);
+});
