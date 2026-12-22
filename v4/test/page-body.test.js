@@ -1,0 +1,15 @@
+// The one rule outside #page-container: pages made from the template get no body margin and a white body.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const css = fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist/ytd-template.css"), "utf8");
+
+test("template pages get a white body with no margin, and the rule is specific enough to beat the platform's `[dir] body`", () => {
+  const rule = css.match(/body:has\(#page-container\)\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(rule, /margin:\s*0/);
+  assert.match(rule, /background-color:\s*#fff/);
+  assert.doesNotMatch(rule, /!important/, "the id inside :has() already outranks the platform rule");
+});
