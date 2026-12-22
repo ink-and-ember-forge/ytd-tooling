@@ -1,5 +1,7 @@
-// The live preview: the whole page in a frame, using the real central CSS and JS from this checkout. It is never scaled, so text is
-// its true size. Clicking a block in it selects the block; selecting a block in the outline outlines it here.
+// The live preview: the whole page in a frame, using the real central CSS and JS from this checkout. The page is always laid out at a real
+// screen width (desktop 1200, tablet 768, phone 375), so the layout is the true one on any monitor; if the pane is narrower it is scaled
+// down to fit (or shown at real size on request). It can also open in its own window. Clicking a block in it selects the block;
+// selecting a block in the outline outlines it here.
 import { BLOCKS } from "../blocks/index.js";
 import { renderPage } from "../core/serialize.js";
 import { VENDOR } from "../core/vendor.js";
@@ -71,55 +73,135 @@ ${bodyHtml ?? renderPage(page, BLOCKS, { mark: true })}
 </body></html>`;
 }
 
-const DEVICES = [["Desktop", null], ["Tablet", 768], ["Phone", 375]];
+const DEVICES = [["Desktop", 1200], ["Tablet", 768], ["Phone", 375]];
 
-export function createPreview(root, store, onSelect) {
+// The page that fills the preview window: one frame, the same sandbox as the side preview. It passes the editor's messages to the frame
+// and the frame's messages (a click on a block, the scroll position) back to the editor.
+const WINDOW_HOST = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>Page preview</title>
+<style>html,body{margin:0;height:100%;background:#e8eaf0}iframe{display:block;border:0;width:100%;height:100%;background:#fff}</style></head><body>
+<iframe id="f" title="Preview of your page" sandbox="allow-scripts"></iframe>
+<script>
+var f = document.getElementById("f");
+window.addEventListener("message", function (e) {
+  var d = e.data || {};
+  if (e.source === window.opener) {
+    if (d.ytd === "doc") f.srcdoc = d.html;
+    else if (d.ytd === "highlight" && f.contentWindow) f.contentWindow.postMessage(d, "*");
+  } else if (e.source === f.contentWindow && d.ytd && window.opener) window.opener.postMessage(d, "*");
+});
+if (window.opener) window.opener.postMessage({ ytd: "window-ready" }, "*");
+</script></body></html>`;
+
+export function createPreview(root, store, onSelect, { onWindowChange = () => {} } = {}) {
   root.innerHTML = `
     <div class="preview-bar">
       <h2>Preview</h2>
       <div class="device-switch" role="group" aria-label="Preview size"></div>
+      <button type="button" class="preview-real" aria-pressed="false" title="Show the page at its true size instead of shrinking it to fit">Real size</button>
+      <button type="button" class="preview-popout" title="Open the preview in its own window, for a second screen or the full width of this one">Open in a window</button>
     </div>
     <p class="preview-note" hidden></p>
-    <div class="preview-scroll"><iframe class="preview-frame" title="Preview of your page" sandbox="allow-scripts"></iframe></div>`;
+    <div class="preview-scroll"><div class="preview-stage"><iframe class="preview-frame" title="Preview of your page" sandbox="allow-scripts"></iframe></div></div>`;
   const frame = root.querySelector("iframe");
+  const stage = root.querySelector(".preview-stage");
+  const scroller = root.querySelector(".preview-scroll");
   const note = root.querySelector(".preview-note");
   const switcher = root.querySelector(".device-switch");
+  const realBtn = root.querySelector(".preview-real");
+  const popBtn = root.querySelector(".preview-popout");
   let scroll = 0;
   let timer;
+  let device = 0;
+  let real = false;
+  let win = null; // the preview window, while there is one
+  let watch = null;
   let provider = null; // when set, the preview shows this HTML (the Welsh page) instead of the editable page
 
-  DEVICES.forEach(([label, width], i) => {
+  // The frame is as wide as the screen it stands for, scaled to fit the pane; its height fills the pane.
+  const layout = () => {
+    const room = scroller.clientWidth - 32, tall = scroller.clientHeight - 32;
+    if (room < 50 || tall < 50) return; // the pane is hidden
+    const screen = DEVICES[device][1];
+    const wide = real && device === 0 ? room : screen; // real size on "Desktop" simply fills the pane
+    const scale = real ? 1 : Math.min(1, room / screen);
+    stage.style.width = `${Math.round(wide * scale)}px`;
+    stage.style.height = `${tall}px`;
+    frame.style.width = `${wide}px`;
+    frame.style.height = `${Math.round(tall / scale)}px`;
+    frame.style.transform = scale < 1 ? `scale(${scale})` : "";
+    note.hidden = scale === 1 && device === 0;
+    note.textContent = scale < 1 ? `A ${screen}px wide screen, shown at ${Math.round(scale * 100)}% to fit. Choose Real size for text at its true size.`
+      : device ? `A ${screen}px wide screen at its real size.` : "";
+  };
+  new ResizeObserver(layout).observe(scroller);
+
+  DEVICES.forEach(([label], i) => {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = label;
-    b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+    b.setAttribute("aria-pressed", i === device ? "true" : "false");
     b.addEventListener("click", () => {
+      device = i;
       switcher.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      frame.style.width = width ? `${width}px` : "100%";
-      note.hidden = !width;
-      note.textContent = width ? `Showing a ${width}px wide screen. The preview is never shrunk, so text is its real size.` : "";
+      layout();
     });
     switcher.append(b);
   });
+  realBtn.addEventListener("click", () => { real = !real; realBtn.setAttribute("aria-pressed", String(real)); layout(); });
 
   const selected = () => (store.selection === "page" ? "page" : store.selection);
+  const open = () => win && !win.closed;
   const render = () => {
     let bodyHtml = null;
     try { bodyHtml = provider ? provider() : null; } catch (e) { bodyHtml = `<p style="padding:1rem">The Welsh preview could not be made: ${String(e.message).replace(/[<&]/g, "")}</p>`; }
-    frame.srcdoc = previewDocument(store.page, { scroll, selected: selected(), bodyHtml });
+    const html = previewDocument(store.page, { scroll, selected: selected(), bodyHtml });
+    if (open()) win.postMessage({ ytd: "doc", html }, "*");
+    else frame.srcdoc = html;
   };
   const schedule = () => { clearTimeout(timer); timer = setTimeout(render, 150); };
 
   window.addEventListener("message", (e) => {
-    if (e.source !== frame.contentWindow || !e.data?.ytd) return;
+    if (!e.data?.ytd) return;
+    if (win && e.source === win) {
+      if (e.data.ytd === "window-ready") return render();
+    } else if (e.source !== frame.contentWindow) return;
     if (e.data.ytd === "scroll") scroll = e.data.y;
     if (e.data.ytd === "select") onSelect(e.data.uid);
   });
 
+  // ---- the preview window ---------------------------------------------------------------------------------------------
+  const gone = () => {
+    clearInterval(watch); watch = null; win = null;
+    popBtn.disabled = false;
+    onWindowChange(false);
+    render();
+    layout();
+  };
+  const popOut = () => {
+    if (open()) { win.focus(); return true; }
+    const w = window.open("", "ytd-preview", `popup,width=${Math.min(1280, screen.availWidth - 80)},height=${Math.min(900, screen.availHeight - 80)}`);
+    if (!w) return false; // the browser blocked it
+    win = w;
+    win.document.open(); win.document.write(WINDOW_HOST); win.document.close();
+    watch = setInterval(() => { if (win.closed) gone(); }, 400);
+    onWindowChange(true);
+    return true;
+  };
+  const bringBack = () => { if (open()) win.close(); gone(); };
+  popBtn.addEventListener("click", () => { if (!popOut()) onWindowChange("blocked"); });
+  window.addEventListener("pagehide", () => { if (open()) win.close(); });
+
   return {
     render,
     schedule,
+    layout,
+    popOut,
+    bringBack,
+    focusWindow() { if (open()) win.focus(); },
+    // A window of this many page pixels wide (the tablet and phone presets), where the browser allows resizing.
+    resizeWindow(width) { if (open()) win.resizeTo(width + (win.outerWidth - win.innerWidth), win.outerHeight); },
+    get isWindow() { return open(); },
     useHtml(fn) { provider = fn; render(); },
-    highlight(scrollTo = true) { frame.contentWindow?.postMessage({ ytd: "highlight", uid: selected(), scroll: scrollTo }, "*"); },
+    highlight(scrollTo = true) { (open() ? win : frame.contentWindow)?.postMessage({ ytd: "highlight", uid: selected(), scroll: scrollTo }, "*"); },
   };
 }

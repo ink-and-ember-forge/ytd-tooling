@@ -44,6 +44,16 @@
 </header>
 
 <main id="main">
+  <div id="popout-bar" class="popout-bar" hidden>
+    <p>The preview is open in its own window.</p>
+    <button type="button" id="popout-focus">Go to the preview window</button>
+    <span class="popout-sizes">Window size:
+      <button type="button" data-window-width="1280">Desktop</button>
+      <button type="button" data-window-width="768">Tablet</button>
+      <button type="button" data-window-width="375">Phone</button>
+    </span>
+    <button type="button" id="popout-back">Show the preview here again</button>
+  </div>
   <section id="picker" aria-label="Choose a template"></section>
 
   <div id="workbench" class="workbench" hidden>
