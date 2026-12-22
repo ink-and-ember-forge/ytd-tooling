@@ -17,7 +17,7 @@ export const TERMS = [
   t("Programme pages", "Closed", "Value of the Applications fact when applications are closed (set by the How to apply section)", "Ar gau"),
   t("Programme pages", "Applications are now closed.", "Start of the How to apply section when applications are closed", "Mae ceisiadau bellach wedi cau"),
   t("Programme pages", "Express your interest", "Button when applications are closed and people can express an interest (editors can change it)"),
-  t("Programme pages", "Applications", "Key facts strip, wide screens"),
+  t("Programme pages", "Applications", "Key facts strip, wide screens", "Ceisiadau"),
   t("Programme pages", "Framework Level:", "Key facts list, phones (with a colon)", "Lefel Fframwaith:"),
   t("Programme pages", "Eligibility:", "Key facts list, phones (with a colon)", "Cymhwysedd:"),
   t("Programme pages", "Applications:", "Key facts list, phones (with a colon)", "Ceisiadau:"),
