@@ -1,4 +1,4 @@
-import { esc, NEW_TAB_ATTRS, NEW_TAB_TAIL } from "./util.js";
+import { esc, newTabAttrs, NEW_TAB_TAIL } from "./util.js";
 import { kidsOf, has } from "../core/dom.js";
 
 // A row of buttons. A button that opens a new tab says so to screen readers, and shows the icon.
@@ -29,7 +29,7 @@ export default {
   generateHTML: (v) => {
     const items = v.items
       .map((b) => {
-        const tab = b.newTab ? NEW_TAB_ATTRS : "";
+        const tab = b.newTab ? newTabAttrs(b.url) : "";
         const tail = b.newTab ? NEW_TAB_TAIL : "";
         return `<a class="btn${b.outline ? " btn--outline" : ""}" href="${esc(b.url)}"${tab}>${esc(b.label)}${tail}</a>`;
       })

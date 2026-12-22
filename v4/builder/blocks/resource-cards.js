@@ -1,4 +1,4 @@
-import { esc, NEW_TAB_ATTRS, NEW_TAB_TAIL } from "./util.js";
+import { esc, newTabAttrs, NEW_TAB_TAIL } from "./util.js";
 import { kidsOf, has, textOf } from "../core/dom.js";
 
 const isCard = (el) => has(el, "card") && has(el, "card--link") && kidsOf(el).length === 2 && kidsOf(el)[0].tagName === "IMG" && has(kidsOf(el)[1], "card__body");
@@ -36,7 +36,7 @@ export default {
     const cards = v.cards
       .map((c) => {
         const filter = esc((c.keywords || `${c.title} ${c.kind}`).trim().toLowerCase());
-        const tab = c.newTab ? NEW_TAB_ATTRS : "";
+        const tab = c.newTab ? newTabAttrs(c.url) : "";
         const tail = c.newTab ? NEW_TAB_TAIL : "";
         const size = String(c.fileSize ?? "").trim().replace(/^\((.*)\)$/, "$1").trim();
         const meta = `<strong>${esc(c.kind)}</strong>${c.detail ? `<span>${esc(c.detail)}</span>` : ""}`;

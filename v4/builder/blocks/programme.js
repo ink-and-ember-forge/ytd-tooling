@@ -1,6 +1,6 @@
 // The parts of a Programme page. The Programme layout is fixed (see core/shells.js), so these blocks belong to it alone:
 // `page: "programme"` keeps them out of the block library and out of the importer on every other page.
-import { esc, slugify, NEW_TAB_ATTRS, NEW_TAB_TAIL } from "./util.js";
+import { esc, slugify, newTabAttrs, NEW_TAB_TAIL } from "./util.js";
 import { kidsOf, has, textOf, innerOf } from "../core/dom.js";
 
 const heading = { type: "text", id: "title", label: "Heading" };
@@ -133,7 +133,7 @@ const COHORT_START = "The next cohort is expected to start";
 const statusOf = (v) => v.status || "open";
 const isOpen = (v) => statusOf(v) === "open";
 const isClosed = (v) => !isOpen(v);
-const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm"${NEW_TAB_ATTRS}>${esc(label)}${NEW_TAB_TAIL}</a>`;
+const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm"${newTabAttrs(url)}>${esc(label)}${NEW_TAB_TAIL}</a>`;
 // "in June 2027." and "in June 2027" both finish the sentence the same way.
 const cohortSentence = (text) => {
   const t = String(text ?? "").trim().replace(/[.\s]+$/, "");

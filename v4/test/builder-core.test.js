@@ -358,22 +358,30 @@ const roundTrip = (html) => {
   return r;
 };
 
-test("every link that opens in a new tab is written one way: text, hidden notice, icon, no spaces, no aria-label", () => {
+test("every link that opens in a new tab is written one way: text, hidden notice, icon, no spaces, no aria-label; rel depends on the host", () => {
   const cases = {
-    button: BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "https://x.org", newTab: true, outline: false }] }),
-    "button on our own host": BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "https://leadershipportal.heiw.wales/x.pdf", newTab: true, outline: false }] }),
-    card: BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ title: "Go", url: "/x.pdf", newTab: true, image: "", kind: "PDF", fileSize: "", detail: "", keywords: "" }] }),
-    "framework link": [...renderPage(imp("programme.html").page).matchAll(/<div class="info-callout.*?<\/div>/g)].map((m) => m[0].replace(/Leadership and Management Framework/g, "Go")).join(""),
+    button: [BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "https://x.org", newTab: true, outline: false }] }), "noopener noreferrer"],
+    "button on our own host": [BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "https://ytydysgu.heiw.wales/x.pdf", newTab: true, outline: false }] }), "noopener"],
+    "card, relative address": [BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ title: "Go", url: "/x.pdf", newTab: true, image: "", kind: "PDF", fileSize: "", detail: "", keywords: "" }] }), "noopener"],
+    "card, other site": [BLOCKS["resource-cards"].generateHTML({ variant: "", cards: [{ title: "Go", url: "https://example.org/x.pdf", newTab: true, image: "", kind: "PDF", fileSize: "", detail: "", keywords: "" }] }), "noopener noreferrer"],
+    "framework link": [[...renderPage(imp("programme.html").page).matchAll(/<div class="info-callout.*?<\/div>/g)].map((m) => m[0].replace(/Leadership and Management Framework/g, "Go")).join(""), "noopener"], // the test page still has the #placeholder address
   };
-  for (const [name, html] of Object.entries(cases)) {
-    assert.match(html, /<a [^>]*target="_blank"/, name);
-    for (const a of html.match(/<a [^>]*target="_blank"[^>]*>.*?<\/a>/g) ?? []) {
-      assert.match(a, /rel="noopener noreferrer"/, name);
+  for (const [name, [html, rel]] of Object.entries(cases)) {
+    const links = html.match(/<a [^>]*target="_blank"[^>]*>.*?<\/a>/g) ?? [];
+    assert.ok(links.length, name);
+    for (const a of links) {
+      assert.ok(a.includes(`rel="${rel}"`), `${name}: ${a}`);
       assert.doesNotMatch(a, /aria-label/, `${name}: an aria-label would replace the visible text and the notice`);
-      assert.ok(a.includes(`Go${NEW_TAB}</`) || a.includes(`Framework${NEW_TAB}</`) || a.includes(`Go${NEW_TAB}</strong>`), `${name}: ${a}`);
+      assert.ok(a.includes(`Go${NEW_TAB}</`), `${name}: ${a}`);
     }
   }
   assert.match(BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Go", url: "/a", newTab: false, outline: false }] }), /<a class="btn" href="\/a">Go<\/a>/);
+});
+
+test("which addresses are our own: relative links and ytydysgu.heiw.wales say noopener, everything else also says noreferrer", async () => {
+  const { isLocal } = await import("../builder/blocks/util.js");
+  for (const u of ["/page", "page.html", "../page", "#section", "", "#placeholder", "https://ytydysgu.heiw.wales/x", "https://www.ytydysgu.heiw.wales/x"]) assert.equal(isLocal(u), true, u);
+  for (const u of ["https://example.org", "https://leadershipportal.heiw.wales/x", "https://nhs.wales", "mailto:a@b.org", "https://notytydysgu.heiw.wales", "//example.org/x"]) assert.equal(isLocal(u), false, u);
 });
 
 test("a link typed into a rich text box has no space before its icon", async () => {

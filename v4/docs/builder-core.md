@@ -69,7 +69,7 @@ Every one is written the same way (`NEW_TAB_ATTRS`, `NEW_TAB_NOTE`, `NEW_TAB_ICO
 
 - Text, then the hidden notice, then the icon, with no space between them. The icon's own margin makes the gap.
 - No `aria-label`: it would replace the visible text and the notice for screen readers.
-- `rel` is always `noopener noreferrer`, including for our own hosts. A link that stays in the same tab has no `target`, `rel`, notice or icon.
+- `rel` is `noopener noreferrer` for a link to another site, and `noopener` alone for our own pages (a relative address, or `ytydysgu.heiw.wales`), so our own analytics still see where visitors came from. `isLocal` and `LOCAL_HOSTS` in `blocks/util.js` decide; add a host there if one is ever needed. The v3 list of hosts is not used. A link that stays in the same tab has no `target`, `rel`, notice or icon.
 - This covers buttons, resource cards, the Programme buttons, the framework link and links typed in a rich text box. The editor's clean-up (`src/lib/richtext.js`) is shared with the v3 builder and puts a space before the icon, so the v4 form calls `tidyTypedLinks` straight after it instead of changing the shared file.
 
 **Older pages still open as blocks.** Before two pieces of markup are compared, `tidyLinks` (`core/dom.js`) sets aside exactly these differences: an `aria-label` that only repeats the link text, an icon before the notice or with a space in front, an icon on a link with no new tab, `rel="noopener"` on a new-tab link, and an empty second span on a card. Nothing else is set aside. The page is then written the new way, so opening and saving an old page tidies it.
