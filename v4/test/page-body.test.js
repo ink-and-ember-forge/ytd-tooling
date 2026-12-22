@@ -13,3 +13,7 @@ test("template pages get a white body with no margin, and the rule is specific e
   assert.match(rule, /background-color:\s*#fff/);
   assert.doesNotMatch(rule, /!important/, "the id inside :has() already outranks the platform rule");
 });
+
+test("the page container has no top margin: the platform header takes its own space", () => {
+  assert.doesNotMatch(css, /margin-top:\s*var\(--thinqi-navbar-height/);
+});

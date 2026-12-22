@@ -2,10 +2,8 @@ body {
   margin: 0;
 }
 .mock-site-header {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   height: 95px;
   background: #fff;
   border-bottom: 1px solid #d3d3d3;

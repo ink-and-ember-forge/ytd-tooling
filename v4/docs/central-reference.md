@@ -101,7 +101,7 @@ Parts: `__media` (wraps an image so a badge can sit on it), `__img` (`--banner` 
 
 | Module | What it does | Markup it needs |
 |---|---|---|
-| `10-page-offset.js` | Sets `--thinqi-navbar-height` and `--anchor-section-offset` on load and resize. | `.public-site-header` or `div.app-chrome`; optional `.subnav--sticky` |
+| `10-page-offset.js` | Sets `--thinqi-navbar-height` and `--anchor-section-offset` on load and resize. | The platform header: `[data-cms-block='site-chrome']` (an empty placeholder the platform fills in after the page loads; its own height, or its fixed/sticky children, measured again when it is drawn), then `div.app-chrome` or `.public-site-header`; optional `.subnav--sticky`. The page container has no top margin: the platform header takes its own space. |
 | `20-tooltips-back-to-top.js` | Bootstrap tooltips (if Bootstrap is loaded); back to top. | `[data-bs-toggle="tooltip"]`, `.back-to-top` |
 | `30-icon-accordion.js` | One icon-toggle panel open at a time. Globals `openAccordion` and `openAccordionKey`. | `.data-icon-trigger`, `.content-display` |
 | `40-info-callout.js` | Opens and closes info callouts (click, click outside, Escape). | `.info-toggle[aria-controls]` |
