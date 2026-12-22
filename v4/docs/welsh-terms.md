@@ -13,63 +13,63 @@ How to read it:
 
 ## On every page
 
-| English | Where it appears | Welsh |
-|---|---|---|
-| `Table of Contents` | Heading of the contents list | |
-| `At a glance` | Heading of the summary box (editors can change it) | |
-| `Webpage last updated on <1/>.` | Line at the bottom. The date is a separate row: give the date in Welsh form | |
-| `Back to Top` | Button that scrolls to the top | |
-| `Back to top` | The same button, as read out by screen readers | |
-| `(opens in a new tab)` | Read out after a link that opens in a new tab | |
+| English                         | Where it appears                                                            | Welsh                                      |
+|-------------------------------|---------------------------------------------------------------------------|------------------------------------------|
+| `Table of Contents`             | Heading of the contents list                                                | Tabl Cynnwys                               |
+| `At a glance`                   | Heading of the summary box (editors can change it)                          | Cipolwg                                    |
+| `Webpage last updated on <1/>.` | Line at the bottom. The date is a separate row: give the date in Welsh form | Tudalen we wedi’i diweddaru ddiwethaf ar   |
+| `Back to Top`                   | Button that scrolls to the top                                              | Yn ôl i'r brig                             |
+| `Back to top`                   | The same button, as read out by screen readers                              | Yn ôl i'r brig                             |
+| `(opens in a new tab)`          | Read out after a link that opens in a new tab                               | (yn agor mewn tab newydd)                    |
 
 ## Programme pages
 
-| English | Where it appears | Welsh |
-|---|---|---|
-| `sub navigation` | Name of the row of links under the banner, read out by screen readers | |
-| `Framework Level` | Key facts strip, wide screens | |
-| `Eligibility` | Key facts strip, wide screens | |
-| `Open` | Value of the Applications fact when applications are open (set by the How to apply section) | |
-| `Closed` | Value of the Applications fact when applications are closed (set by the How to apply section) | |
-| `Applications are now closed.` | Start of the How to apply section when applications are closed | |
-| `Express your interest` | Button when applications are closed and people can express an interest (editors can change it) | |
-| `Applications` | Key facts strip, wide screens | |
-| `Framework Level:` | Key facts list, phones (with a colon) | |
-| `Eligibility:` | Key facts list, phones (with a colon) | |
-| `Applications:` | Key facts list, phones (with a colon) | |
-| `More information about leadership level` | Button beside the level, read out by screen readers | |
-| `<1>Unsure what is your leadership level?</1> Learn more about the <2>Leadership and Management Framework</2>.` | Box that opens beside the level. Keep <1>…</1> (bold) and <2>…</2> (the link) | |
-| `Leadership and Management Framework` | Name of the framework, if it appears on its own | |
+| English                                                                                                         | Where it appears                                                                               | Welsh                                 |
+|---------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|-------------------------------------|
+| `sub navigation`                                                                                                | Name of the row of links under the banner, read out by screen readers                          |                                       |
+| `Framework Level`                                                                                               | Key facts strip, wide screens                                                                  | Lefel Fframwaith                      |
+| `Eligibility`                                                                                                   | Key facts strip, wide screens                                                                  | Cymhwysedd                            |
+| `Open`                                                                                                          | Value of the Applications fact when applications are open (set by the How to apply section)    | Yn agor                               |
+| `Closed`                                                                                                        | Value of the Applications fact when applications are closed (set by the How to apply section)  | Ar gau                                |
+| `Applications are now closed.`                                                                                  | Start of the How to apply section when applications are closed                                 | Mae ceisiadau bellach wedi cau.        |
+| `Express your interest`                                                                                         | Button when applications are closed and people can express an interest (editors can change it) |                                       |
+| `Applications`                                                                                                  | Key facts strip, wide screens                                                                  | Ceisiadau                              |
+| `Framework Level:`                                                                                              | Key facts list, phones (with a colon)                                                          | Lefel Fframwaith:                     |
+| `Eligibility:`                                                                                                  | Key facts list, phones (with a colon)                                                          | Cymhwysedd:                           |
+| `Applications:`                                                                                                 | Key facts list, phones (with a colon)                                                          | Ceisiadau:                            |
+| `More information about leadership level`                                                                       | Button beside the level, read out by screen readers                                            |                                       |
+| `<1>Unsure what is your leadership level?</1> Learn more about the <2>Leadership and Management Framework</2>.` | Box that opens beside the level. Keep <1>…</1> (bold) and <2>…</2> (the link)                  |                                       |
+| `Leadership and Management Framework`                                                                           | Name of the framework, if it appears on its own                                                | Fframwaith Arweinyddiaeth a Rheolaeth |
 
 ## Programme pages: links under the banner
 
-| English | Where it appears | Welsh |
-|---|---|---|
-| `Overview` | Link to the overview section | |
-| `Structure` | Link to the format section | |
-| `Eligibility` | Link to the who-it-is-for section | |
-| `Outcomes` | Link to the what-you-will-achieve section | |
-| `Educators` | Link to the team section | |
-| `Stories` | Link to the quotes section | |
-| `Apply` | Link to the how-to-apply section | |
+| English       | Where it appears                          | Welsh       |
+|-------------|-----------------------------------------|-----------|
+| `Overview`    | Link to the overview section              | Trosolwg    |
+| `Structure`   | Link to the format section                | Strwythur   |
+| `Eligibility` | Link to the who-it-is-for section         | Cymhwysedd  |
+| `Outcomes`    | Link to the what-you-will-achieve section | Canlyniadau |
+| `Educators`   | Link to the team section                  | Addysgwyr   |
+| `Stories`     | Link to the quotes section                | Straeon     |
+| `Apply`       | Link to the how-to-apply section          | Gwneud Cais |
 
 ## Programme pages: section headings
 
-| English | Where it appears | Welsh |
-|---|---|---|
-| `Programme overview` | First section heading a new page starts with | |
-| `What is the programme format?` |  | |
-| `What are the programme topics?` |  | |
-| `Who is the programme for?` |  | |
-| `What is the time requirement?` |  | |
-| `What will I achieve?` |  | |
-| `What certification will I receive?` |  | |
-| `Who is part of the team?` |  | |
-| `Who provides the course?` |  | |
-| `What participants are saying?` |  | |
-| `How do I apply?` |  | |
-| `What happens after I enrol?` |  | |
-| `Apply now` | Text of the application button | |
+| English                              | Where it appears                             | Welsh                                    |
+|------------------------------------|--------------------------------------------|----------------------------------------|
+| `Programme overview`                 | First section heading a new page starts with |                                          |
+| `What is the programme format?`      |                                              | Beth yw fformat y rhaglen?               |
+| `What are the programme topics?`     |                                              | Beth yw pynciau'r rhaglen?               |
+| `Who is the programme for?`          |                                              | Ar gyfer pwy mae'r rhaglen?              |
+| `What is the time requirement?`      |                                              | Beth yw'r gofyniad o ran amser?          |
+| `What will I achieve?`               |                                              | Beth y byddaf yn ei gyflawni?            |
+| `What certification will I receive?` |                                              | Pa ardystiad y byddaf yn ei dderbyn?     |
+| `Who is part of the team?`           |                                              |                                          |
+| `Who provides the course?`           |                                              | Pwy sy'n darparu'r cwrs?                 |
+| `What participants are saying?`      |                                              | Beth mae'r cyfranogwyr yn ei ddweud?      |
+| `How do I apply?`                    |                                              | Sut ydw i'n gwneud cais?                 |
+| `What happens after I enrol?`        |                                              | Beth sy'n digwydd ar ôl i mi gofrestru?  |
+| `Apply now`                          | Text of the application button               | Gwneud cais nawr                         |
 
 ## Words the central script writes (not on the page)
 

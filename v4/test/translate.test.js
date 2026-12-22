@@ -97,10 +97,11 @@ test("the Welsh page of a project: translations are kept on the page and the sam
   page.meta.title = "Hello world";
   page = addNode(page, null, "section").page;
   let a = analyse(page, { parse });
-  assert.equal(a.missing, a.total);
+  assert.ok(a.missing >= 1 && a.done >= 1, "the agreed wording (contents heading and so on) is filled in already; the page's own words are not");
+  const before = a.done;
   page = setWelsh(page, "Hello world", "Helo fyd");
   a = analyse(page, { parse });
-  assert.equal(a.done >= 1, true);
+  assert.ok(a.done > before);
   assert.match(welshPageHtml(page, { parse }), /<h1 id="header-h1">Helo fyd<\/h1>/);
   assert.match(welshForPlatform(page, releases, { parse }), /lang="cy"/);
   assert.equal(setWelsh(page, "Hello world", "  ").translations.memory["hello world"], undefined);
