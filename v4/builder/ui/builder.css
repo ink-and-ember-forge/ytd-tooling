@@ -97,6 +97,7 @@ button.template-card:hover:not(:disabled) { border-color: var(--accent); box-sha
 .device-switch button { border: 1px solid var(--line); background: var(--white); border-radius: 6px; padding: .25rem .7rem; cursor: pointer; }
 .device-switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
 .preview-note { color: var(--muted); font-size: .85rem; }
+.preview-pending { color: var(--muted); font-size: .85rem; margin-left: .25rem; }
 .preview-scroll { flex: 1; overflow: auto; padding: 1rem; }
 .preview-stage { margin: 0 auto; box-shadow: 0 2px 12px rgba(0,0,0,.2); background: var(--white); overflow: hidden; }
 .preview-frame { display: block; border: 0; background: var(--white); transform-origin: 0 0; }
