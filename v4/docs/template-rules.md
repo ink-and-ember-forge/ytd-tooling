@@ -17,4 +17,4 @@ These apply to `src/css/` and `src/js/` (version in `VERSION`). The block-by-blo
 - **Text is 568px wide.** `.main-grid` is capped at 600px: 568px of text plus 16px of padding each side. The contents nav hangs in the left margin from 1140px wide screens and stacks above the content below that.
 - **Cards are 260px to 300px wide**, every card the same width, and a row wraps as soon as another 260px card will not fit (2 across in the text column, 1 across on phones).
 - **Directory pages** (`main-grid--wide`, 960px) can be wider because every column in them is at most 450px, which keeps lines of text under about 85 characters. The pathways page caps its card columns and intro text at 450px.
-- Banners, breadcrumbs and the subnav bands are wider than the text on purpose.
+- The platform draws the breadcrumb and the page header; a page made here does not include a breadcrumb. Banners and the subnav bands are wider than the text on purpose.

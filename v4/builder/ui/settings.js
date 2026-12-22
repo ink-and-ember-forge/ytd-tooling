@@ -27,16 +27,10 @@ export function settingsFields(releases) {
   return [
     { type: "heading", label: "About this page" },
     { type: "text", id: "title", label: "Page title", help: "This is the main heading at the top of the page." },
-    { type: "text", id: "crumb", label: "Name in the breadcrumb", help: "The last step of the breadcrumb trail. Leave blank to use the page title." },
-    {
-      type: "list", id: "breadcrumb", label: "Pages above this one", itemLabel: "Step", addLabel: "+ Add a step",
-      help: "The breadcrumb trail, starting at Home.",
-      item: [{ type: "text", id: "label", label: "Name" }, { type: "text", id: "url", label: "Web address" }],
-    },
     { type: "text", id: "updated", label: "Last updated", help: "Shown at the bottom of the page. Leave [date] to fill it in when you publish." },
 
     { type: "heading", label: "The top of the page" },
-    { type: "select", id: "top", label: "Under the breadcrumb", options: [{ value: "banner", label: "A banner picture" }, { value: "none", label: "Nothing" }] },
+    { type: "select", id: "top", label: "Under the page header", options: [{ value: "banner", label: "A banner picture" }, { value: "none", label: "Nothing" }] },
     { type: "picture", id: "banner", label: "Banner picture", showIf: (v) => v.top === "banner" },
     { type: "checkbox", id: "subnav", label: "Show links to other pages in this section" },
     { type: "text", id: "subnavLabel", label: "Name of this group of links", help: "Read out by screen readers, for example About Gwella pages.", showIf: (v) => v.subnav },

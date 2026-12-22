@@ -67,23 +67,45 @@ export const programmePeople = {
 };
 
 // One quote: who said it, and what.
+// A quote is written, or it is a video of the person speaking. A video has no quotation text: the role is its caption and gives the
+// video its name for screen readers ("Video: Staff nurse").
+const VIDEO_ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+// Editors may paste the address from the browser bar or a Share button. YouTube only plays inside a page from its embed address, so the
+// other two forms are turned into it. An embed address (or anything else) is left as it is.
+export function videoAddress(url) {
+  const u = String(url ?? "").trim();
+  const id = u.match(/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?(?:[^#]*&)?v=|youtu\.be\/)([\w-]{6,})/i)?.[1];
+  return id ? `https://www.youtube.com/embed/${id}` : u;
+}
+
 export const quote = {
   id: "quote",
   page: "programme",
   label: "Quote",
-  description: "What one person said, and their role.",
+  description: "What one person said, written or as a video, and their role.",
   group: "Programme",
   placement: "internal",
   accepts: null,
   uses: [],
   fields: [
     { type: "text", id: "role", label: "Their role", help: "For example Staff nurse. A name is not needed." },
-    { type: "text", id: "text", label: "What they said", help: "Leave the quotation marks out. They are added for you." },
+    { type: "text", id: "video", label: "YouTube video address (optional)", help: "Leave this blank for a written quote. To show a video instead, paste the YouTube address here." },
+    { type: "text", id: "text", label: "What they said", help: "Leave the quotation marks out. They are added for you.", showIf: (v) => !v.video },
   ],
-  defaults: () => ({ role: "Role title", text: "[What the participant said.]" }),
-  generateHTML: (v) => `<figure><figcaption>${esc(v.role)}</figcaption><blockquote><p>"${esc(v.text)}"</p></blockquote></figure>`,
-  match: (el) => el.tagName === "FIGURE" && el.firstElementChild?.tagName === "FIGCAPTION" && !!el.querySelector(":scope > blockquote > p"),
-  parse: (el) => ({ values: { role: textOf(el.firstElementChild), text: textOf(el.querySelector("blockquote > p")).replace(/^"|"$/g, "") } }),
+  defaults: () => ({ role: "Role title", video: "", text: "[What the participant said.]" }),
+  generateHTML: (v) =>
+    v.video
+      ? `<figure><figcaption>${esc(v.role)}</figcaption><div class="media-text__media"> <iframe allow="${VIDEO_ALLOW}" allowfullscreen src="${esc(videoAddress(v.video))}" title="Video: ${esc(v.role)}"></iframe></div></figure>`
+      : `<figure><figcaption>${esc(v.role)}</figcaption><blockquote><p>"${esc(v.text)}"</p></blockquote></figure>`,
+  match: (el) =>
+    el.tagName === "FIGURE" && el.firstElementChild?.tagName === "FIGCAPTION" && (!!el.querySelector(":scope > blockquote > p") || !!el.querySelector(":scope > .media-text__media > iframe")),
+  parse: (el) => {
+    const iframe = el.querySelector(":scope > .media-text__media > iframe");
+    const role = textOf(el.firstElementChild);
+    if (iframe) return { values: { role, video: iframe.getAttribute("src") ?? "", text: "" } };
+    return { values: { role, video: "", text: textOf(el.querySelector("blockquote > p")).replace(/^"|"$/g, "") } };
+  },
 };
 
 export const programmeQuotes = {

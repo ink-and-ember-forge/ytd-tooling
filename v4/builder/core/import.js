@@ -68,9 +68,16 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
   };
 
 
+  const withoutCrumb = () => {
+    const copy = container.cloneNode(true);
+    copy.querySelector(":scope > #breadcrumb-nav")?.remove();
+    return copy;
+  };
+
   // ---- the shell -------------------------------------------------------------------------------------------------
   const top = kidsOf(container);
   const find = (pred) => top.find(pred);
+  // The CMS draws the breadcrumb now. An older page that still has one is read without it (and written back without it).
   const crumbEl = find((e) => e.id === "breadcrumb-nav");
   const bannerEl = find((e) => e.tagName === "HEADER" && has(e, "header"));
   const subnavEl = find((e) => e.tagName === "NAV" && has(e, "subnav"));
@@ -78,19 +85,12 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
   const backEl = find((e) => has(e, "back-to-top"));
   if (find((e) => e.tagName === "SECTION" && has(e, "hero"))) return importProgramme();
   if (find((e) => has(e, "media-text--intro"))) return fail("It uses an intro layout (the pathways directory), which needs its own blocks (not built yet).");
-  if (!crumbEl || !gridEl) return fail("It has no breadcrumb or no main area.");
+  if (!gridEl) return fail("It has no main area.");
   if (gridEl.tagName !== "DIV") return fail(`Its main area is a <${gridEl.tagName.toLowerCase()}>. The template uses a <div>, because the platform already has a <main>.`);
   if (subnavEl && has(subnavEl, "subnav--sticky")) return fail("It uses the sticky in-page subnav (not built yet).");
   const known = new Set([crumbEl, bannerEl, subnavEl, gridEl, backEl].filter(Boolean));
   const stray = top.find((e) => !known.has(e));
   if (stray) return fail(`It has something the shell doesn't expect: <${stray.tagName.toLowerCase()}${stray.className ? ` class="${stray.className}"` : ""}>.`);
-
-  const items = kidsOf(crumbEl.querySelector("ol"));
-  const crumb = textOf(items[items.length - 1]);
-  const breadcrumb = items.slice(0, -1).map((li) => {
-    const a = li.querySelector("a");
-    return { label: textOf(a), url: a?.getAttribute("href") ?? "" };
-  });
 
   const gridKids = kidsOf(gridEl);
   const tocEl = gridKids.find((e) => e.id === "table-of-contents");
@@ -120,13 +120,6 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     if (stray2) return fail(`It has something the Programme layout doesn't expect: <${stray2.tagName.toLowerCase()}${stray2.className ? ` class="${stray2.className}"` : ""}>.`);
     ctx.tocLabels = navEl ? new Map([...navEl.querySelectorAll("a")].map((a) => [(a.getAttribute("href") || "").replace(/^#/, ""), textOf(a)])) : new Map();
 
-    const items2 = kidsOf(crumbEl.querySelector("ol"));
-    const crumb2 = textOf(items2[items2.length - 1]);
-    const breadcrumb2 = items2.slice(0, -1).map((li) => {
-      const a = li.querySelector("a");
-      return { label: textOf(a), url: a?.getAttribute("href") ?? "" };
-    });
-
     const pic = (img) => ({ src: img?.getAttribute("src") ?? "", alt: img?.getAttribute("alt") ?? "" });
     const strongs = [...hero.querySelectorAll(".hero__facts-list > li")].map((li) => textOf(li.querySelector("strong")));
     const heroBody = hero.querySelector(".media-text__body > div");
@@ -140,7 +133,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
       baseVersion: container.getAttribute("data-base-version") ?? "4",
       theme: container.getAttribute("data-theme") ?? "gwella",
       shell: { preset: "programme", fixed: true, top: "none", toc: false, width: "standard", subnav: false, glance: false },
-      meta: { title: textOf(heroBody?.querySelector("h1")), crumb: crumb2, breadcrumb: breadcrumb2, updated: textOf(timestamp2.querySelector(".timestamp__date")) || textOf(timestamp2).replace(/^Webpage last updated on /, "").replace(/\.$/, "") },
+      meta: { title: textOf(heroBody?.querySelector("h1")), updated: textOf(timestamp2.querySelector(".timestamp__date")) || textOf(timestamp2).replace(/^Webpage last updated on /, "").replace(/\.$/, "") },
       banner: null,
       subnav: null,
       atAGlance: null,
@@ -160,7 +153,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     const number2 = (list) => list.forEach((n) => { n.uid = uid2++; stats.blocks[n.type] = (stats.blocks[n.type] ?? 0) + 1; number2(n.children); });
     number2(page.children);
     page.nextUid = uid2;
-    const same2 = canonical(parse(renderPage(page, registry))) === canonicalSelf(container);
+    const same2 = canonical(parse(renderPage(page, registry))) === canonicalSelf(withoutCrumb());
     return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks };
   }
 
@@ -172,7 +165,7 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
     baseVersion: container.getAttribute("data-base-version") ?? "4",
     theme: container.getAttribute("data-theme") ?? "gwella",
     shell: { preset, top: bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard", subnav: !!subnavEl, glance: !!glanceEl },
-    meta: { title: textOf(h1), crumb, breadcrumb, updated: textOf(timestamp?.querySelector(".timestamp__date")) },
+    meta: { title: textOf(h1), updated: textOf(timestamp?.querySelector(".timestamp__date")) },
     banner: bannerEl ? { src: bannerEl.querySelector("img")?.getAttribute("src") ?? "", alt: bannerEl.querySelector("img")?.getAttribute("alt") ?? "" } : null,
     subnav: subnavEl
       ? { label: subnavEl.getAttribute("aria-label") ?? "", items: [...subnavEl.querySelectorAll("a")].map((a) => ({ label: textOf(a), url: a.getAttribute("href") ?? "", current: a.getAttribute("aria-current") === "page" })) }
@@ -194,6 +187,6 @@ export function importPage(container, { parse, registry = BLOCKS } = {}) {
   page.nextUid = uid;
 
   // the whole page must come back identical too
-  const same = canonical(parse(renderPage(page, registry))) === canonicalSelf(container);
+  const same = canonical(parse(renderPage(page, registry))) === canonicalSelf(withoutCrumb());
   return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks };
 }

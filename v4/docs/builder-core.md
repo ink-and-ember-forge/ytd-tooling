@@ -17,7 +17,7 @@ Pure ES modules with no DOM of their own, so the same code runs in the browser a
 A page is plain data and saves as JSON. Blocks nest: a section holds blocks, an accordion holds items, an item holds blocks.
 
 ```
-{ schema, baseVersion, theme, shell: { preset, top, toc, width }, meta: { title, crumb, breadcrumb[], updated },
+{ schema, baseVersion, theme, shell: { preset, top, toc, width }, meta: { title, updated },
   banner, subnav, atAGlance, children: [node], nextUid }
 node = { uid, type, values, children: [node] }
 ```

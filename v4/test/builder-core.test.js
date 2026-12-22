@@ -244,3 +244,41 @@ test("drag and drop: where a block may land, and where it may not", () => {
   const first = prog.children[0].uid;
   assert.equal(resolveDrop(prog, first, { uid: prog.children[1].uid, zone: "after" }), null);
 });
+
+test("the CMS draws the breadcrumb: a page never writes one, and an old page that has one opens without it", () => {
+  const html = read("pages/about.html");
+  assert.ok(!html.includes("breadcrumb-nav"), "the test pages have no breadcrumb");
+  const old = html.replace('<div id="page-container" data-theme="gwella" data-base-version="4">', '$&<nav aria-label="breadcrumb" id="breadcrumb-nav"><ol id="breadcrumb-nav__list"><li><a href="/">Home</a></li><li>About</li></ol></nav>');
+  assert.ok(old.includes("breadcrumb-nav"), "the test set up an old page");
+  const r = importPage(parseHTML(old).document.getElementById("page-container"), { parse });
+  assert.equal(r.ok, true);
+  assert.equal(r.same, true, "the page is read as if the breadcrumb was never there");
+  assert.ok(!renderPage(r.page).includes("breadcrumb"), "and is written without it");
+});
+
+test("the Programme hero is written the way the template's own markup is: no gaps after icons, the info icon hidden from screen readers", () => {
+  const html = renderPage(imp("programme.html").page);
+  assert.doesNotMatch(html, /<\/i> <span>/, "no space between an icon and its text");
+  assert.doesNotMatch(html, /<i class="fa-solid fa-circle-info"><\/i>/, "every info icon has aria-hidden");
+  assert.match(html, /<i class="fa-solid fa-circle-info" aria-hidden="true"><\/i>/);
+  assert.match(html, /<span class="timestamp__date">/, "the date keeps its span, so it can be styled later");
+  assert.match(html, /<\/i><span>Back to Top<\/span>/);
+});
+
+test("a quote can be a YouTube video: it comes back as a quote, not Custom code, and watch and share addresses become embed addresses", async () => {
+  const { videoAddress } = await import("../builder/blocks/programme.js");
+  assert.equal(videoAddress("https://www.youtube.com/watch?v=8z7ZEk9GPYg"), "https://www.youtube.com/embed/8z7ZEk9GPYg");
+  assert.equal(videoAddress("https://youtu.be/8z7ZEk9GPYg?si=abc"), "https://www.youtube.com/embed/8z7ZEk9GPYg");
+  assert.equal(videoAddress("https://youtube.com/embed/8z7ZEk9GPYg?si=abc"), "https://youtube.com/embed/8z7ZEk9GPYg?si=abc");
+  const page = imp("programme.html").page;
+  const quotes = page.children.find((n) => n.type === "programme-quotes");
+  quotes.children.push({ uid: 9000, type: "quote", values: { role: "Consultant Plastic Surgeon", video: "https://youtube.com/embed/8z7ZEk9GPYg?si=abc", text: "" }, children: [] });
+  const html = renderPage(page);
+  assert.match(html, /<figure><figcaption>Consultant Plastic Surgeon<\/figcaption><div class="media-text__media"> <iframe [^>]*src="https:\/\/youtube\.com\/embed\/8z7ZEk9GPYg\?si=abc" title="Video: Consultant Plastic Surgeon"><\/iframe><\/div><\/figure>/);
+  const again = importPage(parse(html).firstElementChild, { parse });
+  assert.deepEqual(again.raw, [], "nothing falls back to Custom code");
+  assert.equal(again.same, true);
+  const q = again.page.children.find((n) => n.type === "programme-quotes").children.at(-1);
+  assert.equal(q.values.video, "https://youtube.com/embed/8z7ZEk9GPYg?si=abc");
+  assert.equal(q.values.role, "Consultant Plastic Surgeon");
+});

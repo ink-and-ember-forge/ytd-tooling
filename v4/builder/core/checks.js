@@ -18,7 +18,6 @@ export function checkPage(page, registry = BLOCKS) {
     if (unfinished(p.levelUrl)) add("page", "The link to the Leadership and Management Framework has no real web address yet.");
   }
   if (page.shell.top === "banner" && !(page.banner?.src ?? "").trim()) add("page", "The banner picture has no web address yet.");
-  page.meta.breadcrumb.forEach((b) => unfinished(b.url) && add("page", `The breadcrumb link "${b.label}" has no real web address yet.`));
   if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
 
   for (const [node] of walk(page.children)) {
