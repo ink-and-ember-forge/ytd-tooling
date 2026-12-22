@@ -1,8 +1,4 @@
 {
-  "4.0.0": {
-    "css": "sha384-58RSrwidCApBseM311Ykj/bo8Y8551NkaDxfEK2rxqZgETanmDMfXNoirM9akhfb",
-    "js": "sha384-PEm7SkPEc8YjGWHd+TiphZuoZlGsP0hqbqnOi8PQT/gTYN+XimffEb1iOgkjb5kN"
-  },
   "4.0.1": {
     "css": "sha384-zRAJQoqB6LxdOB2sHHFK2wCvylz4Tbu7cHmeEyCogXhh0F9nfLvHoEioTNenb3B7",
     "js": "sha384-TdQx4feDAeUVr2x40BFMQ+XtOE8KA5s3XF8YVVPEjGj4G0/KDDBLYMeSXsdhI/tC"
