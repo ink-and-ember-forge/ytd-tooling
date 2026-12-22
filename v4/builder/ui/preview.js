@@ -92,10 +92,14 @@ window.addEventListener("message", function (e) {
 if (window.opener) window.opener.postMessage({ ytd: "window-ready" }, "*");
 </script></body></html>`;
 
+// While someone is typing, the preview waits for this long without a key before it redraws, so it does not flash and jump under them.
+export const TYPING_PAUSE = 2500;
+
 export function createPreview(root, store, onSelect, { onWindowChange = () => {} } = {}) {
   root.innerHTML = `
     <div class="preview-bar">
       <h2>Preview</h2>
+      <span class="preview-pending" hidden>Updates when you stop typing</span>
       <div class="device-switch" role="group" aria-label="Preview size"></div>
       <button type="button" class="preview-real" aria-pressed="false" title="Show the page at its true size instead of shrinking it to fit">Real size</button>
       <button type="button" class="preview-popout" title="Open the preview in its own window, for a second screen or the full width of this one">Open in a window</button>
@@ -106,6 +110,7 @@ export function createPreview(root, store, onSelect, { onWindowChange = () => {}
   const stage = root.querySelector(".preview-stage");
   const scroller = root.querySelector(".preview-scroll");
   const note = root.querySelector(".preview-note");
+  const pendingNote = root.querySelector(".preview-pending");
   const switcher = root.querySelector(".device-switch");
   const realBtn = root.querySelector(".preview-real");
   const popBtn = root.querySelector(".preview-popout");
@@ -152,13 +157,20 @@ export function createPreview(root, store, onSelect, { onWindowChange = () => {}
   const selected = () => (store.selection === "page" ? "page" : store.selection);
   const open = () => win && !win.closed;
   const render = () => {
+    clearTimeout(timer);
+    pendingNote.hidden = true;
     let bodyHtml = null;
     try { bodyHtml = provider ? provider() : null; } catch (e) { bodyHtml = `<p style="padding:1rem">The Welsh preview could not be made: ${String(e.message).replace(/[<&]/g, "")}</p>`; }
     const html = previewDocument(store.page, { scroll, selected: selected(), bodyHtml });
     if (open()) win.postMessage({ ytd: "doc", html }, "*");
     else frame.srcdoc = html;
   };
-  const schedule = () => { clearTimeout(timer); timer = setTimeout(render, 150); };
+  // Most changes show at once (a short wait lets a burst of them draw once). Typing passes a longer wait.
+  const schedule = (wait = 150) => {
+    clearTimeout(timer);
+    pendingNote.hidden = wait <= 500;
+    timer = setTimeout(render, wait);
+  };
 
   window.addEventListener("message", (e) => {
     if (!e.data?.ytd) return;

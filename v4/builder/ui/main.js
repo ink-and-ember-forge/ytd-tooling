@@ -6,7 +6,7 @@ import { renderFields } from "./fields.js";
 import { buildSettings } from "./settings.js";
 import { createOutline } from "./outline.js";
 import { createLibrary } from "./library.js";
-import { createPreview } from "./preview.js";
+import { createPreview, TYPING_PAUSE } from "./preview.js";
 import { createExport } from "./export.js";
 import { drawPicker } from "./picker.js";
 import { createTranslate } from "./translate.js";
@@ -35,7 +35,14 @@ document.querySelectorAll("[data-window-width]").forEach((b) => b.addEventListen
 const exporter = createExport(store, releases, (where) => (where === "translate" ? setMode("translate") : (mode !== "edit" && setMode("edit"), store.select(where))));
 
 let mode = "edit"; // "edit" or "translate"
-const translate = createTranslate($("translate"), store, { onChange: () => preview.schedule() });
+// Typing in a box (the form, or a Welsh box) should not redraw the preview on every key: it redraws once, after a pause. Anything else
+// (adding, moving, choosing from a list, ticking a box, undo) still shows straight away.
+let lastKey = -Infinity;
+const isTextBox = (el) => el instanceof Element && (el.matches("textarea, [contenteditable], .ql-editor") || (el.matches("input") && !/^(checkbox|radio|button|range|color|file|submit)$/.test(el.type)));
+for (const type of ["keydown", "input"]) document.addEventListener(type, (e) => { if (isTextBox(e.target) && e.target.closest("#form, #translate")) lastKey = performance.now(); }, true);
+const typing = () => performance.now() - lastKey < 500;
+
+const translate = createTranslate($("translate"), store, { onChange: () => preview.schedule(typing() ? TYPING_PAUSE : undefined) });
 
 function setMode(next) {
   mode = next;
@@ -129,7 +136,7 @@ store.subscribe((type, detail) => {
       paintTheme();
       paintButtons();
       if (!String(detail.source).startsWith("translate") || detail.source === "translate-split") translate.draw();
-      preview.schedule();
+      preview.schedule(typing() ? TYPING_PAUSE : undefined);
     }
     return;
   }
@@ -142,7 +149,7 @@ store.subscribe((type, detail) => {
     paintButtons();
     outline.draw();
     if (detail.source !== "form") drawForm();
-    preview.schedule();
+    preview.schedule(typing() ? TYPING_PAUSE : undefined);
   }
 });
 

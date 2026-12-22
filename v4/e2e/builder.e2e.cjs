@@ -35,10 +35,19 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator("#form-title").textContent(), "Page settings");
     assert.equal(await page.locator("body.view-picker").count(), 0);
   });
-  await step("typing the title updates the preview without losing focus", async () => {
+  await step("typing waits for a pause before the preview redraws (once), and does not lose focus", async () => {
     const title = page.getByLabel("Page title");
-    await title.fill("Test page");
-    await page.waitForTimeout(700);
+    const mark = () => page.evaluate(() => { window.__draws = 0; document.querySelector(".preview-frame").addEventListener("load", () => window.__draws++); });
+    await mark();
+    await title.click();
+    await page.keyboard.type("Test page", { delay: 120 }); // a steady stream of keys, each under a second apart
+    await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => window.__draws), 0, "the preview does not redraw while keys are still arriving");
+    assert.equal(await page.locator(".preview-pending").isVisible(), true, "and says it is waiting");
+    assert.doesNotMatch(await page.frameLocator("iframe").locator("body").innerText(), /Test page/);
+    await page.waitForTimeout(2300); // 2.5 seconds after the last key
+    assert.equal(await page.evaluate(() => window.__draws), 1, "after the pause it redraws once");
+    assert.equal(await page.locator(".preview-pending").isVisible(), false);
     assert.ok(await title.evaluate((e) => e === document.activeElement));
     assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Test page/);
   });
@@ -83,6 +92,8 @@ const server = http.createServer((req, res) => {
     assert.ok(await page.getByLabel("Web address of the application form").isVisible());
     assert.equal(await page.getByLabel("The next cohort is expected to start", { exact: false }).isVisible(), false);
     await page.getByLabel("Applications are").selectOption("closed-interest");
+    await page.waitForTimeout(900);
+    assert.match(await page.frameLocator("iframe").locator("body").innerText(), /Applications are now closed/, "choosing from a list shows in the preview straight away, without the typing pause");
     assert.equal(await page.getByLabel("Web address of the application form").isVisible(), false);
     await page.getByLabel("The next cohort is expected to start", { exact: false }).fill("in June 2027");
     await page.getByLabel("Web address for expressing interest").fill("https://example.org/interest");
