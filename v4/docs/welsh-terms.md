@@ -20,7 +20,7 @@ How to read it:
 | `Webpage last updated on <1/>.` | Line at the bottom. The date is a separate row: give the date in Welsh form | Tudalen we wedi’i diweddaru ddiwethaf ar   |
 | `Back to Top`                   | Button that scrolls to the top                                              | Yn ôl i'r brig                             |
 | `Back to top`                   | The same button, as read out by screen readers                              | Yn ôl i'r brig                             |
-| `(opens in a new tab)`          | Read out after a link that opens in a new tab                               | yn agor mewn tab newydd                    |
+| `(opens in a new tab)`          | Read out after a link that opens in a new tab                               | (yn agor mewn tab newydd)                    |
 
 ## Programme pages
 
@@ -31,7 +31,7 @@ How to read it:
 | `Eligibility`                                                                                                   | Key facts strip, wide screens                                                                  | Cymhwysedd                            |
 | `Open`                                                                                                          | Value of the Applications fact when applications are open (set by the How to apply section)    | Yn agor                               |
 | `Closed`                                                                                                        | Value of the Applications fact when applications are closed (set by the How to apply section)  | Ar gau                                |
-| `Applications are now closed.`                                                                                  | Start of the How to apply section when applications are closed                                 | Mae ceisiadau bellach wedi cau        |
+| `Applications are now closed.`                                                                                  | Start of the How to apply section when applications are closed                                 | Mae ceisiadau bellach wedi cau.        |
 | `Express your interest`                                                                                         | Button when applications are closed and people can express an interest (editors can change it) |                                       |
 | `Applications`                                                                                                  | Key facts strip, wide screens                                                                  | Ceisiadau                              |
 | `Framework Level:`                                                                                              | Key facts list, phones (with a colon)                                                          | Lefel Fframwaith:                     |
@@ -66,10 +66,10 @@ How to read it:
 | `What certification will I receive?` |                                              | Pa ardystiad y byddaf yn ei dderbyn?     |
 | `Who is part of the team?`           |                                              |                                          |
 | `Who provides the course?`           |                                              | Pwy sy'n darparu'r cwrs?                 |
-| `What participants are saying?`      |                                              | Beth mae'r cyfranogwyr yn ei ddweud      |
+| `What participants are saying?`      |                                              | Beth mae'r cyfranogwyr yn ei ddweud?      |
 | `How do I apply?`                    |                                              | Sut ydw i'n gwneud cais?                 |
 | `What happens after I enrol?`        |                                              | Beth sy'n digwydd ar ôl i mi gofrestru?  |
-| `Apply now`                          | Text of the application button               | gwneud cais nawr                         |
+| `Apply now`                          | Text of the application button               | Gwneud cais nawr                         |
 
 ## Words the central script writes (not on the page)
 

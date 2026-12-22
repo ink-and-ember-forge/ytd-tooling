@@ -9,13 +9,13 @@ export const TERMS = [
   t("On every page", "At a glance", "Heading of the summary box (editors can change it)", "Cipolwg"),
   t("On every page", "Webpage last updated on <1/>.", "Line at the bottom. The date is a separate row: give the date in Welsh form", "Tudalen we wedi’i diweddaru ddiwethaf ar <1/>."),
   t("On every page", "Back to Top", "Button that scrolls to the top (also read out by screen readers; capitals do not matter)", "Yn ôl i'r brig"),
-  t("On every page", "(opens in a new tab)", "Read out after a link that opens in a new tab", "yn agor mewn tab newydd"),
+  t("On every page", "(opens in a new tab)", "Read out after a link that opens in a new tab", "(yn agor mewn tab newydd)"),
   t("Programme pages", "sub navigation", "Name of the row of links under the banner, read out by screen readers"),
   t("Programme pages", "Framework Level", "Key facts strip, wide screens", "Lefel Fframwaith"),
   t("Programme pages", "Eligibility", "Key facts strip, wide screens, and the link to the who-it-is-for section", "Cymhwysedd"),
   t("Programme pages", "Open", "Value of the Applications fact when applications are open (set by the How to apply section)", "Yn agor"),
   t("Programme pages", "Closed", "Value of the Applications fact when applications are closed (set by the How to apply section)", "Ar gau"),
-  t("Programme pages", "Applications are now closed.", "Start of the How to apply section when applications are closed", "Mae ceisiadau bellach wedi cau"),
+  t("Programme pages", "Applications are now closed.", "Start of the How to apply section when applications are closed", "Mae ceisiadau bellach wedi cau."),
   t("Programme pages", "Express your interest", "Button when applications are closed and people can express an interest (editors can change it)"),
   t("Programme pages", "Applications", "Key facts strip, wide screens", "Ceisiadau"),
   t("Programme pages", "Framework Level:", "Key facts list, phones (with a colon)", "Lefel Fframwaith:"),
@@ -39,10 +39,10 @@ export const TERMS = [
   t("Programme pages: section headings", "What certification will I receive?", "", "Pa ardystiad y byddaf yn ei dderbyn?"),
   t("Programme pages: section headings", "Who is part of the team?", ""),
   t("Programme pages: section headings", "Who provides the course?", "", "Pwy sy'n darparu'r cwrs?"),
-  t("Programme pages: section headings", "What participants are saying?", "", "Beth mae'r cyfranogwyr yn ei ddweud"),
+  t("Programme pages: section headings", "What participants are saying?", "", "Beth mae'r cyfranogwyr yn ei ddweud?"),
   t("Programme pages: section headings", "How do I apply?", "", "Sut ydw i'n gwneud cais?"),
   t("Programme pages: section headings", "What happens after I enrol?", "", "Beth sy'n digwydd ar ôl i mi gofrestru?"),
-  t("Programme pages: section headings", "Apply now", "Text of the application button", "gwneud cais nawr"),
+  t("Programme pages: section headings", "Apply now", "Text of the application button", "Gwneud cais nawr"),
 ];
 
 // Words the central script writes while a page runs (not in the page's HTML). They cannot be translated from the Translate view yet.
