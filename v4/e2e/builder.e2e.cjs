@@ -136,6 +136,34 @@ const server = http.createServer((req, res) => {
     await page.locator("#undo").click();
     assert.equal(await page.locator(`li[data-uid="${a}"] .outline-block`).count(), 1);
   });
+  await step("the preview shows a real screen width scaled to fit, and can open in its own window", async () => {
+    await page.keyboard.press("Escape");
+    const frameBox = () => page.locator(".preview-frame").evaluate((e) => ({ w: e.style.width, t: e.style.transform, pane: e.closest(".preview-scroll").clientWidth }));
+    let f = await frameBox();
+    assert.equal(f.w, "1200px", "Desktop is laid out at a real desktop width");
+    assert.match(f.t, /scale\(/, "and shrunk to fit the pane");
+    assert.match(await page.locator(".preview-note").innerText(), /1200px wide screen, shown at \d+%/);
+    await page.getByRole("button", { name: "Real size" }).click();
+    f = await frameBox();
+    assert.equal(f.t, "", "real size is not scaled");
+    await page.getByRole("button", { name: "Real size" }).click();
+    await page.getByRole("button", { name: "Phone", exact: true }).click();
+    assert.equal((await frameBox()).w, "375px");
+    await page.getByRole("button", { name: "Desktop", exact: true }).click();
+    // its own window: the form gets the room and the window follows the edits
+    await page.locator(".outline-settings").click();
+    const [pop] = await Promise.all([page.waitForEvent("popup"), page.locator(".preview-popout").click()]);
+    await pop.frameLocator("iframe").locator(".public-site-header").waitFor();
+    assert.equal(await page.locator("#popout-bar").isVisible(), true);
+    assert.equal(await page.locator("#preview").isHidden(), true);
+    await page.getByLabel("Page title").fill("Window test");
+    await pop.frameLocator("iframe").getByRole("heading", { name: "Window test" }).first().waitFor();
+    await page.locator("#popout-back").click();
+    await page.waitForFunction(() => document.querySelector("#popout-bar").hidden);
+    assert.equal(pop.isClosed(), true);
+    assert.equal(await page.locator("#preview").isVisible(), true);
+    await page.frameLocator("iframe").getByRole("heading", { name: "Window test" }).first().waitFor();
+  });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

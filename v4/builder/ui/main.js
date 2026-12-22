@@ -22,7 +22,16 @@ const library = createLibrary();
 const outline = createOutline($("outline"), store, library);
 let fromPreview = false;
 const selectFromPreview = (uid) => { fromPreview = true; store.select(uid); fromPreview = false; };
-const preview = createPreview($("preview"), store, selectFromPreview);
+const preview = createPreview($("preview"), store, selectFromPreview, {
+  onWindowChange(state) {
+    if (state === "blocked") return toast("Your browser blocked the new window. Allow pop-ups for this site and try again, or keep using the preview beside the form.", { timeout: 10000 });
+    document.body.classList.toggle("preview-popped", state);
+    $("popout-bar").hidden = !state;
+  },
+});
+$("popout-back").addEventListener("click", () => preview.bringBack());
+$("popout-focus").addEventListener("click", () => preview.focusWindow());
+document.querySelectorAll("[data-window-width]").forEach((b) => b.addEventListener("click", () => preview.resizeWindow(Number(b.dataset.windowWidth))));
 const exporter = createExport(store, releases, (where) => (where === "translate" ? setMode("translate") : (mode !== "edit" && setMode("edit"), store.select(where))));
 
 let mode = "edit"; // "edit" or "translate"

@@ -37,3 +37,9 @@ Each block in the outline is its own card, with the blocks inside it nested in s
 - **Closed containers**: the ▾ button folds a container shut (this is only how the outline looks; it isn't saved). Hovering a dragged block over a closed container for a moment opens it. Selecting a block always opens the containers around it.
 - **Keyboard**: select a block and use Move up, Move down, Move out (to just after its container) and Move into the block above. Dragging is mouse only, so these buttons are the way to do the same with a keyboard.
 - Every move is one undoable step.
+
+## The preview
+
+- **Real screen widths.** The page is always laid out at a real width: Desktop 1200px, Tablet 768px, Phone 375px. If the preview pane is narrower, the whole frame is scaled down to fit (the note above the preview says by how much), so the page uses the true layout on any monitor. **Real size** turns the scaling off to read text at its true size (Desktop then fills the pane).
+- **Its own window.** "Open in a window" shows the preview in a separate browser window at whatever size it is (a second screen, or the full width of this one). The window follows every edit, selecting a block in either place highlights it in the preview, and while it is open the form takes the room the preview had. The bar above the form has the Desktop / Tablet / Phone window sizes (the browser may ignore resizing), "Go to the preview window" and "Show the preview here again". Closing the window brings the side preview back. If the browser blocks the window, a message says how to allow it.
+- The window is a small host page (`WINDOW_HOST` in `ui/preview.js`) holding the same sandboxed frame as the side preview; it only passes messages between the editor and that frame.
