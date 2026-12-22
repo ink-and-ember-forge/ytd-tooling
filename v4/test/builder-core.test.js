@@ -292,3 +292,11 @@ test("a button that opens in a new tab has one gap before its icon (the icon's o
   assert.match(tags, /font-awesome\/7\.0\.1\/[^>]*referrerpolicy="no-referrer"/);
   for (const f of fs.readdirSync(path.join(root, "pages"))) assert.ok(!read(`pages/${f}`).includes("font-awesome/7.0.0"), `${f} still loads 7.0.0`);
 });
+
+test("every icon the builder writes is hidden from screen readers", () => {
+  const rendered = renderPage(imp("programme.html").page) + renderPage(imp("resources-full.html").page);
+  const icons = rendered.match(/<i [^>]*>/g) ?? [];
+  assert.ok(icons.length > 10, "the test found icons to check");
+  for (const i of icons) assert.match(i, /aria-hidden="true"/, i);
+  for (const f of fs.readdirSync(path.join(root, "pages"))) for (const i of read(`pages/${f}`).match(/<i [^>]*>/g) ?? []) assert.match(i, /aria-hidden="true"/, `${f}: ${i}`);
+});

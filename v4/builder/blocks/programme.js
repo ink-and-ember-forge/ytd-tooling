@@ -3,7 +3,7 @@
 import { esc, slugify } from "./util.js";
 import { kidsOf, has, textOf, innerOf } from "../core/dom.js";
 
-const ICON = ' <i class="fa-solid fa-up-right-from-square"></i>';
+const ICON = ' <i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>';
 
 const heading = { type: "text", id: "title", label: "Heading" };
 const navLabel = {
