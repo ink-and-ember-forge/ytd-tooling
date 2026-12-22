@@ -46,6 +46,14 @@ const levelCallout = (cls, id, url) =>
 const infoToggle = (id) => `<button type="button" class="info-toggle" aria-label="More information about leadership level" aria-expanded="false" aria-controls="${id}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i></button>`;
 const fact = (key, inner) => `<li><i class="fa-solid ${FACT_ICONS[key]}" aria-hidden="true"></i>${inner}</li>`;
 
+// The Applications fact follows the How to apply section: Closed when it says applications are closed, otherwise Open. Editors do not
+// type it, so the two can never disagree. A page with no such section keeps whatever was read from it.
+export function applicationsFact(page) {
+  const apply = page.children.find((n) => n.type === "programme-apply");
+  if (!apply) return page.programme.applications;
+  return (apply.values.status || "open") === "open" ? "Open" : "Closed";
+}
+
 // The Programme hero: logo, title, intro and picture, then the facts strip (once for wide screens, once for phones).
 function programmeHero(page) {
   const { programme: p, meta } = page;
@@ -53,12 +61,12 @@ function programmeHero(page) {
   const desktop = [
     fact("level", `<span>Framework Level<strong>${esc(p.level)}</strong></span>${infoToggle("leadership-level-info")}${levelCallout("info-callout--centered", "leadership-level-info", p.levelUrl)}`),
     fact("eligibility", `<span>Eligibility<strong>${esc(p.eligibility)}</strong></span>`),
-    fact("applications", `<span>Applications<strong>${esc(p.applications)}</strong></span>`),
+    fact("applications", `<span>Applications<strong>${esc(applicationsFact(page))}</strong></span>`),
   ].join("");
   const mobile = [
     fact("level", `<span>Framework Level: <strong>${esc(p.level)}</strong> ${infoToggle("leadership-level-info-mobile")}</span>${levelCallout("info-callout--mobile", "leadership-level-info-mobile", p.levelUrl)}`),
     fact("eligibility", `<span>Eligibility: <strong>${esc(p.eligibility)}</strong></span>`),
-    fact("applications", `<span>Applications: <strong>${esc(p.applications)}</strong></span>`),
+    fact("applications", `<span>Applications: <strong>${esc(applicationsFact(page))}</strong></span>`),
   ].join("");
   return `<section class="hero"><div class="media-text media-text--hero"><div class="media-text__body"><div>${img(p.logo, ' class="hero__logo"')}<h1>${esc(meta.title)}</h1><p>${esc(p.intro)}</p></div></div><div class="media-text__media">${img(p.image)}</div></div><div class="hero__facts"><ul class="hero__facts-list">${desktop}</ul></div><ul class="hero__facts-mobile">${mobile}</ul></section>`;
 }

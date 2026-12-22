@@ -127,12 +127,30 @@ export const programmeQuotes = {
   parse: (el, ctx) => ({ values: common(el, ctx), childEls: kidsOf(el).slice(1), childType: "quote" }),
 };
 
-// How to apply: text, then one button that opens the application form in a new tab.
+// How to apply. Open: text, then one button that opens the application form in a new tab. Closed: one fixed sentence (and, if the
+// editor wants, when the next cohort is expected), with or without an "express your interest" button. The Applications fact at the top
+// of the page follows this choice (see applicationsFact in core/serialize.js).
+export const CLOSED_TEXT = "Applications are now closed.";
+const COHORT_START = "The next cohort is expected to start";
+const statusOf = (v) => v.status || "open";
+const isOpen = (v) => statusOf(v) === "open";
+const isClosed = (v) => !isOpen(v);
+const newTabButton = (url, label) => `<a href="${esc(url)}" class="btn btn--sm" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON}</a>`;
+// "in June 2027." and "in June 2027" both finish the sentence the same way.
+const cohortSentence = (text) => {
+  const t = String(text ?? "").trim().replace(/[.\s]+$/, "");
+  return t ? ` ${COHORT_START} ${esc(t)}.` : "";
+};
+const closedParagraph = (el) => {
+  const p = kidsOf(el)[1];
+  return p?.tagName === "P" && textOf(p).startsWith(CLOSED_TEXT) ? p : null;
+};
+
 export const programmeApply = {
   id: "programme-apply",
   page: "programme",
   label: "How to apply",
-  description: "A heading, text, and the Apply now button.",
+  description: "A heading, then how to apply: the Apply now button, or that applications are closed.",
   group: "Programme",
   placement: "programme",
   accepts: null,
@@ -140,21 +158,54 @@ export const programmeApply = {
   fields: [
     heading,
     navLabel,
-    { type: "rich-text", id: "body", label: "Text" },
-    { type: "text", id: "buttonLabel", label: "Button text" },
-    { type: "text", id: "buttonUrl", label: "Web address of the application form" },
+    {
+      type: "select", id: "status", label: "Applications are",
+      options: [
+        { value: "open", label: "Open (with an Apply now button)" },
+        { value: "closed", label: "Closed" },
+        { value: "closed-interest", label: "Closed, with an expression of interest button" },
+      ],
+    },
+    { type: "rich-text", id: "body", label: "Text", showIf: isOpen },
+    { type: "text", id: "buttonLabel", label: "Button text", showIf: isOpen },
+    { type: "text", id: "buttonUrl", label: "Web address of the application form", showIf: isOpen },
+    {
+      type: "text", id: "nextCohort", label: "The next cohort is expected to start\u2026", showIf: isClosed,
+      help: "Finish the sentence, for example in June 2027 or in autumn 2027. Leave this blank to leave the sentence out.",
+    },
+    { type: "text", id: "interestLabel", label: "Button text", showIf: (v) => statusOf(v) === "closed-interest" },
+    { type: "text", id: "interestUrl", label: "Web address for expressing interest", showIf: (v) => statusOf(v) === "closed-interest", help: "It opens in a new tab." },
   ],
-  defaults: () => ({ title: "How do I apply?", navLabel: "", body: "<p></p>", buttonLabel: "Apply now", buttonUrl: "#placeholder" }),
+  defaults: () => ({ title: "How do I apply?", navLabel: "", status: "open", body: "<p></p>", buttonLabel: "Apply now", buttonUrl: "#placeholder", nextCohort: "", interestLabel: "Express your interest", interestUrl: "#placeholder" }),
   resolve,
-  generateHTML: (v, ctx, children, info) =>
-    `<section${idAttr(info)}><h2>${esc(v.title)}</h2>${v.body}<a href="${esc(v.buttonUrl)}" class="btn btn--sm" target="_blank" rel="noopener noreferrer">${esc(v.buttonLabel)}${ICON}</a></section>`,
-  match: (el) => isSection(el) && !has(el, "quotes") && el.lastElementChild?.tagName === "A" && has(el.lastElementChild, "btn") && has(el.lastElementChild, "btn--sm"),
+  generateHTML: (v, ctx, children, info) => {
+    const head = `<section${idAttr(info)}><h2>${esc(v.title)}</h2>`;
+    if (isOpen(v)) return `${head}${v.body}${newTabButton(v.buttonUrl, v.buttonLabel)}</section>`;
+    const button = statusOf(v) === "closed-interest" ? newTabButton(v.interestUrl, v.interestLabel) : "";
+    return `${head}<p>${CLOSED_TEXT}${cohortSentence(v.nextCohort)}</p>${button}</section>`;
+  },
+  match: (el) => {
+    if (!isSection(el) || has(el, "quotes")) return false;
+    const last = el.lastElementChild;
+    const button = last?.tagName === "A" && has(last, "btn") && has(last, "btn--sm");
+    return button || (!!closedParagraph(el) && kidsOf(el).length === 2);
+  },
   parse: (el, ctx) => {
     const kids = kidsOf(el);
+    const base = { ...programmeApply.defaults(), ...common(el, ctx) };
+    const closed = closedParagraph(el);
+    if (closed) {
+      const rest = textOf(closed).slice(CLOSED_TEXT.length).trim();
+      const cohort = rest.match(new RegExp(`^${COHORT_START} (.*)\\.$`))?.[1] ?? "";
+      const a = kids.length === 3 && kids[2].tagName === "A" ? kids[2] : null;
+      const copy = a?.cloneNode(true);
+      copy?.querySelectorAll("i").forEach((n) => n.remove());
+      return { values: { ...base, status: a ? "closed-interest" : "closed", nextCohort: cohort, interestLabel: copy ? copy.textContent.trim() : base.interestLabel, interestUrl: a ? a.getAttribute("href") ?? "" : base.interestUrl } };
+    }
     const a = kids.pop();
     const copy = a.cloneNode(true);
     copy.querySelectorAll("i").forEach((n) => n.remove());
-    return { values: { ...common(el, ctx), body: innerOf(kids.slice(1)), buttonLabel: copy.textContent.trim(), buttonUrl: a.getAttribute("href") ?? "" } };
+    return { values: { ...base, body: innerOf(kids.slice(1)), buttonLabel: copy.textContent.trim(), buttonUrl: a.getAttribute("href") ?? "" } };
   },
 };
 
