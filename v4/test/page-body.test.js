@@ -25,3 +25,12 @@ test("the platform's `font: inherit` reset is undone inside the page: bold, ital
   assert.match(inPage, /sub,\s*sup,\s*small\s*\{\s*font-size: smaller/);
   assert.match(inPage, /h3 \{ font-size: 1\.17em; \}/);
 });
+
+test("the Programme links bar stays on one line when its labels are longer (Welsh), and a row left over after a wrap is centred", () => {
+  const list = css.match(/#page-container \.subnav--sticky \.subnav__list\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(list, /justify-content:\s*space-evenly/, "each row is spread across the band, so a lone link is centred, not left");
+  const wide = css.match(/@media \(min-width: 1025px\)\s*\{\s*(?:\/\*[^*]*\*\/\s*)?#page-container \.subnav--sticky \.subnav__list\.standard-container\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(wide, /width:\s*max-content/);
+  assert.match(wide, /min-width:\s*860px/, "never narrower than before");
+  assert.match(wide, /max-width:\s*100%/);
+});
