@@ -2,7 +2,7 @@
 // copied in from the Welsh translation team's document; nothing here translates anything. The page, with the Welsh swapped in,
 // shows in the preview.
 import { analyse, bySection, setWelsh, setWhole, translationsOf } from "../translate/translate.js";
-import { checkWelsh, confirmWelsh, dismissRemoved, syncBaseline, wordDiff } from "../translate/diff.js";
+import { baselineOf, checkWelsh, confirmWelsh, dismissRemoved, syncBaseline, wordDiff } from "../translate/diff.js";
 import { parseHtml } from "./html.js";
 
 const STATE = { done: "Done", missing: "To do", problem: "Needs checking" };
@@ -180,6 +180,7 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
         h("h2", { id: "tr-title", textContent: "Welsh translation", tabIndex: -1 }),
         h("p", { className: "help", textContent: "Copy each sentence's Welsh from the translation document into its box. Everything a reader or a screen reader meets is listed, grouped by the part of the page it is in. A sentence with no Welsh yet stays in English on the Welsh page." }),
         h("p", { className: "tr-summary", role: "status" }),
+        Object.keys(baselineOf(store.page)).length ? null : h("p", { className: "help tr-nowelsh", textContent: "No Welsh has been imported for this page. If you have its Welsh version, use Import the Welsh page below: the builder can then point out Welsh that needs checking when you edit the English." }),
         h("progress", { className: "tr-progress", "aria-label": "Sentences translated", max: 1, value: 0 }),
         h("div", { className: "tr-tools" }, h("label", { htmlFor: "tr-filter", textContent: "Show: " }), filterSelect,
           h("button", { type: "button", className: "mini", id: "tr-import", textContent: "Import the Welsh page…", onclick: onImportWelsh }),

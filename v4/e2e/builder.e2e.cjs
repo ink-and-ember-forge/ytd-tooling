@@ -308,7 +308,7 @@ const server = http.createServer((req, res) => {
     assert.match(await page.locator("#import-welsh .import-error").innerText(), /Paste the Welsh page's code first/);
     await page.locator("#import-welsh-code").fill(cy);
     await page.getByRole("button", { name: "Read the Welsh page" }).click();
-    assert.match(await page.locator("#import-welsh .import-review").innerText(), /now have their Welsh from this page/);
+    assert.match(await page.locator("#import-welsh .import-review").innerText(), /have their Welsh from the Welsh page/);
     await page.getByRole("button", { name: "Use this Welsh" }).click();
     assert.equal(await page.locator("#import-welsh").isVisible(), false);
     assert.equal(await page.locator(".tr-review").isHidden(), true, "nothing is edited yet, so nothing needs checking");
@@ -323,6 +323,43 @@ const server = http.createServer((req, res) => {
     await page.locator(".tr-review textarea").first().fill("Arweinwyr a Rheolwyr Newydd");
     await page.getByRole("button", { name: "The Welsh is right for the new English" }).first().click();
     assert.equal(await page.locator(".tr-review").isHidden(), true);
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+  });
+  await step("the Welsh page can be pasted with the English when a page is opened, so the Welsh is kept with the page as it was imported", async () => {
+    const live = fs.readFileSync(path.join(root, "v4/pages/programme.html"), "utf8");
+    const welsh = live.replace("Learn. Empower. Aspire. Deliver.", "Dysgu. Grymuso. Dyheu. Cyflawni.").replace("<h1>Emerging Leaders", "<h1>Arweinwyr Newydd");
+    await page.locator("#menu-project summary").click();
+    await page.locator("#import-code-open").click();
+    await page.locator("#import-code").fill(live);
+    await page.locator("#import-page-welsh").fill("<p>not a page</p>");
+    await page.getByRole("button", { name: "Read the page" }).click();
+    assert.match(await page.locator("#import-page .import-error").innerText(), /could not find the Welsh page/);
+    await page.locator("#import-page-welsh").fill(welsh);
+    await page.getByRole("button", { name: "Read the page" }).click();
+    assert.match(await page.locator("#import-page .import-welsh-result").innerText(), /have their Welsh from the Welsh page/);
+    await page.getByRole("button", { name: "Open the page" }).click();
+    await page.getByRole("button", { name: "Welsh translation" }).click();
+    assert.equal(await page.locator(".tr-nowelsh").count(), 0, "Welsh has been imported, so there is no note asking for it");
+    const row = page.locator(".tr-row", { hasText: "Empower." }).first();
+    assert.equal(await row.locator("textarea").inputValue(), "Grymuso.");
+    assert.equal(await page.locator(".tr-review").isHidden(), true);
+    // editing the English afterwards points the Welsh out
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByLabel("Page title").fill("Arweinwyr Newydd Cymru");
+    await page.getByLabel("Page title").fill("Emerging Leaders Wales");
+    await page.waitForTimeout(700);
+    await page.getByRole("button", { name: "Welsh translation" }).click();
+    assert.equal(await page.locator(".tr-review textarea").first().inputValue(), "Arweinwyr Newydd");
+    // a page opened without Welsh says so in the Welsh view
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.locator("#menu-project summary").click();
+    await page.locator("#import-code-open").click();
+    await page.locator("#import-code").fill(live);
+    await page.locator("#import-page-welsh").fill("");
+    await page.getByRole("button", { name: "Read the page" }).click();
+    await page.getByRole("button", { name: "Open the page" }).click();
+    await page.getByRole("button", { name: "Welsh translation" }).click();
+    assert.equal(await page.locator(".tr-nowelsh").count(), 1);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
   });
   assert.deepEqual(errors, []);
