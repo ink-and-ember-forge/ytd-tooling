@@ -30,6 +30,7 @@ const clip = (s, n = 3000) => (s.length > n ? `${s.slice(0, n)}\n… (cut short 
 export function createImport(store, { onOpened = () => {} } = {}) {
   const dialog = document.createElement("dialog");
   dialog.className = "import";
+  dialog.id = "import-page";
   dialog.setAttribute("aria-labelledby", "import-title");
   dialog.innerHTML = `
     <form method="dialog" class="library-head"><h2 id="import-title">Open a page from its code</h2><button class="mini" value="close">Close</button></form>

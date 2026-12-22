@@ -255,7 +255,7 @@ const server = http.createServer((req, res) => {
     const openDialog = async () => {
       await page.locator("#menu-project summary").click();
       await page.locator("#import-code-open").click();
-      assert.equal(await page.locator("dialog.import").isVisible(), true);
+      assert.equal(await page.locator("#import-page").isVisible(), true);
     };
     const read = async (code) => {
       await page.locator("#import-code").fill(code);
@@ -264,22 +264,22 @@ const server = http.createServer((req, res) => {
     // nothing, and something that is not a page
     await openDialog();
     await read("   ");
-    assert.match(await page.locator(".import-error").innerText(), /Paste the page's code first/);
+    assert.match(await page.locator("#import-page .import-error").innerText(), /Paste the page's code first/);
     await read("<p>Not a page</p>");
-    assert.match(await page.locator(".import-error").innerText(), /could not find the page/);
+    assert.match(await page.locator("#import-page .import-error").innerText(), /could not find the page/);
     // a clean Programme page comes back identical, with nothing to decide
     await read(live);
-    assert.match(await page.locator(".import-review").innerText(), /comes back identical/);
-    assert.equal(await page.locator(".import-problem").count(), 0);
-    assert.match(await page.locator(".import-review").innerText(), /replaces the page you are working on/);
+    assert.match(await page.locator("#import-page .import-review").innerText(), /comes back identical/);
+    assert.equal(await page.locator("#import-page .import-problem").count(), 0);
+    assert.match(await page.locator("#import-page .import-review").innerText(), /replaces the page you are working on/);
     await page.getByRole("button", { name: "Open the page" }).click();
-    assert.equal(await page.locator("dialog.import").isVisible(), false);
+    assert.equal(await page.locator("#import-page").isVisible(), false);
     assert.equal(await page.locator(".outline-root > li > .outline-head > .outline-item").count(), 12);
     assert.equal(await page.getByLabel("Page title").inputValue(), "Emerging Leaders");
     // a part that does not fit: the template's version is the starting choice, and the other choices are there
     await openDialog();
     await read(live.replace('class="btn btn--sm"', 'class="btn btn--sm" data-track="yes"'));
-    assert.equal(await page.locator(".import-problem").count(), 1);
+    assert.equal(await page.locator("#import-page .import-problem").count(), 1);
     assert.equal(await page.getByLabel("Use the template's version").isChecked(), true);
     assert.equal(await page.getByLabel("Keep it as it is (Custom code)").isChecked(), false);
     assert.equal(await page.getByLabel("Start this section blank").count(), 1, "a fixed section can be left blank");
@@ -291,8 +291,39 @@ const server = http.createServer((req, res) => {
     // a different template is turned away with a reason
     await openDialog();
     await read(fs.readFileSync(path.join(root, "v4/pages/information.html"), "utf8"));
-    assert.match(await page.locator(".import-error").innerText(), /Only Programme pages/);
+    assert.match(await page.locator("#import-page .import-error").innerText(), /Only Programme pages/);
     await page.keyboard.press("Escape");
+  });
+  await step("a Welsh page can be pasted in: its sentences are paired, and an English edit afterwards is pointed out", async () => {
+    await page.getByRole("button", { name: "Welsh translation" }).click();
+    const row = page.locator(".tr-row", { hasText: "Back to Top" }).first();
+    await row.locator("textarea").fill("Yn ôl i'r brig");
+    await page.getByRole("button", { name: "Get Welsh code" }).click();
+    const cy = await page.locator("dialog.export textarea").first().inputValue();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Import the Welsh page…" }).click();
+    assert.match(await page.locator("#import-welsh").innerText(), /takes the Welsh page to be an accurate translation/);
+    await page.locator("#import-welsh-code").fill("   ");
+    await page.getByRole("button", { name: "Read the Welsh page" }).click();
+    assert.match(await page.locator("#import-welsh .import-error").innerText(), /Paste the Welsh page's code first/);
+    await page.locator("#import-welsh-code").fill(cy);
+    await page.getByRole("button", { name: "Read the Welsh page" }).click();
+    assert.match(await page.locator("#import-welsh .import-review").innerText(), /now have their Welsh from this page/);
+    await page.getByRole("button", { name: "Use this Welsh" }).click();
+    assert.equal(await page.locator("#import-welsh").isVisible(), false);
+    assert.equal(await page.locator(".tr-review").isHidden(), true, "nothing is edited yet, so nothing needs checking");
+    // edit the English, then look again
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
+    await page.getByLabel("Page title").fill("Emerging Leaders and Managers");
+    await page.waitForTimeout(700);
+    await page.getByRole("button", { name: "Welsh translation" }).click();
+    assert.equal(await page.locator(".tr-review").isVisible(), true);
+    assert.match(await page.locator(".tr-review").innerText(), /Welsh to check/);
+    assert.ok((await page.locator(".tr-review ins").count()) >= 1 && (await page.locator(".tr-review del").count()) === 0, "the new words are marked");
+    await page.locator(".tr-review textarea").first().fill("Arweinwyr a Rheolwyr Newydd");
+    await page.getByRole("button", { name: "The Welsh is right for the new English" }).first().click();
+    assert.equal(await page.locator(".tr-review").isHidden(), true);
+    await page.getByRole("button", { name: "Edit", exact: true }).click();
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();

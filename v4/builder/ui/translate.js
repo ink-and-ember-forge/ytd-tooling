@@ -2,6 +2,7 @@
 // copied in from the Welsh translation team's document; nothing here translates anything. The page, with the Welsh swapped in,
 // shows in the preview.
 import { analyse, bySection, setWelsh, setWhole, translationsOf } from "../translate/translate.js";
+import { checkWelsh, confirmWelsh, dismissRemoved, syncBaseline, wordDiff } from "../translate/diff.js";
 import { parseHtml } from "./html.js";
 
 const STATE = { done: "Done", missing: "To do", problem: "Needs checking" };
@@ -26,10 +27,11 @@ function englishWithTags(source) {
   return span;
 }
 
-export function createTranslate(root, store, { onChange }) {
+export function createTranslate(root, store, { onChange, onImportWelsh = () => {} }) {
   let filter = "all";
   let analysis = null;
   let groups = [];
+  let reviewEl = null;
   const rowEls = new Map(); // lower-case English -> { li, area, badge, problem }
   const groupEls = []; // { group, el, count }
 
@@ -69,6 +71,57 @@ export function createTranslate(root, store, { onChange }) {
     analysis.rows.forEach(paintRow);
     paintSummary();
     applyFilter();
+    paintReview();
+  };
+
+  // Welsh to check: sentences whose English was edited after their Welsh was written, with the old English, the new English and the Welsh.
+  const marked = (words, kind) => {
+    const span = h("span", { className: "tr-english", lang: "en" });
+    words.forEach((w, i) => {
+      if (i) span.append(" ");
+      span.append(w.kind === "same" ? w.t : h(kind === "was" ? "del" : "ins", { textContent: w.t }));
+    });
+    return span;
+  };
+  const paintReview = () => {
+    if (!reviewEl) return;
+    const { changed, removed } = checkWelsh(store.page, { parse: parseHtml });
+    reviewEl.replaceChildren();
+    reviewEl.hidden = !changed.length && !removed.length;
+    if (reviewEl.hidden) return;
+    if (changed.length) {
+      reviewEl.append(
+        h("h3", { id: "tr-review-title", textContent: `Welsh to check (${changed.length})` }),
+        h("p", { className: "help", textContent: "The English of these sentences was edited after their Welsh was written. Check each one: if the Welsh is still right, say so; if not, change it first. Edited words are marked." }),
+      );
+      for (const item of changed) {
+        const diff = wordDiff(item.was, item.now);
+        const area = h("textarea", { rows: Math.max(2, Math.min(6, Math.ceil(item.welsh.length / 48))), lang: "cy", value: item.welsh, "aria-label": "Welsh for the new English" });
+        const note = h("p", { className: "tr-problem", role: "alert", hidden: true });
+        const done = h("button", { type: "button", className: "btn-primary", textContent: "The Welsh is right for the new English" });
+        done.addEventListener("click", () => {
+          if (!area.value.trim()) { note.textContent = "Write the Welsh first."; note.hidden = false; return; }
+          store.apply((p) => confirmWelsh(p, item, area.value, { parse: parseHtml }), { source: "translate-split" });
+        });
+        const where = [item.section?.label, item.count > 1 ? `appears ${item.count} times` : null].filter(Boolean).join(" · ");
+        reviewEl.append(h("div", { className: "tr-change" },
+          h("span", { className: "tr-meta", textContent: where }),
+          h("p", { className: "tr-line" }, h("strong", { textContent: "Was: " }), marked(diff.was, "was")),
+          h("p", { className: "tr-line" }, h("strong", { textContent: "Now: " }), marked(diff.now, "now")),
+          h("label", {}, h("span", { className: "tr-meta", textContent: "Welsh written for the old English" }), area),
+          note, done));
+      }
+    }
+    if (removed.length) {
+      const details = h("details", { className: "tr-removed" }, h("summary", { textContent: `English that has gone (${removed.length})` }),
+        h("p", { className: "help", textContent: "The Welsh was written for this English, but it is no longer on the page. Nothing is lost: it stays here until you take it off the list." }));
+      for (const item of removed) {
+        const gone = h("button", { type: "button", className: "mini", textContent: "Take off the list" });
+        gone.addEventListener("click", () => store.apply((p) => dismissRemoved(p, item), { source: "translate-split" }));
+        details.append(h("div", { className: "tr-change" }, h("p", { className: "tr-line", lang: "en", textContent: item.was }), h("p", { className: "tr-line", lang: "cy", textContent: item.welsh }), gone));
+      }
+      reviewEl.append(details);
+    }
   };
 
   const draw = () => {
@@ -97,7 +150,7 @@ export function createTranslate(root, store, { onChange }) {
         const i = n++;
         const area = h("textarea", { id: `tr-${i}`, rows: Math.max(2, Math.min(8, Math.ceil(r.source.length / 48))), lang: "cy", value: r.welsh });
         area.addEventListener("input", () => {
-          store.apply((p) => setWelsh(p, r.source, area.value), { key: `tr-${r.source.toLowerCase()}`, source: "translate" });
+          store.apply((p) => syncBaseline(setWelsh(p, r.source, area.value), { parse: parseHtml }), { key: `tr-${r.source.toLowerCase()}`, source: "translate" });
           refresh();
           onChange();
         });
@@ -128,8 +181,12 @@ export function createTranslate(root, store, { onChange }) {
         h("p", { className: "help", textContent: "Copy each sentence's Welsh from the translation document into its box. Everything a reader or a screen reader meets is listed, grouped by the part of the page it is in. A sentence with no Welsh yet stays in English on the Welsh page." }),
         h("p", { className: "tr-summary", role: "status" }),
         h("progress", { className: "tr-progress", "aria-label": "Sentences translated", max: 1, value: 0 }),
-        h("div", { className: "tr-tools" }, h("label", { htmlFor: "tr-filter", textContent: "Show: " }), filterSelect)),
+        h("div", { className: "tr-tools" }, h("label", { htmlFor: "tr-filter", textContent: "Show: " }), filterSelect,
+          h("button", { type: "button", className: "mini", id: "tr-import", textContent: "Import the Welsh page…", onclick: onImportWelsh }),
+          h("button", { type: "button", className: "mini", id: "tr-uptodate", title: "Take the Welsh as it is to be right for the English as it is. Nothing is pointed out until the English is edited again.", textContent: "Mark all Welsh as up to date", onclick: () => store.apply((p) => syncBaseline(p, { parse: parseHtml }, { all: true }), { source: "translate-split" }) }))),
+      (reviewEl = h("section", { className: "tr-review", "aria-labelledby": "tr-review-title", hidden: true })),
       body);
+    paintReview();
     analysis.rows.forEach(paintRow);
     paintSummary();
     applyFilter();

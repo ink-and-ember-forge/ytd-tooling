@@ -10,6 +10,7 @@ import { createPreview, TYPING_PAUSE } from "./preview.js";
 import { createExport } from "./export.js";
 import { drawPicker } from "./picker.js";
 import { createTranslate } from "./translate.js";
+import { createWelshImport } from "./import-welsh.js";
 import { welshPageHtml } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
@@ -44,7 +45,8 @@ const isTextBox = (el) => el instanceof Element && (el.matches("textarea, [conte
 for (const type of ["keydown", "input"]) document.addEventListener(type, (e) => { if (isTextBox(e.target) && e.target.closest("#form, #translate")) lastKey = performance.now(); }, true);
 const typing = () => performance.now() - lastKey < 500;
 
-const translate = createTranslate($("translate"), store, { onChange: () => preview.schedule(typing() ? TYPING_PAUSE : undefined) });
+const welshImport = createWelshImport(store);
+const translate = createTranslate($("translate"), store, { onImportWelsh: () => welshImport.open(), onChange: () => preview.schedule(typing() ? TYPING_PAUSE : undefined) });
 
 function setMode(next) {
   mode = next;

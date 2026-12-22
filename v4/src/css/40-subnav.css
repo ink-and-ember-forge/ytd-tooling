@@ -43,10 +43,18 @@
   z-index: 10;
 }
 #page-container .subnav--sticky .subnav__list {
-  justify-content: space-between;
+  justify-content: space-evenly; /* every row is spread across the band, so a link left alone after a wrap is centred, not pushed left */
 }
 #page-container .subnav--sticky .subnav__list.standard-container {
   max-width: 860px;
+}
+@media (min-width: 1025px) {
+  /* 860px wide, or as wide as the links need when they are longer (Welsh labels are), so the row stays on one line */
+  #page-container .subnav--sticky .subnav__list.standard-container {
+    width: max-content;
+    min-width: 860px;
+    max-width: 100%;
+  }
 }
 #page-container .subnav--sticky a {
   padding: 0.8rem;
