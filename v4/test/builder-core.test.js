@@ -282,3 +282,13 @@ test("a quote can be a YouTube video: it comes back as a quote, not Custom code,
   assert.equal(q.values.video, "https://youtube.com/embed/8z7ZEk9GPYg?si=abc");
   assert.equal(q.values.role, "Consultant Plastic Surgeon");
 });
+
+test("a button that opens in a new tab has one gap before its icon (the icon's own margin), not a space as well; Font Awesome is 7.0.1 everywhere", () => {
+  const html = BLOCKS.buttons.generateHTML({ align: "", items: [{ label: "Apply", url: "https://x.org", newTab: true, outline: false }] });
+  assert.match(html, /Apply<i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"><\/i>/);
+  assert.doesNotMatch(html, /\s<i /);
+  assert.ok(VENDOR.fontAwesomeCss.url.includes("/7.0.1/"));
+  const tags = assetTags("4", JSON.parse(read("releases.json"))).head;
+  assert.match(tags, /font-awesome\/7\.0\.1\/[^>]*referrerpolicy="no-referrer"/);
+  for (const f of fs.readdirSync(path.join(root, "pages"))) assert.ok(!read(`pages/${f}`).includes("font-awesome/7.0.0"), `${f} still loads 7.0.0`);
+});

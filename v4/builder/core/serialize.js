@@ -127,7 +127,7 @@ export function assetTags(version, releases) {
     css = `<link href="${cdn(`v${version}`)}.css" rel="stylesheet" integrity="${r.css}" crossorigin="anonymous" />`;
     js = `<script src="${cdn(`v${version}`)}.js" integrity="${r.js}" crossorigin="anonymous"></script>`;
   }
-  const lib = (v, tag) => (tag === "link" ? `<link href="${v.url}" rel="stylesheet" integrity="${v.integrity}" crossorigin="anonymous" />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`);
+  const lib = (v, tag) => (tag === "link" ? `<link href="${v.url}" rel="stylesheet" integrity="${v.integrity}" crossorigin="anonymous"${v.referrerpolicy ? ` referrerpolicy="${v.referrerpolicy}"` : ""} />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`);
   return {
     head: [css, lib(VENDOR.bootstrapCss, "link"), lib(VENDOR.fontAwesomeCss, "link")].join("\n"),
     scriptsBefore: lib(VENDOR.bootstrapJs, "script"), // Bootstrap's JS before the page; it must load once only

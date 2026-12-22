@@ -56,7 +56,7 @@ const GLUE = `
 })();`;
 
 const lib = (v, kind) =>
-  kind === "css" ? `<link rel="stylesheet" href="${v.url}" integrity="${v.integrity}" crossorigin="anonymous" />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`;
+  kind === "css" ? `<link rel="stylesheet" href="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"${v.referrerpolicy ? ` referrerpolicy="${v.referrerpolicy}"` : ""} />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`;
 
 export function previewDocument(page, { scroll = 0, selected = "page", bodyHtml = null } = {}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><base href="${baseHref}" /><meta name="viewport" content="width=device-width, initial-scale=1" />

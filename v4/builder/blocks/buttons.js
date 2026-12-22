@@ -1,7 +1,8 @@
 import { esc, newTabAttrs, NEW_TAB_NOTE } from "./util.js";
 import { kidsOf, has } from "../core/dom.js";
 
-const ICON = ' <i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i>';
+// No space before the icon: .button-icon has its own left margin, and a space as well made a double gap.
+const ICON = '<i class="fa-solid fa-up-right-from-square button-icon" aria-hidden="true"></i>';
 
 // A row of buttons. A button that opens a new tab says so to screen readers, and shows the icon.
 export default {
