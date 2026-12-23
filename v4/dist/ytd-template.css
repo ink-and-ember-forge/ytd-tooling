@@ -1408,7 +1408,7 @@ body > main > article.plain-text {
 }
 
 /* Picture cards (cards that explain something and link nowhere). No card goes narrower than 200px: fewer are shown across instead.
-   Three cards go straight from three across to one under another, so none is left alone on a second row; four go two by two. */
+   Three cards may show two and then one; four in a "Three" grid go two by two. */
 #page-container .card-grid:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 1.5rem;
@@ -1422,20 +1422,15 @@ body > main > article.plain-text {
 #page-container .card-grid.card-grid--3:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body):has(> :nth-child(4):last-child) {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(200px, (100% - 1.5rem) / 2)), 1fr));
 }
-#page-container .card-grid.card-grid--3:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body):has(> :nth-child(3):last-child) {
-  display: flex;
-  flex-wrap: wrap;
-}
-#page-container .card-grid.card-grid--3:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body):has(> :nth-child(3):last-child) > .card {
-  flex: 1 1 calc((648px - 100%) * 999); /* 648px: three cards of 200px and the two gaps */
-  min-width: 0;
-}
 #page-container .card-grid:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body) > .card {
   max-width: none;
 }
 /* The picture is at the top of the card, so pictures line up across a row however long the text is. */
 #page-container .card-grid:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body) > .card > .card__icon--plain {
   margin: 0;
+}
+#page-container .card-grid:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body) > .card > .card__icon--plain img {
+  border-radius: 10px;
 }
 
 /* Media beside text: one .media-text for every "picture and words" layout. Parts: __media and __body, in either order in the HTML

@@ -83,7 +83,7 @@ Cards that link nowhere:
 <div class="card-grid card-grid--3"><div class="card card--accent card--tint"><div class="card__icon card__icon--plain"><img src="map.png" alt="" /></div><div class="card__body"><h3>Understand where you are now</h3><ul><li>Your strengths</li></ul></div></div></div>
 ```
 
-`card-grid--3`, `card-grid--2`, or plain `card-grid` for as many as fit. The icon holder and the `h3` are each optional. No card goes narrower than 200px; three cards show three across or one under another.
+`card-grid--3`, `card-grid--2`, or plain `card-grid` for as many as fit. The icon holder and the `h3` are each optional. No card goes narrower than 200px; three cards may show two and then one. Pictures have 10px rounded corners.
 
 ## Behaviour compass
 
