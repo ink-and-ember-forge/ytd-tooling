@@ -2230,7 +2230,7 @@ body > main > article.plain-text {
 }
 #page-container .compass__card {
   border: 3px solid var(--primary-colour);
-  border-radius: 10px;
+  border-radius: 20px;
   padding: 1rem;
   text-align: center;
   /* Nearly solid, so the picture shows faintly through and the text stays easy to read. */
