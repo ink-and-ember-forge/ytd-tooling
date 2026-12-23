@@ -49,8 +49,17 @@
 }
 #page-container .card__title {
   display: block;
-  font-weight: 700;
   margin-bottom: 0.25rem;
+}
+/* Card titles are one size on every kind of card, whatever heading level they are. */
+#page-container .card :is(h2, h3, h4, h5, h6),
+#page-container .compass__card h3,
+#page-container .card__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+#page-container .card__title strong {
+  font-weight: inherit;
 }
 #page-container a.card__title {
   color: var(--primary-colour);
@@ -267,8 +276,6 @@
   padding: 16px;
 }
 #page-container .card--numbered h3 {
-  font-size: 16px;
-  font-weight: 700;
   color: var(--card-text-colour);
   margin: 0;
 }
@@ -321,7 +328,6 @@
   margin-block: 1em;
 }
 #page-container .card--tile .card__title {
-  font-size: 16px;
   color: var(--primary-colour);
   text-decoration: underline;
   transition: 0.2s ease-out;

@@ -50,10 +50,12 @@ body > main > article.plain-text {
 }
 
 #page-container {
-  --heading-1: 1.625rem;
-  --heading-2: 1.375rem;
-  --heading-3: 1.125rem;
-  --numbered-subheading: 20px;
+  /* The heading scale. h1 and h2 are a little smaller on phones (below). No heading is smaller than the 1rem body text. */
+  --heading-1: 1.75rem;
+  --heading-2: 1.5rem;
+  --heading-3: 1.25rem;
+  --heading-4: 1.125rem;
+  --numbered-subheading: 1.25rem;
 
   /* Neutral colours, named for what they are used for (not for the colour), so a change says what it affects.
      They are the same in every theme; the theme colours are --primary-colour and --secondary-colour above. */
@@ -120,21 +122,28 @@ body > main > article.plain-text {
     font-family: monospace;
     font-size: 1em;
   }
+  /* Heading sizes are set here, by level, and nowhere else. Components with their own title size (accordion titles, card titles,
+     "At a glance") are the exceptions. More space above than below keeps a heading with the text it introduces. */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-weight: bold;
+    line-height: 1.3;
+    margin-block: 1.75rem 0.75rem;
+    /* Keeps anchored headings clear of the navbar. */
+    scroll-margin-top: var(--anchor-section-offset, 145px);
   }
-  /* The browser's heading sizes. The template styles the headings it uses further down, and those rules come later, so they win. */
-  h1 { font-size: 2em; }
-  h2 { font-size: 1.5em; }
-  h3 { font-size: 1.17em; }
-  h4 { font-size: 1em; }
-  h5 { font-size: 0.83em; }
-  h6 { font-size: 0.67em; }
+  h1 { font-size: var(--heading-1); font-weight: 700; }
+  h2 { font-size: var(--heading-2); font-weight: 700; }
+  h3 { font-size: var(--heading-3); font-weight: 600; }
+  h4 { font-size: var(--heading-4); font-weight: 600; }
+  h5 { font-size: 1rem; font-weight: 700; }
+  h6 { font-size: 1rem; font-weight: 600; font-style: italic; }
+  :is(.card__body, .compass__card, .icon-tabs__text, .accordion-body) > :is(h2, h3, h4, h5, h6):first-child {
+    margin-top: 0;
+  }
 
   p {
     margin-block: 1em;
@@ -169,17 +178,6 @@ body > main > article.plain-text {
     scroll-margin-top: var(--anchor-section-offset, 145px);
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5 {
-    font-weight: bold;
-    margin-block: 1.5rem;
-    /* Keeps anchored headings clear of the navbar. */
-    scroll-margin-top: var(--anchor-section-offset, 145px);
-  }
-
   a {
     color: var(--primary-colour);
     text-decoration: underline;
@@ -208,15 +206,7 @@ body > main > article.plain-text {
        would widen the whole page. min-width: 0 lets a scrolling box inside it do its job. */
     min-width: 0;
 
-    h2 {
-      font-size: var(--heading-2);
-      font-weight: bold;
-      margin-block: 1.5rem;
-    }
-
     h3 {
-      font-size: var(--heading-3);
-      font-weight: 600;
       color: var(--subheading-colour);
     }
 
@@ -325,10 +315,7 @@ body > main > article.plain-text {
   }
 
   #header-h1 {
-    font-size: var(--heading-1);
     color: var(--primary-colour);
-    line-height: 120%;
-    font-weight: bold;
     margin-block: 1.5rem;
   }
 
@@ -506,8 +493,6 @@ body > main > article.plain-text {
 
     h3 {
       color: var(--primary-colour);
-      font-size: var(--numbered-subheading);
-      font-weight: 600;
     }
 
     @media (max-width: 768px) {
@@ -546,6 +531,7 @@ body > main > article.plain-text {
 
     .accordion-header {
       margin: 0;
+      font-size: 1rem;
     }
 
     .accordion-item {
@@ -557,6 +543,7 @@ body > main > article.plain-text {
       background-color: transparent !important;
       padding: 0.5rem 0 !important;
       box-shadow: none !important;
+      font-size: 1rem;
       font-weight: 600;
 
       .accordion-button-text {
@@ -614,10 +601,8 @@ body > main > article.plain-text {
     }
 
     h5 {
-      font-size: 14px;
       margin: 0.5rem 0 0;
       color: var(--primary-colour);
-      font-weight: 600;
     }
   }
 
@@ -759,6 +744,13 @@ body > main > article.plain-text {
      ============================================================ */
 }
 
+@media (max-width: 768px) {
+  #page-container {
+    --heading-1: 1.625rem;
+    --heading-2: 1.375rem;
+  }
+}
+
 /* Page layout: the content column is always the same width and centred. Text is 568px wide: 600px less 16px of padding each side.
    The contents nav is written after the title and At a glance, so it is read in the order it is seen when the page is narrow. When the screen
    is wide enough (600px column + two 262px margins = 1124px, plus room for a scrollbar) it sits in the left margin. */
@@ -812,9 +804,6 @@ body > main > article.plain-text {
 /* A narrow text column for pages with no sidebar (the programme page): 600px, full width with padding on tablets and phones. */
 #page-container .standard-container.standard-container--narrow {
   max-width: 600px;
-}
-#page-container .standard-container--narrow h2 {
-  font-size: var(--heading-2);
 }
 @media (max-width: 768px) {
   #page-container .standard-container.standard-container--narrow {
@@ -1003,8 +992,17 @@ body > main > article.plain-text {
 }
 #page-container .card__title {
   display: block;
-  font-weight: 700;
   margin-bottom: 0.25rem;
+}
+/* Card titles are one size on every kind of card, whatever heading level they are. */
+#page-container .card :is(h2, h3, h4, h5, h6),
+#page-container .compass__card h3,
+#page-container .card__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+#page-container .card__title strong {
+  font-weight: inherit;
 }
 #page-container a.card__title {
   color: var(--primary-colour);
@@ -1221,8 +1219,6 @@ body > main > article.plain-text {
   padding: 16px;
 }
 #page-container .card--numbered h3 {
-  font-size: 16px;
-  font-weight: 700;
   color: var(--card-text-colour);
   margin: 0;
 }
@@ -1275,7 +1271,6 @@ body > main > article.plain-text {
   margin-block: 1em;
 }
 #page-container .card--tile .card__title {
-  font-size: 16px;
   color: var(--primary-colour);
   text-decoration: underline;
   transition: 0.2s ease-out;
@@ -1524,7 +1519,6 @@ body > main > article.plain-text {
 }
 #page-container .media-text--feature .media-text__body h3 {
   margin-top: 0;
-  font-size: var(--heading-2);
   color: inherit;
 }
 
@@ -1569,8 +1563,6 @@ body > main > article.plain-text {
   padding-inline: 2rem;
 }
 #page-container .media-text--hero h1 {
-  font-size: var(--heading-1);
-  line-height: 120%;
   margin-block: 1.5rem;
 }
 #page-container .media-text--hero .media-text__media {
