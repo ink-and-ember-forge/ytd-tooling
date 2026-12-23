@@ -20,6 +20,8 @@ const DRAW = {
   "accordion-item": (c) => `<rect x="14" y="14" width="172" height="28" rx="3" fill="${PALE}" stroke="${GREY}"/>${bar(22, 24, 70, 6, c)}<path d="M168 25 l5 5 l5 -5" fill="none" stroke="${c}" stroke-width="2"/>` + lines(22, 54, 156, 3) + `<rect x="14" y="80" width="172" height="28" rx="3" fill="#fff" stroke="${GREY}"/>`,
   "resource-cards": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 59}" y="16" width="54" height="92" rx="3" fill="#fff" stroke="${GREY}"/>${picture(18 + i * 59, 20, 46, 34)}${bar(19 + i * 59, 62, 36, 5, c)}${lines(19 + i * 59, 74, 42, 2)}${bar(19 + i * 59, 96, 24, 4, PALE)}`).join(""),
   buttons: (c) => button(14, 40, 64, c) + button(86, 40, 64, c) + `<rect x="14" y="62" width="64" height="12" rx="6" fill="#fff" stroke="${c}"/>`,
+  "action-list": (c) => [0, 1].map((i) => bar(14, 18 + i * 52, 60, 7, c) + lines(14, 32 + i * 52, 96, 2) + button(128, 17 + i * 52, 58, c) + `<rect x="128" y="${33 + i * 52}" width="58" height="12" rx="6" fill="#fff" stroke="${c}"/>`).join("") + line(14, 58, 172),
+  "action-item": (c) => bar(14, 46, 60, 7, c) + lines(14, 60, 96, 2) + button(128, 45, 58, c) + `<rect x="128" y="61" width="58" height="12" rx="6" fill="#fff" stroke="${c}"/>`,
   html: (c) => `<rect x="14" y="14" width="172" height="96" rx="4" fill="#2b2f3a"/>` + `<path d="M34 50 l-10 10 l10 10 M166 50 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + `<path d="M108 42 l-16 36" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
 };
 

@@ -15,6 +15,7 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 | `30-media-text.css` | `.media-text` and the hero facts strip |
 | `40-subnav.css` | `.subnav` |
 | `50-blocks.css` | Key facts, cohorts, pills, filter bar, data list, numbered list, clauses, quotes, info callout, filters |
+| `60-action-list.css` | `.action-list` |
 
 ## Buttons
 
@@ -28,6 +29,10 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 | `.btn--outline` | White with a grey border (second action) |
 | `.btn--ghost` | Small and transparent (show/hide toggles) |
 | `.btn-group` | A centred, wrapping row of 250px buttons. `--start` left-aligns on desktop; `--stack` stacks. Inside `.media-text` it always stacks. |
+
+## Action list
+
+`.action-list` holds `.action-list__item` rows, each a `.action-list__body` (heading and text) and a `.btn-group.btn-group--stack`. Buttons sit to the right of the text; `.action-list--below` puts them under it, side by side. At 600px and below both stack. Rows are spaced and divided by the list. Each button carries the row heading in a `.visually-hidden` span (`: Heading`), before any new-tab notice.
 
 ## Cards
 

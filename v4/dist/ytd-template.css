@@ -2119,3 +2119,65 @@ body > main > article.plain-text {
   display: flex;
   gap: 1rem;
 }
+
+/* Action list: a short set of tasks, each with a heading, a sentence or two and its own buttons.
+     .action-list           buttons to the right of the text on wide screens
+     .action-list--below    buttons under the text, side by side
+   On narrow screens both show heading, text, then buttons at full width. The order in the code is the order seen: nothing is reordered. */
+#page-container .action-list {
+  margin-block: 1.5rem;
+}
+#page-container .action-list__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 1rem 1.5rem;
+  align-items: start;
+  padding-block: 2rem;
+}
+#page-container .action-list__item:first-child {
+  padding-top: 0;
+}
+#page-container .action-list__item:last-child {
+  padding-bottom: 0;
+}
+#page-container .action-list__item + .action-list__item {
+  border-top: 1px solid var(--tile-border-colour);
+}
+#page-container .action-list__body > :first-child {
+  margin-top: 0;
+}
+/* The heading sits close to its own text, so each row reads as one thing. */
+#page-container .action-list__body > :is(h3, h4) {
+  margin-bottom: 0.5rem;
+}
+#page-container .action-list__body > :is(h3, h4) + * {
+  margin-top: 0;
+}
+#page-container .action-list__body > :last-child {
+  margin-bottom: 0;
+}
+#page-container .action-list .action-list__item > .btn-group {
+  margin-top: 0;
+}
+#page-container .action-list .action-list__item > .btn-group .btn {
+  padding-inline: 1rem;
+}
+@media (min-width: 601px) {
+  #page-container .action-list.action-list--below .action-list__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #page-container .action-list.action-list--below .action-list__item > .btn-group {
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+  #page-container .action-list.action-list--below .action-list__item > .btn-group .btn {
+    width: auto;
+    min-width: 200px;
+    padding-inline: 1.5rem;
+  }
+}
+@media (max-width: 600px) {
+  #page-container .action-list__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

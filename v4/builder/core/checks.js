@@ -24,8 +24,8 @@ export function checkPage(page, registry = BLOCKS) {
     const v = node.values;
     const name = registry[node.type].label;
     const here = (m) => add(node.uid, `${name}: ${m}`);
-    if ((node.type === "section" || node.type === "accordion-item") && !String(v.title).trim()) here("it has no heading yet.");
-    if (node.type === "buttons") v.items.forEach((b) => unfinished(b.url) && here(`the button "${b.label || "(no text)"}" has no real web address yet.`));
+    if ((node.type === "section" || node.type === "accordion-item" || node.type === "action-item") && !String(v.title).trim()) here("it has no heading yet.");
+    if (node.type === "buttons" || node.type === "action-item") v.items.forEach((b) => unfinished(b.url) && here(`the button "${b.label || "(no text)"}" has no real web address yet.`));
     if (node.type === "resource-cards") {
       v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || "(no title)"}" has no real web address yet.`));
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
