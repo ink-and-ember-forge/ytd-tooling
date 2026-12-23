@@ -9,11 +9,13 @@ import buttons from "./buttons.js";
 import { actionList, actionItem } from "./action-list.js";
 import navCards from "./nav-cards.js";
 import compass from "./compass.js";
+import video from "./video.js";
+import references from "./references.js";
 import imageText from "./image-text.js";
 import html from "./html.js";
 import { PROGRAMME_BLOCKS } from "./programme.js";
 
 // The order is the order the importer tries blocks in: the most specific first.
-export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, navCards, compass, resourceCards, actionList, actionItem, buttons, imageText, text, html, ...PROGRAMME_BLOCKS];
+export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, navCards, compass, references, video, resourceCards, actionList, actionItem, buttons, imageText, text, html, ...PROGRAMME_BLOCKS];
 export const BLOCKS = Object.fromEntries(BLOCK_LIST.map((b) => [b.id, b]));
 export const LIBRARY = BLOCK_LIST.filter((b) => b.placement === "content");

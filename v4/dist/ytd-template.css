@@ -2268,3 +2268,51 @@ body > main > article.plain-text {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* References: the [1] markers in the text, the box that names the source, and the numbered list they point to. */
+#page-container .references {
+  margin-block: 1.5rem;
+}
+#page-container .ref {
+  line-height: 0;
+  white-space: nowrap;
+}
+#page-container .ref__link::before {
+  content: "[";
+}
+#page-container .ref__link::after {
+  content: "]";
+}
+#page-container .ref__link {
+  padding: 0 0.15em;
+  scroll-margin-top: 6rem;
+}
+#page-container .ref-pop {
+  position: absolute;
+  z-index: 1100;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 16px));
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #222;
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+#page-container .references__list li {
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 6rem;
+}
+#page-container .references__list li:target {
+  background: color-mix(in srgb, var(--primary-colour) 10%, transparent);
+}
+#page-container .references__source::before {
+  content: " (";
+}
+#page-container .references__source::after {
+  content: ")";
+}
+#page-container .references__back {
+  margin-left: 0.75em;
+  font-size: 0.875em;
+}

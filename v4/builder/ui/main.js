@@ -1,6 +1,7 @@
 // Puts the builder together: the template picker, then the workbench (outline, form, preview), with undo, autosave and project files.
 import { createStore, pageFromFile } from "./store.js";
 import { newPage, findNode, updateValues } from "../core/page.js";
+import { numberChanges, renumberPage } from "../core/refs.js";
 import { BLOCKS } from "../blocks/index.js";
 import { renderFields } from "./fields.js";
 import { buildSettings } from "./settings.js";
@@ -115,7 +116,11 @@ function drawForm() {
   const def = BLOCKS[node.type];
   $("form-title").textContent = def.label;
   $("form-desc").textContent = def.description;
-  form.append(renderFields(def.fields, node.values, (values) => store.apply((p) => updateValues(p, node.uid, values), { key: `block-${node.uid}`, source: "form" })));
+  form.append(renderFields(def.fields, node.values, (values) => store.apply((p) => {
+    // Moving or removing a reference moves the [1] markers in the text with it, as one change (so Undo puts both back).
+    const moved = node.type === "references" ? numberChanges(findNode(p, node.uid).node.values.items, values.items) : null;
+    return updateValues(moved ? renumberPage(p, moved) : p, node.uid, values);
+  }, { key: `block-${node.uid}`, source: "form" })));
 }
 
 function paintTheme() {

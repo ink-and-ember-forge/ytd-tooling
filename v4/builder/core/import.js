@@ -8,6 +8,7 @@ import { BLOCKS, BLOCK_LIST } from "../blocks/index.js";
 import { TEXT_TAGS } from "../blocks/text.js";
 import { SHELLS } from "./shells.js";
 import { SCHEMA } from "./page.js";
+import { unlinkReferences } from "./refs.js";
 import { canonicalTidy, canonicalSelfTidy, kidsOf, has, textOf } from "./dom.js";
 import { newContext, renderNode, renderPage } from "./serialize.js";
 
@@ -17,11 +18,12 @@ import { newContext, renderNode, renderPage } from "./serialize.js";
 //     "custom" (keep its code exactly, the default here so that nothing changes unless asked) or "leave" (for one of the fixed
 //     sections of the Programme page: the template's blank section; for anything else: leave it out);
 //   - a part the template has no block for ("unreadable"): "custom" (the default) or "leave" (leave it out).
-export function importPage(container, { parse, registry = BLOCKS, choices = {} } = {}) {
+export function importPage(original, { parse, registry = BLOCKS, choices = {} } = {}) {
   const stats = { blocks: {}, raw: [] };
   const problems = [];
   let accepted = 0; // changes accepted by a choice: a part that holds one is not also a difference of its own
   const fail = (reason) => ({ ok: false, reason });
+  const container = unlinkReferences(original); // read with the markers typed out; compared, at the end, with the page as it was
 
   let layout = "free";
   const ctx = { tocLabels: undefined };
@@ -123,7 +125,7 @@ export function importPage(container, { parse, registry = BLOCKS, choices = {} }
 
 
   const withoutCrumb = () => {
-    const copy = container.cloneNode(true);
+    const copy = original.cloneNode(true);
     copy.querySelector(":scope > #breadcrumb-nav")?.remove();
     return copy;
   };

@@ -163,6 +163,24 @@ const server = http.createServer((req, res) => {
     assert.ok(await page.getByLabel("Compass icon web address").isVisible());
   });
 
+  await step("References: moving one moves the [1] markers; the video block has its fields", async () => {
+    const add = async (name) => {
+      await page.locator(".outline-item", { hasText: "New section" }).click();
+      await page.getByRole("button", { name: /add block/i }).last().click();
+      await page.locator(".library-block", { hasText: name }).first().click();
+    };
+    await add(/^Video/);
+    assert.ok(await page.getByLabel("YouTube video address").isVisible());
+    await add(/^Text/);
+    const editor = page.locator("#form .ql-editor, #form textarea").first();
+    await editor.fill("Kindness helps.[1]");
+    await add(/^References/);
+    await page.getByRole("button", { name: "+ Add reference" }).click();
+    await page.getByLabel("Title").nth(1).fill("Second source");
+    await page.locator("#form").getByRole("button", { name: "Down", exact: true }).first().click();
+    await page.frameLocator(".preview-frame").locator('a.ref__link[href="#ref-2"]').waitFor({ state: "attached" });
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();

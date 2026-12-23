@@ -178,3 +178,10 @@ test("each part of a cohort is its own phrase, so Date: and Location: are transl
   page = setWelsh(setWelsh(page, "Date:", "Dyddiad:"), "4 March 2027", "4 Mawrth 2027");
   assert.match(welshPageHtml(page, { parse }), /<strong>Dyddiad: <\/strong>4 Mawrth 2027<br>/);
 });
+
+test("a reference marker is one tag to the translator, and the words around it survive", () => {
+  const root = parseHTML(`<div id="page-container"><p>It matters.<sup class="ref"><a class="ref__link" href="#ref-1"><span class="visually-hidden">Reference </span>1</a></sup> It does.</p></div>`).document.querySelector("#page-container");
+  const rows = translateRoot(root, (en) => ({ "It matters.<1/>": "Mae o bwys.<1/>", Reference: "Cyfeirnod" })[en]);
+  assert.ok(rows.some((r) => r.source === "It does."));
+  assert.ok(root.innerHTML.includes("Mae o bwys.<sup") && root.innerHTML.includes("Cyfeirnod"));
+});

@@ -21,6 +21,8 @@ How to read it:
 | `Back to Top`                   | Button that scrolls to the top                                              | Yn ôl i'r brig                             |
 | `Back to top`                   | The same button, as read out by screen readers                              | Yn ôl i'r brig                             |
 | `(opens in a new tab)`          | Read out after a link that opens in a new tab                               | (yn agor mewn tab newydd)                    |
+| `Back to text` | Link after a reference, back to where it is mentioned | |
+| `Reference` | Read out before the number of a reference marker | |
 
 ## Programme pages
 

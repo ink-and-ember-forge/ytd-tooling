@@ -8,6 +8,7 @@ import { parseHTML } from "linkedom";
 import { BLOCKS, BLOCK_LIST, LIBRARY } from "../builder/blocks/index.js";
 import { SHELLS } from "../builder/core/shells.js";
 import { newPage, addNode, moveNode, removeNode, duplicateNode, updateValues, canContain, findNode, walk } from "../builder/core/page.js";
+import { numberChanges, renumberPage } from "../builder/core/refs.js";
 import { renderPage, renderNode, newContext, assetTags, pageForPlatform } from "../builder/core/serialize.js";
 import { resolveDrop, outdent, indent } from "../builder/core/drag.js";
 import { importPage } from "../builder/core/import.js";
@@ -664,4 +665,31 @@ test("a card's icon is a picture or a Font Awesome icon, never both", () => {
   const { html } = writeRead(updateValues(p.page, p.uid, { cards }));
   assert.ok(html.includes('<img src="a.png" alt="" />') && !html.includes("fa-heart") && !html.includes("b.png"));
   assert.ok(html.includes('<i class="fa-solid fa-book-open" aria-hidden="true"></i>') && html.includes("fa-solid fa-users"));
+});
+
+test("a typed [1] becomes a link to the reference, and comes back as [1] when the page is read", () => {
+  let page = addNode(newPage("information"), null, "text", { values: { html: '<h3>Why [1]</h3><p>It matters.[2] So does this [1], [1] and [9].</p><p><a href="x">see [1]</a></p>' } }).page;
+  const refs = { title: "A study", url: "https://example.com/a", source: "2020" };
+  page = addNode(page, null, "references", { values: { items: [refs, { title: "B", url: "https://example.com/b", source: "" }] } }).page;
+  const { html } = writeRead(page);
+  assert.equal((html.match(/class="ref__link"/g) ?? []).length, 3);
+  assert.equal((html.match(/id="ref-1-from"/g) ?? []).length, 1);
+  assert.ok(html.includes("<h3>Why [1]</h3>") && html.includes("[9]") && html.includes(">see [1]</a>"));
+  assert.equal((html.match(/class="references__back"/g) ?? []).length, 2);
+});
+
+test("moving or removing a reference moves the markers; editing one does not", () => {
+  const [a, b, c] = ["a", "b", "c"].map((t) => ({ title: t, url: "#", source: "" }));
+  assert.equal(numberChanges([a, b], [{ ...a, title: "a2" }, b]), null);
+  assert.equal(numberChanges([a, b], [a, b, c]), null);
+  assert.deepEqual(numberChanges([a, b, c], [b, a, c]), { 1: 2, 2: 1, 3: 3 });
+  let page = addNode(newPage("information"), null, "text", { values: { html: "<p>x[1] y[2] z[3]</p>" } }).page;
+  page = renumberPage(page, numberChanges([a, b, c], [c, a]));
+  assert.equal(page.children[0].values.html, "<p>x[2] y[?] z[1]</p>");
+});
+
+test("a video on its own is read as a Video block, keeping what the page wrote", () => {
+  const p = addNode(newPage("information"), null, "video", { values: { video: "https://www.youtube.com/embed/abc", title: "Make the pledge" } }).page;
+  const { html } = writeRead(p);
+  assert.ok(html.includes('title="Video: Make the pledge"') && html.includes('<div class="media-text__media"><iframe'));
 });

@@ -17,6 +17,7 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 | `50-blocks.css` | Key facts, cohorts, pills, filter bar, data list, numbered list, clauses, quotes, info callout, filters |
 | `60-action-list.css` | `.action-list` |
 | `70-compass.css` | `.compass` |
+| `80-references.css` | `.ref`, `.ref__link`, `.ref-pop`, `.references` |
 
 ## Buttons
 
@@ -34,6 +35,12 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 ## Action list
 
 `.action-list` holds `.action-list__item` rows, each a `.action-list__body` (heading and text) and a `.btn-group.btn-group--stack`. Buttons sit to the right of the text; `.action-list--below` puts them under it, side by side. At 600px and below both stack. Rows are spaced and divided by the list. Each button carries the row heading in a `.visually-hidden` span (`: Heading`), before any new-tab notice.
+
+## References and video
+
+A marker is `<sup class="ref"><a class="ref__link" href="#ref-1" id="ref-1-from">`; the first marker for a number has the `id`. The list is `.references > ol.references__list > li#ref-1`, each with its link, an optional `.references__source` and, when cited, a `.references__back` link. `70-references.js` shows the title in `.ref-pop` on hover and keyboard focus. In the builder, authors type `[1]`.
+
+A video on its own is `.media-text__media > iframe`, with a `title` starting "Video: ".
 
 ## Behaviour compass
 
@@ -118,6 +125,7 @@ Parts: `__media` (wraps an image so a badge can sit on it), `__img` (`--banner` 
 | Module | What it does | Markup it needs |
 |---|---|---|
 | `10-page-offset.js` | Sets `--thinqi-navbar-height` and `--anchor-section-offset` on load and resize. | The platform header: `[data-cms-block='site-chrome']` (an empty placeholder the platform fills in after the page loads; its own height, or its fixed/sticky children, measured again when it is drawn), then `div.app-chrome` or `.public-site-header`; optional `.subnav--sticky`. The page container has no top margin: the platform header takes its own space. |
+| `70-references.js` | The title box on reference markers; Escape closes it. | `a.ref__link` |
 | `20-tooltips-back-to-top.js` | Bootstrap tooltips (if Bootstrap is loaded); back to top. | `[data-bs-toggle="tooltip"]`, `.back-to-top` |
 | `30-icon-accordion.js` | One icon-toggle panel open at a time. Globals `openAccordion` and `openAccordionKey`. | `.data-icon-trigger`, `.content-display` |
 | `40-info-callout.js` | Opens and closes info callouts (click, click outside, Escape). | `.info-toggle[aria-controls]` |
