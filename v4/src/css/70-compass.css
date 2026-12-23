@@ -28,6 +28,7 @@
   border: 3px solid var(--primary-colour);
   border-radius: 10px;
   padding: 1rem;
+  text-align: center;
   /* Nearly solid, so the picture shows faintly through and the text stays easy to read. */
   background-color: color-mix(in srgb, var(--page-background) 93%, transparent);
 }
