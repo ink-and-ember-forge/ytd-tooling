@@ -3,7 +3,7 @@ import { BLOCK_LIST } from "../blocks/index.js";
 import { canContain } from "../core/page.js";
 import { blockThumbnail } from "./block-thumbnail.js";
 
-const GROUP_ORDER = ["Structure", "Text", "Links", "Interactive", "Advanced"];
+const GROUP_ORDER = ["Structure", "Text", "Content", "Links", "Interactive", "Advanced"];
 
 export function createLibrary() {
   const dialog = document.createElement("dialog");

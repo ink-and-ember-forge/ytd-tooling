@@ -75,6 +75,16 @@ A marker is `<sup class="ref"><a class="ref__link" href="#ref-1" id="ref-1-from"
 
 A video on its own is `.media-text__media > iframe`, with a `title` starting "Video: ".
 
+## Picture cards
+
+Cards that link nowhere:
+
+```html
+<div class="card-grid card-grid--3"><div class="card card--accent card--tint"><div class="card__icon card__icon--plain"><img src="map.png" alt="" /></div><div class="card__body"><h3>Understand where you are now</h3><ul><li>Your strengths</li></ul></div></div></div>
+```
+
+`card-grid--3`, `card-grid--2`, or plain `card-grid` for as many as fit. The icon holder and the `h3` are each optional. No card goes narrower than 200px; three cards show three across or one under another.
+
 ## Behaviour compass
 
 `.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two, with the picture behind their left side; at 600px and below the picture sits above one column. The colours are `--compass-*` and do not change with the theme.

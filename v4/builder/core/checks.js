@@ -37,6 +37,10 @@ export function checkPage(page, registry = BLOCKS) {
       v.tabs.forEach((t, i) => !String(t.iconType === "fa" ? t.faIcon : t.icon).trim() && here(`tab ${i + 1} has no icon yet.`));
       if (v.tabs.some((t) => /\[Write[^\]]*\]/.test(t.body))) here("a tab still has the instructions in square brackets. Replace them with your text.");
     }
+    if (node.type === "info-cards") {
+      v.cards.forEach((c, i) => !String(c.heading).trim() && !String(c.body).replace(/<[^>]*>/g, "").trim() && here(`card ${i + 1} has no heading or text yet.`));
+      if (v.cards.some((c) => /\[Write[^\]]*\]/.test(c.body))) here("a card still has the instructions in square brackets. Replace them with your text.");
+    }
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
     if (node.type === "compass") {
       if (!String(v.icon).trim()) here("the compass icon has no web address yet.");
