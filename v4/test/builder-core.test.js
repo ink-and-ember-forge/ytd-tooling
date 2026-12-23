@@ -11,6 +11,7 @@ import { newPage, addNode, moveNode, removeNode, duplicateNode, updateValues, ca
 import { renderPage, renderNode, newContext, assetTags, pageForPlatform } from "../builder/core/serialize.js";
 import { resolveDrop, outdent, indent } from "../builder/core/drag.js";
 import { importPage } from "../builder/core/import.js";
+import { importWelsh } from "../builder/translate/diff.js";
 import { canonical, canonicalSelf } from "../builder/core/dom.js";
 import { VENDOR } from "../builder/core/vendor.js";
 import { contractFor } from "../scripts/lib/contract.mjs";
@@ -546,4 +547,21 @@ test("something the template has no block for is kept as code or left out", () =
   const left = importPage(withAside(), { parse, choices: { p1: "leave" } });
   assert.ok(!renderPage(left.page).includes("A note."));
   assert.equal(importPage(containerOf("programme.html"), { parse }).problems.length, 0, "a clean page lists nothing");
+});
+
+// Narrow screens show the column in the order it is written, so the order in the code is the order people see and hear (WCAG 1.3.2, 2.4.3).
+test("the contents list is written after the title and At a glance, and before the body", () => {
+  const { page } = imp("information.html");
+  const column = parse(renderPage(page)).querySelector(".content-column");
+  assert.deepEqual([...column.children].map((e) => e.id || e.className), ["header-h1", "at-a-glance", "table-of-contents", "content-body"]);
+});
+
+test("a Welsh page with the contents list still before the column pairs with the English page", () => {
+  const { page } = imp("information.html");
+  const html = renderPage(page);
+  const nav = html.match(/<nav id="table-of-contents".*?<\/nav>\n/s)[0];
+  const old = html.replace(nav, "").replace('<div class="content-column">', `${nav}<div class="content-column">`);
+  const welsh = parse(old.replace(/>([A-Z][^<>]{2,})</g, ">Cy $1<")).querySelector("#page-container");
+  const { report } = importWelsh(page, welsh, { parse });
+  assert.deepEqual([report.noWelsh, report.noEnglish], [[], []]);
 });

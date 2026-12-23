@@ -147,9 +147,10 @@ export function importPage(container, { parse, registry = BLOCKS, choices = {} }
   if (stray) return fail(`It has something the shell doesn't expect: <${stray.tagName.toLowerCase()}${stray.className ? ` class="${stray.className}"` : ""}>.`);
 
   const gridKids = kidsOf(gridEl);
-  const tocEl = gridKids.find((e) => e.id === "table-of-contents");
   const column = gridKids.find((e) => has(e, "content-column"));
   if (!column) return fail("It has no content column.");
+  // In the column now; a page made before that has it beside the column. Both are read, and both are written back in the new order.
+  const tocEl = [...kidsOf(column), ...gridKids].find((e) => e.id === "table-of-contents");
   const h1 = column.querySelector("#header-h1");
   const glanceEl = kidsOf(column).find((e) => e.id === "at-a-glance");
   const body = kidsOf(column).find((e) => has(e, "content-body"));

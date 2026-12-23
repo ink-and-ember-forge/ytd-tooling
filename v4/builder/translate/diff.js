@@ -261,6 +261,18 @@ const snippet = (s) => {
   return text.length > 70 ? `${text.slice(0, 70)}…` : text;
 };
 
+// The sentences are paired in the order they are written. A Welsh page made when the contents list came before the title is read as
+// if it came after At a glance, as the English page now has it. The page given in is not changed.
+function inPageOrder(container) {
+  const old = container.querySelector(".main-grid > #table-of-contents");
+  if (!old) return container;
+  const copy = container.cloneNode(true);
+  const nav = copy.querySelector(".main-grid > #table-of-contents");
+  const body = copy.querySelector(".content-column > .content-body");
+  if (body) body.parentNode.insertBefore(nav, body);
+  return copy;
+}
+
 // Reads a Welsh page against the English page being edited. Returns { page, report } with the Welsh in the page, or { error }.
 //   report: { paired, kept (the pieces that were kept whole), same (as English), clashes, differs (from agreed wording), noWelsh, noEnglish }
 export function importWelsh(page, welshContainer, opts) {
@@ -268,7 +280,7 @@ export function importWelsh(page, welshContainer, opts) {
   const english = opts.parse(renderPage(page, registry, { mark: true })).querySelector("#page-container");
   const whole = { ...translationsOf(page).whole };
   const eUnits = scan(english, { whole });
-  const wUnits = scan(welshContainer, {});
+  const wUnits = scan(inPageOrder(welshContainer), {});
   const pairs = lineUp(eUnits.map(signature), wUnits.map(signature));
   const pairedE = new Set(pairs.map(([i]) => i));
   const pairedW = new Set(pairs.map(([, j]) => j));
