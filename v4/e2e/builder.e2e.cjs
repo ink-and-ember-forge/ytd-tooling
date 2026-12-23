@@ -131,6 +131,21 @@ const server = http.createServer((req, res) => {
     const withVideo = await code();
     assert.match(withVideo, /<div class="image-text-section"><iframe [^>]*src="https:\/\/www\.youtube\.com\/embed\/abc123XYZ_-"[^>]*title="Welcome to the programme"/);
   });
+  await step("an Action list can be added, given rows, switched to buttons under the text, and exported", async () => {
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Action list/ }).first().click();
+    await page.getByLabel("Buttons on wide screens").selectOption("below");
+    await page.locator(".outline-item", { hasText: "First task" }).click();
+    await page.getByLabel("Heading", { exact: true }).fill("Assess yourself");
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
+    await page.keyboard.press("Escape");
+    assert.match(code, /<div class="action-list action-list--below">/);
+    assert.match(code, /<h3>Assess yourself<\/h3>/);
+    assert.match(code, />Start<span class="visually-hidden">: Assess yourself<\/span><\/a>/);
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();

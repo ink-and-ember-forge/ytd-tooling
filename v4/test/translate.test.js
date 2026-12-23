@@ -151,3 +151,17 @@ test("the terms list has no duplicates, ignoring capitals", () => {
     seen.add(key);
   }
 });
+
+test("in an action list, each button is its own phrase and the hidden heading shares the heading's Welsh", () => {
+  let page = newPage("information");
+  page = addNode(page, null, "action-list").page;
+  const { rows } = analyse(page, { parse });
+  const sources = rows.map((r) => r.source);
+  assert.ok(sources.includes("Start") && sources.includes("Read the guide"));
+  assert.equal(sources.filter((s) => /First task/.test(s)).length, 1);
+  assert.ok(!sources.some((s) => /<\d+>Start/.test(s)));
+
+  page = setWelsh(page, "First task", "Tasg gyntaf");
+  page = setWelsh(page, "Start", "Dechrau");
+  assert.match(welshPageHtml(page, { parse }), /Dechrau<span class="visually-hidden">: Tasg gyntaf<\/span>/);
+});

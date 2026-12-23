@@ -335,3 +335,8 @@
     padding-right: 0;
   }
 }
+
+/* Two pictures beside text, one after the other, would otherwise touch. */
+#page-container .media-text + .media-text {
+  margin-top: 2.5rem;
+}

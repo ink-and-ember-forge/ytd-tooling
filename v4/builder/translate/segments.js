@@ -145,7 +145,11 @@ export function scan(root, { whole = {} } = {}) {
   };
   const hiddenUnit = (el) => {
     const raw = collapse(el.textContent);
-    if (hasWords(raw)) units.push({ type: "hidden", section: place(), el, kind: phraseKind(el)[0], context: phraseKind(el)[1], source: raw.trim(), lead: /^\s/.test(raw), trail: /\s$/.test(raw) });
+    if (!hasWords(raw)) return;
+    // A leading ": " joins the phrase to the words before it (a button and its row's heading). It is not part of the phrase, so the
+    // same words elsewhere share one Welsh.
+    const join = /^\s*:\s+/.exec(raw)?.[0] ?? "";
+    units.push({ type: "hidden", section: place(), el, kind: phraseKind(el)[0], context: phraseKind(el)[1], source: raw.slice(join.length).trim(), join, lead: !join && /^\s/.test(raw), trail: /\s$/.test(raw) });
   };
 
   const visit = (el) => {
@@ -165,10 +169,14 @@ export function scan(root, { whole = {} } = {}) {
         run.nodes.push(child);
       } else if (child.nodeType === 1) {
         if (SKIP.has(tag(child))) continue;
+        // Each button in a group is a phrase of its own, not one sentence with its neighbours.
+        const button = tag(child) === "a" && child.classList.contains("btn") && el.classList.contains("btn-group");
+        if (button) flush();
         if (inlineTree(child)) {
           if (!run) { run = { type: "run", nodes: [], section: place() }; units.push(run); }
           run.nodes.push(child);
           within(child);
+          if (button) flush();
         } else {
           flush();
           visit(child);
@@ -293,7 +301,7 @@ export function translateRoot(root, lookup, { whole = {}, lang = "cy" } = {}) {
     rows.push({ unit: u, row });
     if (!welsh) continue;
     if (u.type === "attr") u.el.setAttribute(u.name, welsh);
-    else u.el.textContent = `${u.lead ? " " : ""}${welsh}${u.trail ? " " : ""}`;
+    else u.el.textContent = `${u.join}${u.lead ? " " : ""}${welsh}${u.trail ? " " : ""}`;
   }
 
   for (const u of units.filter((x) => x.type === "run")) {

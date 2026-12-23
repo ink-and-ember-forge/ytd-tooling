@@ -89,9 +89,10 @@ test("every block has what the builder needs", () => {
 test("a block only writes classes the release defines (or Bootstrap and Font Awesome do)", () => {
   const have = new Set(contractFor(root).classes);
   const outside = (c) => /^fa-/.test(c) || ["collapse", "accordion-collapse", "visually-hidden"].includes(c);
-  const ctx = { ...newContext(), accordion: { id: "a", level: "h3", slugs: new Set() } };
+  const ctx = { ...newContext(), accordion: { id: "a", level: "h3", slugs: new Set() }, actionList: { level: "h3" } };
   for (const d of BLOCK_LIST) {
     const v = d.defaults();
+    if (d.id === "action-item") v.items = [{ label: "x", url: "https://example.org", newTab: true, outline: true }];
     if (d.id === "resource-cards") v.cards = [{ title: "t", url: "u", newTab: true, image: "i", kind: "k", fileSize: "PDF, 1KB", detail: "d", keywords: "" }];
     if (d.id === "image-text") v.video = "https://www.youtube.com/watch?v=abc123XYZ_-";
     if (d.id === "buttons") v.items = [{ label: "x", url: "https://example.org", newTab: true, outline: true }];
@@ -564,4 +565,35 @@ test("a Welsh page with the contents list still before the column pairs with the
   const welsh = parse(old.replace(/>([A-Z][^<>]{2,})</g, ">Cy $1<")).querySelector("#page-container");
   const { report } = importWelsh(page, welsh, { parse });
   assert.deepEqual([report.noWelsh, report.noEnglish], [[], []]);
+});
+
+// ---- Action list ------------------------------------------------------------------------------------------------------
+
+function withActionList(layout = "", level = "h3") {
+  let p = newPage("information");
+  p = { ...p, meta: { ...p.meta, title: "Tools" } };
+  const list = addNode(p, null, "action-list", { values: { layout, level } });
+  return { page: list.page, uid: list.uid };
+}
+
+test("an action list starts with two rows, and each button carries its row heading for screen readers", () => {
+  let { page } = withActionList();
+  const rows = page.children[0].children;
+  assert.equal(rows.length, 2);
+  page = updateValues(page, rows[0].uid, { title: "Assess yourself", items: [{ label: "Watch the video", url: "https://example.org", newTab: true, outline: false }] });
+  const html = renderPage(page);
+  assert.match(html, />Watch the video<span class="visually-hidden">: Assess yourself<\/span><span class="visually-hidden"> \(opens in a new tab\)<\/span><i /);
+  assert.doesNotMatch(html, /<a[^>]*aria-label/);
+});
+
+test("an action list is read back as it was written, in both layouts and heading levels", () => {
+  for (const [layout, level] of [["", "h3"], ["below", "h4"]]) {
+    const html = renderPage(withActionList(layout, level).page);
+    const r = importPage(parse(html).querySelector("#page-container"), { parse });
+    assert.equal(r.same, true);
+    assert.deepEqual(r.raw, []);
+    assert.deepEqual(r.page.children[0].values, { layout, level });
+    assert.equal(r.page.children[0].children[0].values.items[0].label, "Start");
+    assert.equal(renderPage(r.page), html);
+  }
 });
