@@ -89,7 +89,6 @@
 }
 #page-container .media-text--feature .media-text__body h3 {
   margin-top: 0;
-  font-size: var(--heading-2);
   color: inherit;
 }
 
@@ -134,8 +133,6 @@
   padding-inline: 2rem;
 }
 #page-container .media-text--hero h1 {
-  font-size: var(--heading-1);
-  line-height: 120%;
   margin-block: 1.5rem;
 }
 #page-container .media-text--hero .media-text__media {

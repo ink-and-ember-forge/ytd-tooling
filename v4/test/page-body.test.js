@@ -23,7 +23,7 @@ test("the platform's `font: inherit` reset is undone inside the page: bold, ital
   assert.match(inPage, /strong,\s*b\s*\{\s*font-weight: bolder/);
   assert.match(inPage, /em,\s*cite,[^{]*\{\s*font-style: italic/);
   assert.match(inPage, /sub,\s*sup,\s*small\s*\{\s*font-size: smaller/);
-  assert.match(inPage, /h3 \{ font-size: 1\.17em; \}/);
+  assert.match(inPage, /h3 \{ font-size: var\(--heading-3\);/);
 });
 
 test("the Programme links bar stays on one line when its labels are longer (Welsh), and a row left over after a wrap is centred", () => {

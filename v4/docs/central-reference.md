@@ -75,6 +75,10 @@ A marker is `<sup class="ref"><a class="ref__link" href="#ref-1" id="ref-1-from"
 
 A video on its own is `.media-text__media > iframe`, with a `title` starting "Video: ".
 
+## Headings
+
+Sizes are set by level, once, in `00-base.css`: h1 28px (26px on phones), h2 24px (22px), h3 20px, h4 18px, h5 and h6 16px (h6 italic). Do not set a heading size in a block's CSS. The exceptions are components: accordion titles 16px, card titles 18px, and the "At a glance" and contents box headings.
+
 ## Picture cards
 
 Cards that link nowhere:
