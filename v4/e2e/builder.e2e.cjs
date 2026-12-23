@@ -208,6 +208,14 @@ const server = http.createServer((req, res) => {
     await page.frameLocator(".preview-frame").locator(".icon-tabs__tab").first().waitFor({ state: "attached" });
   });
 
+  await step("Picture cards can be added and show in the preview", async () => {
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Picture cards/ }).first().click();
+    assert.ok(await page.getByRole("button", { name: "+ Add card" }).isVisible());
+    await page.frameLocator(".preview-frame").locator(".card-grid .card__body").first().waitFor({ state: "attached" });
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();

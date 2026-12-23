@@ -729,3 +729,18 @@ test("the code in the central reference for tables, quotes and icon tabs is read
     assert.equal(r.page.children[0].type, type);
   }
 });
+
+test("picture cards from a converted page are read as a block, with a card that has no heading or no picture", () => {
+  const r = hubImport(`<div class="card-grid card-grid--3"><div class="card card--accent card--tint"><div class="card__icon card__icon--plain"><img src="map.png" alt="" /></div><div class="card__body"><h3>Understand where you are now</h3><ul><li>One</li></ul></div></div><div class="card card--accent card--tint"><div class="card__body"><p>No picture, no heading, <a href="x">a link</a>.</p></div></div></div>`);
+  assert.deepEqual(r.raw, []);
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.page.children[0].type, "info-cards");
+  assert.equal(r.page.children[0].values.cards[1].heading, "");
+});
+
+test("picture cards and navigation cards are not taken for each other", () => {
+  for (const type of ["info-cards", "nav-cards", "resource-cards"]) {
+    const { page } = writeRead(addNode(newPage("hub-home"), null, type).page);
+    assert.equal(page.children[0].type, type);
+  }
+});
