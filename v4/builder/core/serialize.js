@@ -106,10 +106,10 @@ export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
     shell.top === "banner" && page.banner ? banner(page.banner) : "",
     shell.subnav && page.subnav ? subnav(page.subnav) : "",
     `<div class="${grid}">`,
-    withToc ? toc(ctx.toc) : "",
     '<div class="content-column">',
     `<h1 id="header-h1">${esc(meta.title)}</h1>`,
     shell.glance && page.atAGlance ? glance(page.atAGlance) : "",
+    withToc ? toc(ctx.toc) : "", // after the title and At a glance: the order it is read in (the CSS moves it left on wide screens)
     '<div class="content-body">',
     content,
     `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(meta.updated)}</span>.</p>`,

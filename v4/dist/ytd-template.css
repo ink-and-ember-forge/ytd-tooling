@@ -325,10 +325,6 @@ body > main > article.plain-text {
     line-height: 120%;
     font-weight: bold;
     margin-block: 1.5rem;
-
-    @media (max-width: 768px) {
-      order: 1;
-    }
   }
 
   .main-grid {
@@ -347,11 +343,6 @@ body > main > article.plain-text {
   .content-body {
     margin-top: 1rem;
     min-width: 0; /* see .content-column: on phones this is the grid item */
-
-    /* The order belongs on .content-body, the grid item on mobile. */
-    @media (max-width: 768px) {
-      order: 4;
-    }
   }
 
   #table-of-contents {
@@ -359,7 +350,6 @@ body > main > article.plain-text {
     top: 110px;
 
     @media (max-width: 768px) {
-      order: 3;
       padding-top: 0;
       position: relative;
       top: 0;
@@ -455,10 +445,6 @@ body > main > article.plain-text {
     border-bottom: 4px solid var(--primary-colour);
     border-radius: 20px 20px 0 0;
     padding: 20px;
-
-    @media (max-width: 768px) {
-      order: 2;
-    }
 
     #at-a-glance-heading {
       margin-block: 0 10px;
@@ -753,8 +739,8 @@ body > main > article.plain-text {
 }
 
 /* Page layout: the content column is always the same width and centred. Text is 568px wide: 600px less 16px of padding each side.
-   A contents nav sits in the left margin when the screen is wide enough (600px column + two 262px margins = 1124px, plus room for a scrollbar),
-   otherwise it stacks above the content. */
+   The contents nav is written after the title and At a glance, so it is read in the order it is seen when the page is narrow. When the screen
+   is wide enough (600px column + two 262px margins = 1124px, plus room for a scrollbar) it sits in the left margin. */
 #page-container .main-grid {
   display: block;
   max-width: 600px;
@@ -772,7 +758,29 @@ body > main > article.plain-text {
   top: auto;
 }
 @media (min-width: 1140px) {
-  #page-container .main-grid #table-of-contents {
+  /* The column widens into the left margin and becomes a grid: the contents on the left, everything else where it already was. */
+  #page-container .main-grid .content-column:has(> #table-of-contents) {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 32px;
+    margin-left: -262px;
+
+    > #header-h1 { grid-area: 1 / 2; }
+    > #at-a-glance { grid-area: 2 / 2; }
+    > .content-body { grid-area: 3 / 2; }
+    > #table-of-contents {
+      grid-area: 1 / 1 / 4 / 2;
+      align-self: start;
+      margin: 1.5rem 0 0; /* level with the title, which has the same margin */
+      position: sticky;
+      top: 110px;
+    }
+    /* With no At a glance, the body follows the title. Margins do not merge in a grid, so drop the body's to keep one gap, not two. */
+    > #header-h1 + #table-of-contents + .content-body { margin-top: 0; }
+  }
+  /* The older page structure, with the contents before the column. Pages made before the change still use it. */
+  #page-container .main-grid > #table-of-contents {
     float: left;
     width: 230px;
     margin: 0 0 0 -262px;

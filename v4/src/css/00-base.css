@@ -323,10 +323,6 @@ body > main > article.plain-text {
     line-height: 120%;
     font-weight: bold;
     margin-block: 1.5rem;
-
-    @media (max-width: 768px) {
-      order: 1;
-    }
   }
 
   .main-grid {
@@ -345,11 +341,6 @@ body > main > article.plain-text {
   .content-body {
     margin-top: 1rem;
     min-width: 0; /* see .content-column: on phones this is the grid item */
-
-    /* The order belongs on .content-body, the grid item on mobile. */
-    @media (max-width: 768px) {
-      order: 4;
-    }
   }
 
   #table-of-contents {
@@ -357,7 +348,6 @@ body > main > article.plain-text {
     top: 110px;
 
     @media (max-width: 768px) {
-      order: 3;
       padding-top: 0;
       position: relative;
       top: 0;
@@ -453,10 +443,6 @@ body > main > article.plain-text {
     border-bottom: 4px solid var(--primary-colour);
     border-radius: 20px 20px 0 0;
     padding: 20px;
-
-    @media (max-width: 768px) {
-      order: 2;
-    }
 
     #at-a-glance-heading {
       margin-block: 0 10px;
