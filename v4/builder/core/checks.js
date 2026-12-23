@@ -1,6 +1,7 @@
 // "Before you publish": things a page still needs. Never blocks anything; the builder lists them. Written for editors, so plain words.
 import { BLOCKS } from "../blocks/index.js";
 import { walk } from "./page.js";
+import { mapWords, MARKER } from "./refs.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
 
@@ -45,5 +46,27 @@ export function checkPage(page, registry = BLOCKS) {
     for (const key of applyStatus && applyStatus !== "open" ? ["html"] : ["body", "html"]) if (typeof v[key] === "string" && /\[(Write|Say|List|Describe)[^\]]*\]/.test(v[key])) here("it still has the instructions in square brackets. Replace them with your text.");
     if (typeof v.html === "string" && /href="#placeholder"/.test(v.html)) here("a link in the text still says #placeholder.");
   }
+  checkReferences(page, add, registry);
   return out;
+}
+
+function checkReferences(page, add, registry) {
+  const all = [...walk(page.children)];
+  const lists = all.filter(([n]) => n.type === "references");
+  const count = lists[0]?.[0].values.items.length ?? 0;
+  lists.slice(1).forEach(([n]) => add(n.uid, "References: a page can have only one list. Markers point to the first one."));
+  lists.forEach(([n, parent]) => {
+    if (parent?.type === "accordion-item") add(n.uid, "References: the list is inside a panel that starts closed, so a marker can't jump to it. Move it outside.");
+    n.values.items.forEach((r, i) => {
+      if (!String(r.title).trim()) add(n.uid, `References: reference ${i + 1} has no title yet.`);
+      if (unfinished(r.url)) add(n.uid, `References: reference ${i + 1} has no real web address yet.`);
+    });
+  });
+  for (const [node] of all) {
+    if (node.type === "references") continue;
+    const found = new Set();
+    const read = (v) => (typeof v === "string" ? mapWords(v, (w) => (w.replace(MARKER, (m, n) => (lists.length && (Number(n) > count || Number(n) < 1) && found.add(m), m)), lists.length && w.includes("[?]") && found.add("[?]"), w)) : v && typeof v === "object" && Object.values(v).forEach(read));
+    read(node.values);
+    if (found.size) add(node.uid, `${registry[node.type].label}: ${[...found].join(" ")} does not point to any reference.`);
+  }
 }

@@ -3,6 +3,7 @@ import { BLOCKS } from "../blocks/index.js";
 import { createIds } from "./ids.js";
 import { esc, newTabAttrs, NEW_TAB_TAIL } from "../blocks/util.js";
 import { VENDOR, REPO } from "./vendor.js";
+import { linkReferences } from "./refs.js";
 
 // Writes one block and everything inside it. A block may `resolve` first (claim its ids, list itself for the contents), then
 // offer a `scope` to its children (an accordion tells its items its name), then write itself around their output.
@@ -95,6 +96,20 @@ function renderProgramme(page, registry, mark) {
 
 // Just the page: <div id="page-container"> ... </div>.
 export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
+  return linkReferences(writePage(page, registry, mark), referenceCount(page.children));
+}
+
+// How many references the page's first References block holds: [n] is a marker only up to this number.
+function referenceCount(nodes) {
+  for (const n of nodes) {
+    if (n.type === "references") return n.values.items.length;
+    const inside = referenceCount(n.children);
+    if (inside !== null && inside > 0) return inside;
+  }
+  return 0;
+}
+
+function writePage(page, registry, mark) {
   if (page.shell.fixed) return renderProgramme(page, registry, mark);
   const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list

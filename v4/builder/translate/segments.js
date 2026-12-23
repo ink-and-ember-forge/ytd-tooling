@@ -40,7 +40,9 @@ const phraseKind = (el) => {
 const isHidden = (el) => !!phraseKind(el);
 // A decorative icon (an empty <i>): not for translators.
 const isIcon = (el) => tag(el) === "i" && el.childNodes.length === 0;
-const atomic = (el) => isHidden(el) || ["img", "br", "wbr"].includes(tag(el)) || (INLINE.has(tag(el)) && el.childNodes.length === 0);
+// A reference marker is one thing to a translator, like a picture: <1/>.
+const isMarker = (el) => tag(el) === "sup" && el.classList.contains("ref");
+const atomic = (el) => isMarker(el) || isHidden(el) || ["img", "br", "wbr"].includes(tag(el)) || (INLINE.has(tag(el)) && el.childNodes.length === 0);
 // An inline element only stays inside a sentence if everything inside it is text or inline too. A card is a link that holds a heading,
 // so it is not inline: it is walked like any other block.
 const inlineTree = (el) => INLINE.has(tag(el)) && (atomic(el) || [...el.childNodes].every((c) => c.nodeType === 3 || c.nodeType === 8 || (c.nodeType === 1 && inlineTree(c))));
@@ -54,7 +56,7 @@ export function sentences(source) {
   const out = [];
   let depth = 0;
   let start = 0;
-  const re = /<(\/?)(\d+)(\/?)>|([.!?]+)(["')\u201d\u2019]*)(?=\s)/g;
+  const re = /<(\/?)(\d+)(\/?)>|([.!?]+)((?:["')\u201d\u2019]|<\d+\/>)*)(?=\s)/g;
   let m;
   while ((m = re.exec(source))) {
     if (m[2]) {
