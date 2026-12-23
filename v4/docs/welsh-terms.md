@@ -22,6 +22,9 @@ How to read it:
 | `Back to top`                   | The same button, as read out by screen readers                              | Yn ôl i'r brig                             |
 | `(opens in a new tab)`          | Read out after a link that opens in a new tab                               | (yn agor mewn tab newydd)                    |
 | `Back to text` | Link after a reference, back to where it is mentioned | |
+| `Table` | Read out as the name of a table that has no title | |
+| `Yes` | In a table cell | |
+| `No` | In a table cell | |
 | `Reference` | Read out before the number of a reference marker | |
 
 ## Programme pages

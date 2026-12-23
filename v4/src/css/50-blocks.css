@@ -178,6 +178,13 @@
 }
 
 
+/* Quotes side by side: as many columns as fit, one on a phone. */
+#page-container .quotes--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1.5rem;
+}
+
 /* Participant quotes. */
 #page-container .quotes figcaption {
   font-weight: bold;

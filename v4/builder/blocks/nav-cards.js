@@ -21,7 +21,7 @@ const faName = (text) => {
   if (found.length) return found[0];
   return /^[a-z0-9-]+$/.test(v) ? `fa-${v}` : "";
 };
-const writeIcon = (card) => {
+export const writeIcon = (card) => {
   if (card.iconType === "fa") {
     const name = faName(card.faIcon);
     return name ? `<i class="fa-solid ${name}" aria-hidden="true"></i>` : "";
@@ -29,7 +29,7 @@ const writeIcon = (card) => {
   const src = String(card.icon ?? "").trim();
   return src ? `<img src="${esc(src)}" alt="" />` : "";
 };
-const readIcon = (holder) => {
+export const readIcon = (holder) => {
   const img = holder?.querySelector("img");
   const glyph = holder?.querySelector("i");
   if (img || !glyph) return { iconType: "picture", icon: img?.getAttribute("src") ?? "", faIcon: "" };

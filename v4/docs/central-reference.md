@@ -17,6 +17,7 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 | `50-blocks.css` | Key facts, cohorts, pills, filter bar, data list, numbered list, clauses, quotes, info callout, filters |
 | `60-action-list.css` | `.action-list` |
 | `70-compass.css` | `.compass` |
+| `90-icon-tabs.css` | `.icon-tabs` |
 | `80-references.css` | `.ref`, `.ref__link`, `.ref-pop`, `.references` |
 
 ## Buttons
@@ -35,6 +36,38 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 ## Action list
 
 `.action-list` holds `.action-list__item` rows, each a `.action-list__body` (heading and text) and a `.btn-group.btn-group--stack`. Buttons sit to the right of the text; `.action-list--below` puts them under it, side by side. At 600px and below both stack. Rows are spaced and divided by the list. Each button carries the row heading in a `.visually-hidden` span (`: Heading`), before any new-tab notice.
+
+## Tables, quotes and icon tabs
+
+Code a converted page can use. The builder reads each of these as its block.
+
+### Table
+
+```html
+<div class="table-scroll" role="region" aria-label="What Gwella offers" tabindex="0"><table class="table--striped"><caption>What Gwella offers</caption><thead><tr><th scope="col" rowspan="2">Gwella features</th><th scope="col">Public website</th><th scope="col">Account holder</th></tr><tr><th scope="col">Free access</th><th scope="col">Staff only</th></tr></thead><tbody><tr><th scope="row">Curated resources</th><td class="table-yes">Yes</td><td class="table-no">No</td></tr></tbody></table></div>
+```
+
+- `aria-label` is the caption, or "Table" when there is no caption.
+- `table--striped`, the caption, the second heading row, `rowspan="2"` and row headings are each optional. Without `rowspan`, the second row has a heading for every column.
+- A cell that says only Yes or No takes `table-yes` or `table-no`. A cell may hold `ul`, `ol`, `a`, `strong` and `em`; a single paragraph is written without `p`.
+
+### Quotes (any page but the Programme page)
+
+```html
+<div class="quotes quotes--grid"><figure><figcaption>Career progression</figcaption><blockquote><p>"What skills should I develop next?"</p></blockquote></figure></div>
+```
+
+Leave out `quotes--grid` to list them one under another, and leave out `figcaption` when there is no label. The quote marks are part of the text: one at the start of the first paragraph, one at the end of the last.
+
+### Icon tabs
+
+```html
+<div class="icon-tabs"><div class="icon-tabs__list" role="tablist" aria-label="Types of communication"><button type="button" class="icon-tabs__tab" role="tab" id="comms-tab-1" aria-controls="comms-panel-1" aria-selected="true"><img src="meeting.png" alt="" /><span>Hosting a meeting</span></button><button type="button" class="icon-tabs__tab" role="tab" id="comms-tab-2" aria-controls="comms-panel-2" aria-selected="false"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Clinical</span></button></div><div class="icon-tabs__panel" role="tabpanel" id="comms-panel-1" aria-labelledby="comms-tab-1" tabindex="0"><div class="icon-tabs__text"><h3>Focus</h3><p>Text.</p></div><img class="icon-tabs__picture" src="picture.png" alt="" /></div><div class="icon-tabs__panel" role="tabpanel" id="comms-panel-2" aria-labelledby="comms-tab-2" tabindex="0"><div class="icon-tabs__text"><p>Text.</p></div></div></div>
+```
+
+- The ids share a prefix (`comms` here), different for each set on a page. All buttons come first, then all panels in the same order.
+- `aria-label`, the `h3` and the picture are optional.
+- Do not write `hidden`, `onclick` or `onkeydown`: the central script shows the chosen panel, and the first is chosen on load.
 
 ## References and video
 
@@ -125,6 +158,7 @@ Parts: `__media` (wraps an image so a badge can sit on it), `__img` (`--banner` 
 | Module | What it does | Markup it needs |
 |---|---|---|
 | `10-page-offset.js` | Sets `--thinqi-navbar-height` and `--anchor-section-offset` on load and resize. | The platform header: `[data-cms-block='site-chrome']` (an empty placeholder the platform fills in after the page loads; its own height, or its fixed/sticky children, measured again when it is drawn), then `div.app-chrome` or `.public-site-header`; optional `.subnav--sticky`. The page container has no top margin: the platform header takes its own space. |
+| `80-icon-tabs.js` | Icon tabs: shows the chosen panel; arrow keys, Home, End. | `.icon-tabs` |
 | `70-references.js` | The title box on reference markers; Escape closes it. | `a.ref__link` |
 | `20-tooltips-back-to-top.js` | Bootstrap tooltips (if Bootstrap is loaded); back to top. | `[data-bs-toggle="tooltip"]`, `.back-to-top` |
 | `30-icon-accordion.js` | One icon-toggle panel open at a time. Globals `openAccordion` and `openAccordionKey`. | `.data-icon-trigger`, `.content-display` |

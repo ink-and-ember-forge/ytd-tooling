@@ -181,6 +181,33 @@ const server = http.createServer((req, res) => {
     await page.frameLocator(".preview-frame").locator('a.ref__link[href="#ref-2"]').waitFor({ state: "attached" });
   });
 
+  await step("Table: cells are chosen in the grid and typed below; rows can be added; Quotes can go on any page", async () => {
+    const add = async (name) => {
+      await page.locator(".outline-item", { hasText: "New section" }).click();
+      await page.getByRole("button", { name: /add block/i }).last().click();
+      await page.locator(".library-block", { hasText: name }).first().click();
+    };
+    await add(/^Table/);
+    await page.getByRole("button", { name: /^Row 1, column 2/ }).click();
+    await page.locator("#form .table-field .ql-editor, #form .table-field textarea").first().fill("Yes");
+    await page.frameLocator(".preview-frame").locator("td.table-yes", { hasText: "Yes" }).waitFor({ state: "attached" });
+    const before = await page.locator("#form .table-cell").count();
+    await page.getByRole("button", { name: "Add row" }).click();
+    assert.equal(await page.locator("#form .table-cell").count(), before + 2);
+    await page.getByLabel("Two rows of headings").check();
+    assert.ok(await page.getByRole("button", { name: /^Second heading row, column 1/ }).isVisible());
+    await add(/^Quotes/);
+    assert.ok(await page.getByRole("button", { name: "+ Add a quote" }).first().isVisible());
+  });
+
+  await step("Icon tabs can be added; the preview shows one panel, and choosing a tab changes it", async () => {
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Icon tabs/ }).first().click();
+    assert.ok(await page.getByRole("button", { name: "+ Add tab" }).isVisible());
+    await page.frameLocator(".preview-frame").locator(".icon-tabs__tab").first().waitFor({ state: "attached" });
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();

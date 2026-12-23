@@ -27,7 +27,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
 
   let layout = "free";
   const ctx = { tocLabels: undefined };
-  const defsFor = () => BLOCK_LIST.filter((d) => d.match && (layout === "programme" ? d.page === "programme" : !d.page));
+  const defsFor = () => BLOCK_LIST.filter((d) => d.match && (layout === "programme" ? d.page === "programme" : !d.page || d.anyPage));
 
   const build = (el, def) => {
     const parsed = def.parse(el, ctx);
