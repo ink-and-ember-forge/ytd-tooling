@@ -13,11 +13,12 @@ import video from "./video.js";
 import references from "./references.js";
 import table from "./table.js";
 import quotes from "./quotes.js";
+import iconTabs from "./icon-tabs.js";
 import imageText from "./image-text.js";
 import html from "./html.js";
 import { PROGRAMME_BLOCKS } from "./programme.js";
 
 // The order is the order the importer tries blocks in: the most specific first.
-export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, navCards, compass, references, video, table, quotes, resourceCards, actionList, actionItem, buttons, imageText, text, html, ...PROGRAMME_BLOCKS];
+export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, navCards, compass, references, video, table, quotes, iconTabs, resourceCards, actionList, actionItem, buttons, imageText, text, html, ...PROGRAMME_BLOCKS];
 export const BLOCKS = Object.fromEntries(BLOCK_LIST.map((b) => [b.id, b]));
 export const LIBRARY = BLOCK_LIST.filter((b) => b.placement === "content");

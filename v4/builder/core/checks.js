@@ -32,6 +32,11 @@ export function checkPage(page, registry = BLOCKS) {
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
     }
     if (node.type === "table" && v.cells.head.some((c) => !String(c).replace(/<[^>]*>/g, "").trim())) here("a heading cell in the top row is empty.");
+    if (node.type === "icon-tabs") {
+      v.tabs.forEach((t, i) => !String(t.title).trim() && here(`tab ${i + 1} has no title yet.`));
+      v.tabs.forEach((t, i) => !String(t.iconType === "fa" ? t.faIcon : t.icon).trim() && here(`tab ${i + 1} has no icon yet.`));
+      if (v.tabs.some((t) => /\[Write[^\]]*\]/.test(t.body))) here("a tab still has the instructions in square brackets. Replace them with your text.");
+    }
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
     if (node.type === "compass") {
       if (!String(v.icon).trim()) here("the compass icon has no web address yet.");

@@ -27,6 +27,7 @@ const DRAW = {
   video: (c) => `<rect x="30" y="16" width="160" height="92" rx="8" fill="${PALE}"/><path d="M98 46 l28 16 l-28 16z" fill="${c}"/>`,
   table: (c) => bar(14, 24, 192, 16, c) + [44, 64, 84].map((y) => [14, 80, 146].map((x) => `<rect x="${x}" y="${y}" width="60" height="16" fill="${PALE}"/>`).join("")).join(""),
   quotes: (c) => [14, 114].map((x) => `${bar(x, 30, 50, 5, c)}${lines(x, 46, 88, 3)}`).join(""),
+  "icon-tabs": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 66}" y="18" width="60" height="36" rx="6" fill="${PALE}"${i ? "" : ` stroke="${c}" stroke-width="3"`}/><circle cx="${44 + i * 66}" cy="36" r="9" fill="${c}"/>`).join("") + `<rect x="14" y="62" width="192" height="46" rx="6" fill="none" stroke="${c}" stroke-width="2"/>` + lines(26, 76, 150, 3),
   compass: (c) => `<circle cx="36" cy="62" r="20" fill="none" stroke="${c}" stroke-width="3"/><path d="M36 48 l5 14 l-5 14 l-5 -14z" fill="${c}"/>` + [["#a3195b", 68, 18], ["#00917f", 130, 18], ["#325083", 68, 66], ["#489cc9", 130, 66]].map(([col, x, y]) => `<rect x="${x}" y="${y}" width="56" height="40" rx="4" fill="#fff" stroke="${col}" stroke-width="2"/>${bar(x + 8, y + 8, 30, 5, GREY)}${lines(x + 8, y + 19, 40, 2)}`).join(""),
   html: (c) => `<rect x="14" y="14" width="172" height="96" rx="4" fill="#2b2f3a"/>` + `<path d="M34 50 l-10 10 l10 10 M166 50 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + `<path d="M108 42 l-16 36" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
 };

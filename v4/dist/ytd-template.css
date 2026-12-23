@@ -2339,3 +2339,90 @@ body > main > article.plain-text {
   margin-left: 0.75em;
   font-size: 0.875em;
 }
+
+/* Icon tabs: buttons in a row that wraps (two across on phones), then one content box. The chosen button has a heavier border and
+   a tint, so it is not marked by colour alone. */
+#page-container .icon-tabs {
+  margin-block: 1.5rem;
+}
+#page-container .icon-tabs__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+#page-container .icon-tabs__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.4rem;
+  border: 1px solid var(--tile-border-colour);
+  border-radius: 15px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+#page-container .icon-tabs__tab img {
+  width: 45px;
+  height: auto;
+}
+#page-container .icon-tabs__tab i {
+  font-size: 2.25rem;
+  color: var(--primary-colour);
+}
+#page-container .icon-tabs__tab[aria-selected="true"] {
+  border: 3px solid var(--primary-colour);
+  background: color-mix(in srgb, var(--primary-colour) 8%, transparent);
+}
+#page-container .icon-tabs__tab:focus-visible,
+#page-container .icon-tabs__panel:focus-visible {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 2px;
+}
+#page-container .icon-tabs__panel {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 1.2rem;
+  border: 2px solid var(--primary-colour);
+  border-radius: 12px;
+}
+#page-container .icon-tabs__panel[hidden] {
+  display: none;
+}
+#page-container .icon-tabs__text {
+  flex: 1;
+  min-width: 0;
+}
+#page-container .icon-tabs__picture {
+  width: 150px;
+  max-width: 30%;
+  height: auto;
+}
+@media (max-width: 600px) {
+  #page-container .icon-tabs__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #page-container .icon-tabs__list {
+    gap: 0.5rem;
+  }
+  #page-container .icon-tabs__tab {
+    padding-block: 0.5rem;
+    gap: 0.25rem;
+  }
+  #page-container .icon-tabs__panel {
+    flex-direction: column;
+  }
+  #page-container .icon-tabs__picture {
+    order: -1;
+    max-width: 100px;
+  }
+}

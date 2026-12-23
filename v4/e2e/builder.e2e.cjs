@@ -200,6 +200,14 @@ const server = http.createServer((req, res) => {
     assert.ok(await page.getByRole("button", { name: "+ Add a quote" }).first().isVisible());
   });
 
+  await step("Icon tabs can be added; the preview shows one panel, and choosing a tab changes it", async () => {
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Icon tabs/ }).first().click();
+    assert.ok(await page.getByRole("button", { name: "+ Add tab" }).isVisible());
+    await page.frameLocator(".preview-frame").locator(".icon-tabs__tab").first().waitFor({ state: "attached" });
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();

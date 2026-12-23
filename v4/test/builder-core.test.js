@@ -708,3 +708,24 @@ test("quotes go on any page, side by side, and a blank label writes nothing", ()
   assert.ok(html.includes('<div class="quotes quotes--grid"><figure><figcaption>Topic</figcaption>') && html.includes("<figure><blockquote>") && !html.includes("<figcaption></figcaption>"));
   assert.equal(page.children[0].type, "quotes");
 });
+
+test("icon tabs come back as a block, keeping their ids, and two sets get different ids", () => {
+  let p = addNode(newPage("information"), null, "icon-tabs").page;
+  p = addNode(p, null, "icon-tabs", { values: { label: "Communication", tabs: [{ title: "Meet", iconType: "fa", icon: "", faIcon: "users", heading: "Focus", body: "<ul><li>One</li></ul>", image: "p.png" }] } }).page;
+  const { html, page } = writeRead(p);
+  assert.ok(html.includes('id="tabs-tab-1"') && html.includes('id="communication-tab-1"'));
+  assert.ok(!/onclick|\shidden[\s=>]/.test(html.slice(html.indexOf("icon-tabs"), html.indexOf('class="timestamp"'))));
+  assert.equal(page.children[1].values.tabs[0].heading, "Focus");
+});
+
+test("the code in the central reference for tables, quotes and icon tabs is read as blocks", () => {
+  const doc = fs.readFileSync(new URL("../docs/central-reference.md", import.meta.url), "utf8");
+  const samples = [...doc.slice(doc.indexOf("## Tables, quotes"), doc.indexOf("## References and video")).matchAll(/```html\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+  assert.equal(samples.length, 3);
+  const [table, quotes, tabs] = samples;
+  for (const [type, code] of [["table", table], ["quotes", quotes], ["icon-tabs", tabs]]) {
+    const r = hubImport(code);
+    assert.deepEqual(r.raw, [], type);
+    assert.equal(r.page.children[0].type, type);
+  }
+});
