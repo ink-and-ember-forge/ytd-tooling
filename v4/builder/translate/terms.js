@@ -24,6 +24,8 @@ export const TERMS = [
   t("Programme pages", "More information about leadership level", "Button beside the level, read out by screen readers"),
   t("Programme pages", "<1>Unsure what is your leadership level?</1> Learn more about the <2>Leadership and Management Framework</2>.", "Box that opens beside the level. Keep <1>…</1> (bold) and <2>…</2> (the link)"),
   t("Programme pages", "Leadership and Management Framework", "Name of the framework, if it appears on its own", "Fframwaith Arweinyddiaeth a Rheolaeth"),
+  t("Programme pages", "Date:", "Before the date of each cohort, in How to apply"),
+  t("Programme pages", "Location:", "Before the place of each cohort, in How to apply"),
   t("Programme pages: links under the banner", "Overview", "Link to the overview section", "Trosolwg"),
   t("Programme pages: links under the banner", "Structure", "Link to the format section", "Strwythur"),
   t("Programme pages: links under the banner", "Outcomes", "Link to the what-you-will-achieve section", "Canlyniadau"),

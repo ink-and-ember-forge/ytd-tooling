@@ -597,3 +597,71 @@ test("an action list is read back as it was written, in both layouts and heading
     assert.equal(renderPage(r.page), html);
   }
 });
+
+// ---- navigation cards, compass, cohorts, quotes -----------------------------------------------------------------------
+
+const hubImport = (inner) => importPage(parse(`<div id="page-container" data-theme="gwella" data-base-version="4"><div class="main-grid main-grid--wide standard-container no-toc"><div class="content-column"><h1 id="header-h1">Hub</h1><div class="content-body">${inner}<p class="timestamp">Webpage last updated on <span class="timestamp__date">today</span>.</p></div></div></div><button class="back-to-top" aria-label="Back to top"><i class="fa-solid fa-circle-chevron-up" aria-hidden="true"></i><span>Back to Top</span></button></div>`).querySelector("#page-container"), { parse });
+const writeRead = (page) => {
+  const html = renderPage(page);
+  const r = importPage(parse(html).querySelector("#page-container"), { parse });
+  assert.equal(r.same, true);
+  assert.deepEqual(r.raw, []);
+  assert.equal(renderPage(r.page), html);
+  return { html, page: r.page };
+};
+
+test("a heading card from a live page opens as a block, and its link now wraps the heading", () => {
+  const r = hubImport(`<div class="card-grid card-grid--numbered"><div class="card card--accent card--tint card--link card--numbered"><a class="stretched-link" href="/retention/recognition-and-reward" aria-label="Recognition and Reward"></a><h3>Recognition and Reward</h3><div class="card__icon card__icon--plain"><img src="https://example.org/Icon%20-%20Recognition.png" alt="" /></div></div></div>`);
+  assert.deepEqual(r.raw, []);
+  assert.equal(r.page.children[0].type, "nav-cards");
+  assert.match(renderPage(r.page), /<h3><a class="stretched-link" href="\/retention\/recognition-and-reward">Recognition and Reward<\/a><\/h3>/);
+});
+
+test("a button card from a live page opens as a block, unchanged", () => {
+  const r = hubImport(`<div class="card-grid card-grid--3"><div class="card card--accent card--tint card--action"><div class="card__icon"><img src="https://example.org/bulb.png" alt="" /></div><p class="card__text">Learn what compassionate leadership means</p><a class="btn btn--block btn--sm" href="/compassionate-leadership/what-is">Understand it</a></div></div>`);
+  assert.deepEqual(r.raw, []);
+  assert.equal(r.same, true);
+  assert.equal(r.page.children[0].values.cards[0].buttonLabel, "Understand it");
+});
+
+test("a typed number is part of the heading link; a blank one writes nothing", () => {
+  let p = addNode(newPage("hub-home"), null, "nav-cards", { values: { style: "heading" } });
+  const cards = p.page.children[0].values.cards.map((c, i) => ({ ...c, number: i ? "" : "1.", title: "Agree direction", newTab: !i }));
+  const { html } = writeRead(updateValues(p.page, p.uid, { cards }));
+  assert.match(html, /target="_blank" rel="noopener"><span class="card__number">1\.<\/span> Agree direction<span class="visually-hidden">/);
+  assert.equal(html.match(/card__number/g).length, 1);
+});
+
+test("the compass is read back as written, four cards in reading order", () => {
+  const { html } = writeRead(addNode(newPage("information"), null, "compass", { values: { icon: "c.png" } }).page);
+  assert.deepEqual([...html.matchAll(/compass__card--(\w+)/g)].map((m) => m[1]), ["attending", "understanding", "empathising", "helping"]);
+});
+
+test("How to apply lists cohorts under the button, and writes nothing for an empty list", () => {
+  let page = newPage("programme");
+  const uid = page.children.find((n) => n.type === "programme-apply").uid;
+  assert.doesNotMatch(renderPage(page), /class="cohorts"|The next programme cohorts/);
+  page = updateValues(page, uid, { cohorts: [{ name: "Cohort 10", date: "4 March 2027", location: "Cardiff" }, { name: "Cohort 11", date: "", location: "Online" }] });
+  const { html, page: back } = writeRead(page);
+  assert.match(html, /<\/a><p>The next programme cohorts[^<]*<\/p><ul class="cohorts"><li><strong>Cohort 10<\/strong><span><strong>Date: <\/strong>4 March 2027<br \/><strong>Location: <\/strong>Cardiff<\/span><\/li>/);
+  assert.deepEqual(back.children.find((n) => n.type === "programme-apply").values.cohorts[1], { name: "Cohort 11", date: "", location: "Online" });
+});
+
+test("a quote can have paragraphs, with one opening and one closing mark; one paragraph is written as before", () => {
+  let page = newPage("programme");
+  const section = page.children.find((n) => n.type === "programme-quotes");
+  page = updateValues(page, section.children[0].uid, { text: "First.\n\nMiddle.\nLast." });
+  page = updateValues(page, section.children[1].uid, { text: "Only one." });
+  const { html } = writeRead(page);
+  assert.ok(html.includes('<blockquote><p>"First.</p><p>Middle.</p><p>Last."</p></blockquote>'));
+  assert.ok(html.includes('<blockquote><p>"Only one."</p></blockquote>'));
+});
+
+test("a card's icon is a picture or a Font Awesome icon, never both", () => {
+  const p = addNode(newPage("hub-home"), null, "nav-cards");
+  const [a, b, c] = p.page.children[0].values.cards;
+  const cards = [{ ...a, iconType: "picture", icon: "a.png", faIcon: "heart" }, { ...b, iconType: "fa", icon: "b.png", faIcon: "book-open" }, { ...c, iconType: "fa", faIcon: '<i class="fa-solid fa-users"></i>' }];
+  const { html } = writeRead(updateValues(p.page, p.uid, { cards }));
+  assert.ok(html.includes('<img src="a.png" alt="" />') && !html.includes("fa-heart") && !html.includes("b.png"));
+  assert.ok(html.includes('<i class="fa-solid fa-book-open" aria-hidden="true"></i>') && html.includes("fa-solid fa-users"));
+});

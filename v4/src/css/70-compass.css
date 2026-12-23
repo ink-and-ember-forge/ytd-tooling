@@ -1,0 +1,53 @@
+/* Behaviour compass: an icon beside four cards, two by two, read row by row. On narrow screens the icon sits above one column.
+   The coloured borders are decoration: each card says which it is in its heading. */
+#page-container .compass {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  margin-block: 1.5rem;
+}
+#page-container .compass__icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+#page-container .compass__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+#page-container .compass__card {
+  border: 3px solid var(--primary-colour);
+  border-radius: 10px;
+  padding: 1rem;
+}
+#page-container .compass__card--attending {
+  border-color: var(--compass-attending);
+}
+#page-container .compass__card--understanding {
+  border-color: var(--compass-understanding);
+}
+#page-container .compass__card--empathising {
+  border-color: var(--compass-empathising);
+}
+#page-container .compass__card--helping {
+  border-color: var(--compass-helping);
+}
+#page-container .compass__card > :first-child {
+  margin-top: 0;
+}
+#page-container .compass__card > :last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 600px) {
+  #page-container .compass,
+  #page-container .compass__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #page-container .compass__icon {
+    width: 110px;
+    margin-inline: auto;
+  }
+}

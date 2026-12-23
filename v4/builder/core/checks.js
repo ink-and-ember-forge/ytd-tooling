@@ -30,6 +30,11 @@ export function checkPage(page, registry = BLOCKS) {
       v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || "(no title)"}" has no real web address yet.`));
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
     }
+    if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
+    if (node.type === "compass") {
+      if (!String(v.icon).trim()) here("the compass icon has no web address yet.");
+      if (Object.values(v).some((x) => /\[Say what this means\.\]/.test(x))) here("a card still has the instructions in square brackets. Replace them with your text.");
+    }
     const video = node.type === "image-text" && String(v.video ?? "").trim();
     if (video && !String(v.videoTitle ?? "").trim()) here("the video has no title yet. Screen readers say it.");
     if ((node.type === "media-text" || node.type === "image-text") && !video && !v.image.src.trim()) here("it has no picture yet.");

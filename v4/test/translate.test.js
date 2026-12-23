@@ -165,3 +165,16 @@ test("in an action list, each button is its own phrase and the hidden heading sh
   page = setWelsh(page, "Start", "Dechrau");
   assert.match(welshPageHtml(page, { parse }), /Dechrau<span class="visually-hidden">: Tasg gyntaf<\/span>/);
 });
+
+test("each part of a cohort is its own phrase, so Date: and Location: are translated once", () => {
+  let page = newPage("programme");
+  const uid = page.children.find((n) => n.type === "programme-apply").uid;
+  const cohorts = [{ name: "Cohort 10", date: "4 March 2027", location: "Cardiff" }, { name: "Cohort 11", date: "5 May 2027", location: "Online" }];
+  page = { ...page, children: page.children.map((n) => (n.uid === uid ? { ...n, values: { ...n.values, cohorts } } : n)) };
+  const sources = analyse(page, { parse }).rows.map((r) => r.source);
+  assert.equal(sources.filter((s) => s === "Date:").length, 1);
+  assert.equal(sources.filter((s) => s === "Location:").length, 1);
+  assert.ok(sources.includes("Cohort 11") && sources.includes("5 May 2027"));
+  page = setWelsh(setWelsh(page, "Date:", "Dyddiad:"), "4 March 2027", "4 Mawrth 2027");
+  assert.match(welshPageHtml(page, { parse }), /<strong>Dyddiad: <\/strong>4 Mawrth 2027<br>/);
+});

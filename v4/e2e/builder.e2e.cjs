@@ -146,6 +146,23 @@ const server = http.createServer((req, res) => {
     assert.match(code, />Start<span class="visually-hidden">: Assess yourself<\/span><\/a>/);
   });
 
+  await step("Navigation cards show the fields for their style and icon type; a compass can be added", async () => {
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Navigation cards/ }).first().click();
+    const shown = (label) => page.getByLabel(label).first().isVisible();
+    assert.ok((await shown("Picture web address")) && !(await shown("Font Awesome icon name")));
+    await page.getByLabel("Icon type").first().selectOption("fa");
+    assert.ok(!(await shown("Picture web address")) && (await shown("Font Awesome icon name")));
+    await page.getByLabel("Card style").selectOption("heading");
+    assert.ok((await shown("Title")) && !(await shown("Button text")));
+    assert.ok(await shown("Font Awesome icon name"), "the icon choice is kept when the style changes");
+    await page.locator(".outline-item", { hasText: "New section" }).click();
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    await page.locator(".library-block", { hasText: /^Behaviour compass/ }).first().click();
+    assert.ok(await page.getByLabel("Compass icon web address").isVisible());
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();
