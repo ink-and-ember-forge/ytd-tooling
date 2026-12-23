@@ -22,6 +22,8 @@ const DRAW = {
   buttons: (c) => button(14, 40, 64, c) + button(86, 40, 64, c) + `<rect x="14" y="62" width="64" height="12" rx="6" fill="#fff" stroke="${c}"/>`,
   "action-list": (c) => [0, 1].map((i) => bar(14, 18 + i * 52, 60, 7, c) + lines(14, 32 + i * 52, 96, 2) + button(128, 17 + i * 52, 58, c) + `<rect x="128" y="${33 + i * 52}" width="58" height="12" rx="6" fill="#fff" stroke="${c}"/>`).join("") + line(14, 58, 172),
   "action-item": (c) => bar(14, 46, 60, 7, c) + lines(14, 60, 96, 2) + button(128, 45, 58, c) + `<rect x="128" y="61" width="58" height="12" rx="6" fill="#fff" stroke="${c}"/>`,
+  "nav-cards": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 59}" y="20" width="54" height="84" rx="3" fill="${PALE}"/>${bar(14 + i * 59, 20, 54, 4, c)}<circle cx="${41 + i * 59}" cy="44" r="12" fill="${c}"/>${lines(20 + i * 59, 66, 42, 2)}${button(20 + i * 59, 86, 42, c)}`).join(""),
+  compass: (c) => `<circle cx="36" cy="62" r="20" fill="none" stroke="${c}" stroke-width="3"/><path d="M36 48 l5 14 l-5 14 l-5 -14z" fill="${c}"/>` + [["#a3195b", 68, 18], ["#00917f", 130, 18], ["#325083", 68, 66], ["#489cc9", 130, 66]].map(([col, x, y]) => `<rect x="${x}" y="${y}" width="56" height="40" rx="4" fill="#fff" stroke="${col}" stroke-width="2"/>${bar(x + 8, y + 8, 30, 5, GREY)}${lines(x + 8, y + 19, 40, 2)}`).join(""),
   html: (c) => `<rect x="14" y="14" width="172" height="96" rx="4" fill="#2b2f3a"/>` + `<path d="M34 50 l-10 10 l10 10 M166 50 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + `<path d="M108 42 l-16 36" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
 };
 

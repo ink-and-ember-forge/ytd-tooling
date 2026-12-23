@@ -170,13 +170,16 @@ export function scan(root, { whole = {} } = {}) {
       } else if (child.nodeType === 1) {
         if (SKIP.has(tag(child))) continue;
         // Each button in a group is a phrase of its own, not one sentence with its neighbours.
-        const button = tag(child) === "a" && child.classList.contains("btn") && el.classList.contains("btn-group");
-        if (button) flush();
-        if (inlineTree(child)) {
+        // So are the parts of a cohort, so that "Date:" and "Location:" each have one Welsh, whatever the date and place are.
+        const cohort = !!el.closest?.(".cohorts");
+        const apart = cohort || (tag(child) === "a" && child.classList.contains("btn") && el.classList.contains("btn-group"));
+        if (apart) flush();
+        // (Each cohort part is walked on its own, which keeps the space after "Date:" in the Welsh.)
+        if (inlineTree(child) && !(cohort && tag(child) !== "br")) {
           if (!run) { run = { type: "run", nodes: [], section: place() }; units.push(run); }
           run.nodes.push(child);
           within(child);
-          if (button) flush();
+          if (apart) flush();
         } else {
           flush();
           visit(child);

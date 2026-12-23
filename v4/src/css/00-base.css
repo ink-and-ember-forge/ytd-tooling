@@ -66,6 +66,11 @@ body > main > article.plain-text {
   --divider-colour: #545454;                               /* the | between breadcrumb items */
   --secondary-text-colour: #545454;                        /* quieter text: the current page in the breadcrumb, the timestamp */
   --hover-background: #f1f1f1;                             /* background of a contents item under the pointer */
+  /* The behaviour compass: one colour a behaviour, the same in every theme. */
+  --compass-attending: #a3195b;
+  --compass-understanding: #00917f;
+  --compass-empathising: #325083;
+  --compass-helping: #489cc9;
   --tile-border-colour: #d3d3d3;                           /* the border round an icon toggle tile */
 
   --bs-font-sans-serif: "Noto Sans", "Noto Sans Arabic", sans-serif;

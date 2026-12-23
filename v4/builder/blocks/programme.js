@@ -77,6 +77,13 @@ export function videoAddress(url) {
   return id ? `https://www.youtube.com/embed/${id}` : u;
 }
 
+// One opening mark on the first paragraph and one closing mark on the last.
+const quoteParagraphs = (text) => {
+  const paras = String(text ?? "").split(/\n/).map((p) => p.trim()).filter(Boolean);
+  if (!paras.length) paras.push("");
+  return paras.map((p, i) => `<p>${i === 0 ? '"' : ""}${esc(p)}${i === paras.length - 1 ? '"' : ""}</p>`).join("");
+};
+
 export const quote = {
   id: "quote",
   page: "programme",
@@ -89,20 +96,23 @@ export const quote = {
   fields: [
     { type: "text", id: "role", label: "Their role", help: "For example Staff nurse. A name is not needed." },
     { type: "text", id: "video", label: "YouTube video address (optional)", help: "Leave this blank for a written quote. To show a video instead, paste the YouTube address here." },
-    { type: "text", id: "text", label: "What they said", help: "Leave the quotation marks out. They are added for you.", showIf: (v) => !v.video },
+    { type: "textarea", id: "text", label: "What they said", help: "Leave the quotation marks out. They are added for you. Press Enter to start a new paragraph.", showIf: (v) => !v.video },
   ],
   defaults: () => ({ role: "Role title", video: "", text: "[What the participant said.]" }),
   generateHTML: (v) =>
     v.video
       ? `<figure><figcaption>${esc(v.role)}</figcaption><div class="media-text__media"> <iframe allow="${VIDEO_ALLOW}" allowfullscreen src="${esc(videoAddress(v.video))}" title="Video: ${esc(v.role)}"></iframe></div></figure>`
-      : `<figure><figcaption>${esc(v.role)}</figcaption><blockquote><p>"${esc(v.text)}"</p></blockquote></figure>`,
+      : `<figure><figcaption>${esc(v.role)}</figcaption><blockquote>${quoteParagraphs(v.text)}</blockquote></figure>`,
   match: (el) =>
     el.tagName === "FIGURE" && el.firstElementChild?.tagName === "FIGCAPTION" && (!!el.querySelector(":scope > blockquote > p") || !!el.querySelector(":scope > .media-text__media > iframe")),
   parse: (el) => {
     const iframe = el.querySelector(":scope > .media-text__media > iframe");
     const role = textOf(el.firstElementChild);
     if (iframe) return { values: { role, video: iframe.getAttribute("src") ?? "", text: "" } };
-    return { values: { role, video: "", text: textOf(el.querySelector("blockquote > p")).replace(/^"|"$/g, "") } };
+    const paras = [...el.querySelectorAll(":scope > blockquote > p")].map(textOf);
+    paras[0] = paras[0].replace(/^"/, "");
+    paras[paras.length - 1] = paras[paras.length - 1].replace(/"$/, "");
+    return { values: { role, video: "", text: paras.join("\n\n") } };
   },
 };
 
@@ -139,6 +149,26 @@ const cohortSentence = (text) => {
   const t = String(text ?? "").trim().replace(/[.\s]+$/, "");
   return t ? ` ${COHORT_START} ${esc(t)}.` : "";
 };
+// The cohorts shown under the Apply now button. The labels are the template's words.
+const cohortList = (cohorts) =>
+  `<ul class="cohorts">${cohorts
+    .map((c) => {
+      const facts = [["Date", c.date], ["Location", c.location]].filter(([, value]) => value).map(([label, value]) => `<strong>${label}: </strong>${esc(value)}`);
+      return `<li><strong>${esc(c.name)}</strong><span>${facts.join("<br />")}</span></li>`;
+    })
+    .join("")}</ul>`;
+const readCohorts = (ul) =>
+  kidsOf(ul).map((li) => {
+    const [name, facts] = kidsOf(li);
+    const value = (label) => {
+      const strong = [...(facts?.querySelectorAll("strong") ?? [])].find((s) => textOf(s) === `${label}:`);
+      return (strong?.nextSibling?.nodeType === 3 ? strong.nextSibling.nodeValue : "").replace(/\s+/g, " ").trim();
+    };
+    return { name: textOf(name), date: value("Date"), location: value("Location") };
+  });
+const isApplyButton = (el) => el.tagName === "A" && has(el, "btn") && has(el, "btn--sm");
+const cohortsOf = (el) => (el.lastElementChild?.tagName === "UL" && has(el.lastElementChild, "cohorts") ? el.lastElementChild : null);
+
 const closedParagraph = (el) => {
   const p = kidsOf(el)[1];
   return p?.tagName === "P" && textOf(p).startsWith(CLOSED_TEXT) ? p : null;
@@ -152,7 +182,7 @@ export const programmeApply = {
   group: "Programme",
   placement: "programme",
   accepts: null,
-  uses: ["btn", "btn--sm"],
+  uses: ["btn", "btn--sm", "cohorts"],
   fields: [
     heading,
     navLabel,
@@ -167,6 +197,15 @@ export const programmeApply = {
     { type: "rich-text", id: "body", label: "Text", showIf: isOpen },
     { type: "text", id: "buttonLabel", label: "Button text", showIf: isOpen },
     { type: "text", id: "buttonUrl", label: "Web address of the application form", showIf: isOpen },
+    { type: "rich-text", id: "cohortIntro", label: "Text above the dates", help: "Only shown when there is at least one cohort below.", showIf: isOpen },
+    {
+      type: "list", id: "cohorts", label: "Cohorts", addLabel: "+ Add cohort", itemLabel: "Cohort", showIf: isOpen,
+      item: [
+        { type: "text", id: "name", label: "Name", help: "For example Cohort 10." },
+        { type: "text", id: "date", label: "Date" },
+        { type: "text", id: "location", label: "Location" },
+      ],
+    },
     {
       type: "text", id: "nextCohort", label: "The next cohort is expected to start\u2026", showIf: isClosed,
       help: "Finish the sentence, for example in June 2027 or in autumn 2027. Leave this blank to leave the sentence out.",
@@ -174,18 +213,21 @@ export const programmeApply = {
     { type: "text", id: "interestLabel", label: "Button text", showIf: (v) => statusOf(v) === "closed-interest" },
     { type: "text", id: "interestUrl", label: "Web address for expressing interest", showIf: (v) => statusOf(v) === "closed-interest", help: "It opens in a new tab." },
   ],
-  defaults: () => ({ title: "How do I apply?", navLabel: "", status: "open", body: "<p></p>", buttonLabel: "Apply now", buttonUrl: "#placeholder", nextCohort: "", interestLabel: "Express your interest", interestUrl: "#placeholder" }),
+  defaults: () => ({ title: "How do I apply?", navLabel: "", status: "open", body: "<p></p>", buttonLabel: "Apply now", buttonUrl: "#placeholder", nextCohort: "", interestLabel: "Express your interest", interestUrl: "#placeholder", cohortIntro: "<p>The next programme cohorts will take place on the following dates and location:</p>", cohorts: [] }),
   resolve,
   generateHTML: (v, ctx, children, info) => {
     const head = `<section${idAttr(info)}><h2>${esc(v.title)}</h2>`;
-    if (isOpen(v)) return `${head}${v.body}${newTabButton(v.buttonUrl, v.buttonLabel)}</section>`;
+    if (isOpen(v)) {
+      const cohorts = v.cohorts?.length ? `${v.cohortIntro}${cohortList(v.cohorts)}` : "";
+      return `${head}${v.body}${newTabButton(v.buttonUrl, v.buttonLabel)}${cohorts}</section>`;
+    }
     const button = statusOf(v) === "closed-interest" ? newTabButton(v.interestUrl, v.interestLabel) : "";
     return `${head}<p>${CLOSED_TEXT}${cohortSentence(v.nextCohort)}</p>${button}</section>`;
   },
   match: (el) => {
     if (!isSection(el) || has(el, "quotes")) return false;
     const last = el.lastElementChild;
-    const button = last?.tagName === "A" && has(last, "btn") && has(last, "btn--sm");
+    const button = !!last && (isApplyButton(last) || (!!cohortsOf(el) && kidsOf(el).some(isApplyButton)));
     return button || (!!closedParagraph(el) && kidsOf(el).length === 2);
   },
   parse: (el, ctx) => {
@@ -200,10 +242,13 @@ export const programmeApply = {
       copy?.querySelectorAll("i, .visually-hidden").forEach((n) => n.remove());
       return { values: { ...base, status: a ? "closed-interest" : "closed", nextCohort: cohort, interestLabel: copy ? copy.textContent.trim() : base.interestLabel, interestUrl: a ? a.getAttribute("href") ?? "" : base.interestUrl } };
     }
-    const a = kids.pop();
+    const list = cohortsOf(el);
+    const at = kids.map(isApplyButton).lastIndexOf(true);
+    const a = kids[at];
+    const after = list ? { cohortIntro: innerOf(kids.slice(at + 1, -1)), cohorts: readCohorts(list) } : {};
     const copy = a.cloneNode(true);
     copy.querySelectorAll("i, .visually-hidden").forEach((n) => n.remove());
-    return { values: { ...base, body: innerOf(kids.slice(1)), buttonLabel: copy.textContent.trim(), buttonUrl: a.getAttribute("href") ?? "" } };
+    return { values: { ...base, ...after, body: innerOf(kids.slice(1, at)), buttonLabel: copy.textContent.trim(), buttonUrl: a.getAttribute("href") ?? "" } };
   },
 };
 

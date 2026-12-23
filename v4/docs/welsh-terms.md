@@ -40,6 +40,8 @@ How to read it:
 | `More information about leadership level`                                                                       | Button beside the level, read out by screen readers                                            |                                       |
 | `<1>Unsure what is your leadership level?</1> Learn more about the <2>Leadership and Management Framework</2>.` | Box that opens beside the level. Keep <1>…</1> (bold) and <2>…</2> (the link)                  |                                       |
 | `Leadership and Management Framework`                                                                           | Name of the framework, if it appears on its own                                                | Fframwaith Arweinyddiaeth a Rheolaeth |
+| `Date:` | Before the date of each cohort, in How to apply | |
+| `Location:` | Before the place of each cohort, in How to apply | |
 
 ## Programme pages: links under the banner
 

@@ -16,6 +16,7 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 | `40-subnav.css` | `.subnav` |
 | `50-blocks.css` | Key facts, cohorts, pills, filter bar, data list, numbered list, clauses, quotes, info callout, filters |
 | `60-action-list.css` | `.action-list` |
+| `70-compass.css` | `.compass` |
 
 ## Buttons
 
@@ -34,7 +35,17 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 
 `.action-list` holds `.action-list__item` rows, each a `.action-list__body` (heading and text) and a `.btn-group.btn-group--stack`. Buttons sit to the right of the text; `.action-list--below` puts them under it, side by side. At 600px and below both stack. Rows are spaced and divided by the list. Each button carries the row heading in a `.visually-hidden` span (`: Heading`), before any new-tab notice.
 
+## Behaviour compass
+
+`.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two beside the icon; one column at 600px and below. The colours are `--compass-*` and do not change with the theme.
+
+## Cohorts and quotes
+
+The How to apply section can end with text and `.cohorts`: each `li` is a `strong` name and a `span` of `Date:` and `Location:`. A quote can have several `p` in its `blockquote`, with one opening mark on the first and one closing mark on the last.
+
 ## Cards
+
+Heading cards are written `<h3><a class="stretched-link" href="…"><span class="card__number">1.</span> Title</a></h3>`; the number is optional.
 
 Parts: `__media` (wraps an image so a badge can sit on it), `__img` (`--banner` is 150px tall), `__body`, `__title`, `__subtitle`, `__text`, `__meta` (a row of short facts), `__facts` (a list of facts with icons), `__note`, `__cta`, `__date`, `__icon` (`--plain` is the bare glyph), `__number`.
 

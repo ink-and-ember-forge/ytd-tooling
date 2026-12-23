@@ -289,6 +289,12 @@
   }
 }
 
+/* The link round a heading card's title looks like the title; the whole card is what lifts and rings. */
+#page-container .card--numbered h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
 /* --tile: the whole card is an <a>; the image zooms on hover. */
 #page-container .card--tile {
   --card-radius: 20px;
@@ -358,6 +364,10 @@
   list-style: none;
   padding: 0;
   margin-inline: 0;
+}
+/* Two grids, one after the other, would otherwise touch. */
+#page-container .card-grid + .card-grid {
+  margin-top: 1.5rem;
 }
 #page-container .card-grid > .card {
   max-width: 300px;

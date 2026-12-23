@@ -56,7 +56,7 @@ function richText(def, value, set, labelId) {
   return holder;
 }
 
-function listField(def, value, set) {
+function listField(def, value, set, block) {
   const wrap = el("div", { className: "list" });
   const simple = def.item === "text";
   let items = value.map((v) => (simple ? v : { ...v }));
@@ -80,22 +80,30 @@ function listField(def, value, set) {
         const id = uid("f");
         card.append(el("label", { htmlFor: id, className: "visually-hidden", textContent: `${def.itemLabel ?? "Item"} ${i + 1}` }), el("input", { id, type: "text", value: item, oninput: (e) => { items[i] = e.target.value; commit(); } }));
       } else {
-        card.append(renderFields(def.item, item, (next) => { items[i] = next; commit(); }));
+        card.append(renderFields(def.item, item, (next) => { items[i] = next; commit(); }, block));
       }
       wrap.append(card);
     });
     wrap.append(el("button", { type: "button", className: "btn-secondary", textContent: def.addLabel ?? "+ Add", onclick: () => { items.push(blank()); commit(); draw(); } }));
   };
   draw();
+  wrap.redraw = draw;
   return wrap;
 }
 
-export function renderFields(defs, values, onChange) {
+// `block` is set for the fields inside a list: the values of the block that holds them, for their showIf.
+export function renderFields(defs, values, onChange, block) {
   const root = el("div", { className: "fields" });
   const current = structuredClone(values);
   const rows = [];
-  const refresh = () => rows.forEach(({ def, row }) => (row.hidden = def.showIf ? !def.showIf(current) : false));
-  const set = (id, v) => { current[id] = v; refresh(); onChange(structuredClone(current)); };
+  const refresh = () => rows.forEach(({ def, row }) => (row.hidden = def.showIf ? !def.showIf(current, block ?? current) : false));
+  const lists = [];
+  const set = (id, v) => {
+    current[id] = v;
+    refresh();
+    if (defs.find((d) => d.id === id)?.type === "select") lists.forEach((redraw) => redraw());
+    onChange(structuredClone(current));
+  };
 
   for (const def of defs) {
     const row = el("div", { className: `field field-${def.type}` });
@@ -130,7 +138,8 @@ export function renderFields(defs, values, onChange) {
       row.append(label(def.label, labelId), richText(def, current[def.id] ?? "", (v) => set(def.id, v), labelId), help(def.help));
       row.firstChild.removeAttribute("for");
     } else if (def.type === "list") {
-      row.append(el("div", { className: "list-label", id: labelId, textContent: def.label }), listField(def, current[def.id] ?? [], (v) => set(def.id, v)), help(def.help));
+      row.append(el("div", { className: "list-label", id: labelId, textContent: def.label }), listField(def, current[def.id] ?? [], (v) => set(def.id, v), block ?? current), help(def.help));
+      lists.push(row.children[1].redraw);
     } else {
       throw new Error(`Unknown field type "${def.type}"`);
     }
