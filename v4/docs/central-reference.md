@@ -37,7 +37,7 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 
 ## Behaviour compass
 
-`.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two beside the icon; one column at 600px and below. The colours are `--compass-*` and do not change with the theme.
+`.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two, with the picture behind their left side; at 600px and below the picture sits above one column. The colours are `--compass-*` and do not change with the theme.
 
 ## Cohorts and quotes
 

@@ -1,14 +1,14 @@
 import { esc } from "./util.js";
 import { kidsOf, has, innerOf, textOf } from "../core/dom.js";
 
-// The behaviour compass: an icon beside four fixed cards, two by two. The order is the reading order, row by row.
+// The behaviour compass: four fixed cards with a picture behind them, two by two. The order is the reading order, row by row.
 const CARDS = [["attending", "Attending"], ["understanding", "Understanding"], ["empathising", "Empathising"], ["helping", "Helping"]];
 const text = "<p>[Say what this means.]</p>";
 
 export default {
   id: "compass",
   label: "Behaviour compass",
-  description: "An icon beside four coloured cards: attending, understanding, empathising and helping.",
+  description: "Four coloured cards (attending, understanding, empathising and helping) with a compass picture behind them.",
   group: "Text",
   placement: "content",
   accepts: null,
