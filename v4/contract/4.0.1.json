@@ -121,6 +121,7 @@
     "pill-group",
     "plain-text",
     "quotes",
+    "quotes--grid",
     "ref",
     "ref-pop",
     "ref__link",
@@ -135,7 +136,9 @@
     "subnav--sticky",
     "subnav__list",
     "table--striped",
+    "table-no",
     "table-scroll",
+    "table-yes",
     "tight-heading",
     "timestamp",
     "toc-link"

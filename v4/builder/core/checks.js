@@ -31,6 +31,7 @@ export function checkPage(page, registry = BLOCKS) {
       v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || "(no title)"}" has no real web address yet.`));
       v.cards.forEach((c) => !c.image.trim() && here(`the card "${c.title || "(no title)"}" has no picture yet.`));
     }
+    if (node.type === "table" && v.cells.head.some((c) => !String(c).replace(/<[^>]*>/g, "").trim())) here("a heading cell in the top row is empty.");
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
     if (node.type === "compass") {
       if (!String(v.icon).trim()) here("the compass icon has no web address yet.");

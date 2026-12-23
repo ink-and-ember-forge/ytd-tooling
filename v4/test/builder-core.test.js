@@ -493,20 +493,19 @@ test("parts that do not fit are listed with a reason, and each can be kept as co
     return c;
   };
   const kept = importPage(withTrack(), { parse });
-  // the About page also has a table, which the template has no block for yet: that is listed too (p1), and the button is p2
-  assert.deepEqual(kept.problems.map((p) => [p.id, p.kind]), [["p1", "unreadable"], ["p2", "lossy"]]);
-  const lossy = kept.problems[1];
+  assert.deepEqual(kept.problems.map((p) => [p.id, p.kind]), [["p1", "lossy"]]);
+  const lossy = kept.problems[0];
   assert.deepEqual({ label: lossy.label, choice: lossy.choice, leave: lossy.leave }, { label: "Buttons", choice: "custom", leave: "remove" });
   assert.ok(lossy.before.includes("data-track") && !lossy.after.includes("data-track"), "before and after show what would change");
   assert.ok(kept.raw.length >= 1 && renderPage(kept.page).includes('data-track="yes"'), "kept as code, exactly");
 
-  const template = importPage(withTrack(), { parse, choices: { p2: "template" } });
+  const template = importPage(withTrack(), { parse, choices: { p1: "template" } });
   assert.ok(!template.raw.some((x) => x.startsWith("buttons")));
   assert.ok(!renderPage(template.page).includes("data-track"));
   assert.ok(JSON.stringify(template.page.children).includes('"type":"buttons"'));
-  assert.equal(template.problems.length, 2, "the section around the button is not flagged again for the same difference");
+  assert.equal(template.problems.length, 1, "the section around the button is not flagged again for the same difference");
 
-  const left = importPage(withTrack(), { parse, choices: { p2: "leave" } });
+  const left = importPage(withTrack(), { parse, choices: { p1: "leave" } });
   assert.ok(!renderPage(left.page).includes("btn-group"), "left out");
 });
 
@@ -692,4 +691,20 @@ test("a video on its own is read as a Video block, keeping what the page wrote",
   const p = addNode(newPage("information"), null, "video", { values: { video: "https://www.youtube.com/embed/abc", title: "Make the pledge" } }).page;
   const { html } = writeRead(p);
   assert.ok(html.includes('title="Video: Make the pledge"') && html.includes('<div class="media-text__media"><iframe'));
+});
+
+test("a table with two heading rows, row headings and Yes and No cells comes back as a Table block", () => {
+  const p = addNode(newPage("information"), null, "table", { values: { twoRows: true, spanFirst: true, rowHeadings: true, cells: { head: ["Feature", "Public", "Holder"], sub: ["", "Free", "Staff"], body: [["Access", "Yes", "No"], ["More", "<ul><li>One</li></ul>", ""]] } } }).page;
+  const { html, page } = writeRead(p);
+  assert.ok(html.includes('rowspan="2">Feature</th>') && html.includes('<th scope="row">Access</th><td class="table-yes">Yes</td><td class="table-no">No</td>'));
+  assert.equal((html.match(/scope="col"/g) ?? []).length, 5);
+  assert.deepEqual(page.children[0].values.cells, p.children[0].values.cells);
+});
+
+test("quotes go on any page, side by side, and a blank label writes nothing", () => {
+  const p = addNode(newPage("information"), null, "quotes").page;
+  const uid = p.children[0].children[1].uid;
+  const { html, page } = writeRead(updateValues(p, uid, { role: "" }));
+  assert.ok(html.includes('<div class="quotes quotes--grid"><figure><figcaption>Topic</figcaption>') && html.includes("<figure><blockquote>") && !html.includes("<figcaption></figcaption>"));
+  assert.equal(page.children[0].type, "quotes");
 });

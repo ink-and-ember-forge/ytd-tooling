@@ -36,6 +36,12 @@ Everything here is in `dist/ytd-template.css` and `dist/ytd-template.js`, built 
 
 `.action-list` holds `.action-list__item` rows, each a `.action-list__body` (heading and text) and a `.btn-group.btn-group--stack`. Buttons sit to the right of the text; `.action-list--below` puts them under it, side by side. At 600px and below both stack. Rows are spaced and divided by the list. Each button carries the row heading in a `.visually-hidden` span (`: Heading`), before any new-tab notice.
 
+## Tables and quotes
+
+A table is `.table-scroll[role=region][aria-label][tabindex=0] > table` (add `table--striped` for shading), with an optional `caption`, `thead` with one or two rows of `th scope="col"` (the first may have `rowspan="2"`) and `tbody`. A row heading is `th scope="row"`. A cell that says only Yes or No is `td.table-yes` or `td.table-no`.
+
+Quotes outside the Programme page are `div.quotes` (add `quotes--grid` for side by side) holding `figure`, each with an optional `figcaption` and a `blockquote` of `p`.
+
 ## References and video
 
 A marker is `<sup class="ref"><a class="ref__link" href="#ref-1" id="ref-1-from">`; the first marker for a number has the `id`. The list is `.references > ol.references__list > li#ref-1`, each with its link, an optional `.references__source` and, when cited, a `.references__back` link. `70-references.js` shows the title in `.ref-pop` on hover and keyboard focus. In the builder, authors type `[1]`.

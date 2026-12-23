@@ -716,6 +716,22 @@ body > main > article.plain-text {
     }
   }
 
+  td.table-yes,
+  td.table-no {
+    text-align: center;
+    font-weight: 700;
+  }
+
+  td.table-yes {
+    background-color: #e6f4ea;
+    color: #14532d;
+  }
+
+  td.table-no {
+    background-color: #fdecec;
+    color: #8a1c1c;
+  }
+
   .table-scroll {
     /* The scrolling box. The table styling itself (header, dividers, striped rows) is in the base CSS, so a table that is
        not made by this block looks the same. A wide table scrolls here, sideways, instead of widening the page. */
@@ -2005,6 +2021,13 @@ body > main > article.plain-text {
   margin: 0.25rem 0 0;
 }
 
+
+/* Quotes side by side: as many columns as fit, one on a phone. */
+#page-container .quotes--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1.5rem;
+}
 
 /* Participant quotes. */
 #page-container .quotes figcaption {

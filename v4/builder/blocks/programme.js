@@ -87,6 +87,7 @@ const quoteParagraphs = (text) => {
 export const quote = {
   id: "quote",
   page: "programme",
+  anyPage: true, // also used by the Quotes block on other pages
   label: "Quote",
   description: "What one person said, written or as a video, and their role.",
   group: "Programme",
@@ -94,20 +95,22 @@ export const quote = {
   accepts: null,
   uses: [],
   fields: [
-    { type: "text", id: "role", label: "Their role", help: "For example Staff nurse. A name is not needed." },
+    { type: "text", id: "role", label: "Label (optional)", help: "A short line above the quote: the person's role, such as Staff nurse, or a topic. A name is not needed." },
     { type: "text", id: "video", label: "YouTube video address (optional)", help: "Leave this blank for a written quote. To show a video instead, paste the YouTube address here." },
     { type: "textarea", id: "text", label: "What they said", help: "Leave the quotation marks out. They are added for you. Press Enter to start a new paragraph.", showIf: (v) => !v.video },
   ],
   defaults: () => ({ role: "Role title", video: "", text: "[What the participant said.]" }),
-  generateHTML: (v) =>
-    v.video
-      ? `<figure><figcaption>${esc(v.role)}</figcaption><div class="media-text__media"> <iframe allow="${VIDEO_ALLOW}" allowfullscreen src="${esc(videoAddress(v.video))}" title="Video: ${esc(v.role)}"></iframe></div></figure>`
-      : `<figure><figcaption>${esc(v.role)}</figcaption><blockquote>${quoteParagraphs(v.text)}</blockquote></figure>`,
-  match: (el) =>
-    el.tagName === "FIGURE" && el.firstElementChild?.tagName === "FIGCAPTION" && (!!el.querySelector(":scope > blockquote > p") || !!el.querySelector(":scope > .media-text__media > iframe")),
+  generateHTML: (v) => {
+    const label = String(v.role ?? "").trim();
+    const caption = label ? `<figcaption>${esc(v.role)}</figcaption>` : "";
+    return v.video
+      ? `<figure>${caption}<div class="media-text__media"> <iframe allow="${VIDEO_ALLOW}" allowfullscreen src="${esc(videoAddress(v.video))}" title="Video: ${esc(label || "quote")}"></iframe></div></figure>`
+      : `<figure>${caption}<blockquote>${quoteParagraphs(v.text)}</blockquote></figure>`;
+  },
+  match: (el) => el.tagName === "FIGURE" && (!!el.querySelector(":scope > blockquote > p") || !!el.querySelector(":scope > .media-text__media > iframe")),
   parse: (el) => {
     const iframe = el.querySelector(":scope > .media-text__media > iframe");
-    const role = textOf(el.firstElementChild);
+    const role = textOf(el.querySelector(":scope > figcaption"));
     if (iframe) return { values: { role, video: iframe.getAttribute("src") ?? "", text: "" } };
     const paras = [...el.querySelectorAll(":scope > blockquote > p")].map(textOf);
     paras[0] = paras[0].replace(/^"/, "");
