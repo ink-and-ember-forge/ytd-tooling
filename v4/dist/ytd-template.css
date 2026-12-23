@@ -1714,6 +1714,11 @@ body > main > article.plain-text {
   }
 }
 
+/* Two pictures beside text, one after the other, would otherwise touch. */
+#page-container .media-text + .media-text {
+  margin-top: 2.5rem;
+}
+
 /* Subnav: a coloured band whose links go to other pages in the same section, or to sections of one page.
    The current link carries aria-current="page" and is a shade darker.
      (none)    under the banner, links to other pages (About, Policies)
