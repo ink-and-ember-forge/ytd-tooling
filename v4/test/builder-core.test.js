@@ -838,3 +838,12 @@ test("a tiles directory offers only its own blocks, starts with tiles, and keeps
   assert.ok(checkPage({ ...moved, children: [] }).some((c) => /needs at least one Navigation tiles block/.test(c.message)));
   assert.ok(checkPage({ ...start, shell: { ...start.shell, top: "intro" } }).some((c) => c.message === "The picture beside the title has no web address yet."));
 });
+
+test("every supported test page opens with nothing left out, and words outside the blocks that would be dropped are listed", () => {
+  for (const name of [...SUPPORTED, "programme"]) assert.deepEqual(imp(`${name}.html`).lost, [], name);
+  for (const where of [".content-column", ".main-grid", "header.header"]) {
+    const container = containerOf("information.html");
+    container.querySelector(where).insertAdjacentHTML("beforeend", "<p>Stray words</p>");
+    assert.deepEqual(importPage(container, { parse }).lost, ["Stray", "words"], where);
+  }
+});

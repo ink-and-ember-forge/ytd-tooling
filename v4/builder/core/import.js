@@ -212,7 +212,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
     number2(page.children);
     page.nextUid = uid2;
     const same2 = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
-    return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks, problems };
+    return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
   }
 
   const timestamp = kidsOf(body).find((e) => e.tagName === "P" && has(e, "timestamp"));
@@ -264,5 +264,29 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
 
   // the whole page must come back identical too
   const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
-  return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems };
+  return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
+}
+
+// What the page had that would not be there afterwards: words, and the addresses and descriptions of links and pictures. Only the blocks
+// can be kept as Custom code, so anything extra around them (beside the banner, say) would otherwise go without a word.
+function lostParts(before, after) {
+  const read = (root) => {
+    const words = [];
+    const visit = (node) => {
+      if (node.nodeType === 3) words.push(...node.nodeValue.split(/\s+/).filter(Boolean));
+      if (node.nodeType !== 1) return;
+      for (const name of ["href", "src", "alt"]) if (node.getAttribute(name)) words.push(node.getAttribute(name));
+      node.childNodes.forEach(visit);
+    };
+    root.normalize(); // a word can arrive as two pieces of text, split at an apostrophe
+    visit(root);
+    return words;
+  };
+  const left = new Map();
+  for (const w of read(after)) left.set(w, (left.get(w) ?? 0) + 1);
+  return read(before).filter((w) => {
+    const n = left.get(w) ?? 0;
+    left.set(w, n - 1);
+    return n <= 0;
+  });
 }

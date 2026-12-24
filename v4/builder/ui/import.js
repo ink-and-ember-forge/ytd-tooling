@@ -3,12 +3,10 @@
 import { importPage } from "../core/import.js";
 import { importWelsh } from "../translate/diff.js";
 import { welshReport } from "./import-welsh.js";
+import { SHELLS, FIXED } from "../core/shells.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
 
-// The templates this screen opens. The reading works for the other templates too; they are added here when they have been tried.
-const OPENS = ["programme"];
-const TEMPLATE_NAMES = { programme: "Programme page" };
 
 const ASK = {
   lossy: [
@@ -38,7 +36,7 @@ export function createImport(store, { onOpened = () => {} } = {}) {
     <form method="dialog" class="library-head"><h2 id="import-title">Open a page from its code</h2><button class="mini" value="close">Close</button></form>
     <div class="import-body">
       <div class="import-paste">
-        <p class="help">Paste the code of a page that is already on the platform, starting at <code>&lt;div id="page-container"</code>. The builder reads it into blocks you can edit. It only opens Programme pages for now.</p>
+        <p class="help">Paste the code of a page that is already on the platform, starting at <code>&lt;div id="page-container"</code>. The builder reads it into blocks you can edit.</p>
         <label for="import-code">The page's code</label>
         <textarea id="import-code" class="code-box" rows="10" spellcheck="false"></textarea>
         <p class="import-error" role="alert" hidden></p>
@@ -83,7 +81,6 @@ export function createImport(store, { onOpened = () => {} } = {}) {
       return fail("I could not read that page. Check that you pasted all of it, to the end.");
     }
     if (!result.ok) return fail(`I could not open this page. ${result.reason}`);
-    if (!OPENS.includes(result.page.shell.preset)) return fail("This looks like a different template. Only Programme pages can be opened from code for now; the other templates will follow.");
     showReview(result);
   };
 
@@ -100,11 +97,21 @@ export function createImport(store, { onOpened = () => {} } = {}) {
     review.hidden = false;
     review.replaceChildren();
     const blocks = Object.values(result.blocks).reduce((a, b) => a + b, 0);
-    const name = TEMPLATE_NAMES[result.page.shell.preset];
-    review.append(el("p", {}, el("strong", { textContent: result.page.meta.title || "(no title)" }), ` is a ${name}. The builder found ${blocks} blocks in it.`));
+    const name = (SHELLS[result.page.shell.preset] ?? FIXED[result.page.shell.preset]).label;
+    review.append(el("p", {}, el("strong", { textContent: result.page.meta.title || "(no title)" }), ` opens with the "${name}" template. The builder found ${blocks} blocks in it.`));
     if (result.same && !result.problems.length) review.append(el("p", { className: "import-ok", textContent: "✓ This page comes back identical. Opening it and getting the code again changes nothing." }));
-    else if (!result.problems.length) review.append(el("p", { className: "import-note", textContent: "The blocks come back as they are. A few small details around them (such as spacing or the key facts at the top) would be written slightly differently." }));
+    else if (!result.problems.length) review.append(el("p", { className: "import-note", textContent: "The blocks come back as they are. A few small details around them would be written slightly differently." }));
     else review.append(el("p", { className: "import-note", textContent: `${result.problems.length} ${result.problems.length === 1 ? "part does" : "parts do"} not fit the template exactly. Choose what to do with ${result.problems.length === 1 ? "it" : "each one"}.` }));
+
+    // Follows the choices below: what would not be in the page once it is opened.
+    const lostBox = el("p", { className: "import-note import-lost" });
+    lostBox.setAttribute("role", "status");
+    const showLost = (lost) => {
+      lostBox.hidden = !lost.length;
+      lostBox.textContent = `This would be left out of the page: ${clip(lost.join(" "), 500)}. Check the code, or keep a copy of it, before you open the page.`;
+    };
+    review.append(lostBox);
+    const recheck = () => showLost(importPage(container, { parse: parseHtml, choices: choicesFrom() }).lost);
 
     result.problems.forEach((p, i) => {
       const options = [...ASK[p.kind], LEAVE[p.leave]];
@@ -124,7 +131,7 @@ export function createImport(store, { onOpened = () => {} } = {}) {
       review.append(set);
     });
 
-    review.onchange = null;
+    review.onchange = recheck;
     // The Welsh is paired with the page as it will open, so it follows the choices above.
     if (welshContainer) {
       const welshBox = el("div", { className: "import-welsh-result" });
@@ -138,7 +145,7 @@ export function createImport(store, { onOpened = () => {} } = {}) {
         return paired.error ? null : paired.page;
       };
       pairWelsh();
-      review.onchange = pairWelsh;
+      review.onchange = () => { recheck(); pairWelsh(); };
     }
 
     review.append(el("p", { className: "help", textContent: "Opening this replaces the page you are working on. To keep that one, use Project, then Save to a file, first." }));
@@ -159,6 +166,7 @@ export function createImport(store, { onOpened = () => {} } = {}) {
     });
     actions.append(open, back);
     review.append(actions);
+    recheck(); // once the choices are on the screen
   };
 
   dialog.querySelector('[data-act="read"]').addEventListener("click", read);

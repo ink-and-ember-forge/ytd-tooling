@@ -407,10 +407,10 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Get code" }).click();
     assert.ok((await page.locator("dialog.export textarea").first().inputValue()).includes('data-track="yes"'), "kept exactly as it was");
     await page.keyboard.press("Escape");
-    // a different template is turned away with a reason
+    // a layout the builder does not have yet is turned away with a reason
     await openDialog();
-    await read(fs.readFileSync(path.join(root, "v4/pages/information.html"), "utf8"));
-    assert.match(await page.locator("#import-page .import-error").innerText(), /Only Programme pages/);
+    await read(fs.readFileSync(path.join(root, "v4/pages/directory-pathways.html"), "utf8"));
+    assert.match(await page.locator("#import-page .import-error").innerText(), /pathways directory/);
     await page.keyboard.press("Escape");
   });
   await step("a Welsh page can be pasted in: its sentences are paired, and an English edit afterwards is pointed out", async () => {
@@ -480,6 +480,27 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Welsh translation" }).click();
     assert.equal(await page.locator(".tr-nowelsh").count(), 1);
     await page.getByRole("button", { name: "Edit", exact: true }).click();
+  });
+
+  await step("every supported template's page can be opened from its code, and anything that would be left out is listed", async () => {
+    const names = { about: "About page", "directory-tiles": "Directory page: tiles", "directory-tiles-intro": "Directory page: tiles", "hub-home": "Hub home page", information: "Information page", policy: "Policies and guidance page", "resources-full": "Information page" };
+    const openWith = async (code) => {
+      await page.locator("#menu-project summary").click();
+      await page.getByRole("button", { name: /open a page from its code/i }).click();
+      await page.locator("#import-code").fill(code);
+      await page.getByRole("button", { name: "Read the page" }).click();
+    };
+    const codeOf = (name) => fs.readFileSync(path.join(root, `v4/pages/${name}.html`), "utf8").match(/<div id="page-container"[\s\S]*(?=<details class="mock-tag")/)[0];
+    for (const [name, template] of Object.entries(names)) {
+      await openWith(codeOf(name));
+      await page.locator(".import-review", { hasText: `"${template}" template` }).waitFor();
+      assert.equal(await page.locator(".import-lost").isVisible(), false, name);
+      await page.getByRole("button", { name: "Open the page" }).click();
+    }
+    await openWith(codeOf("information").replace('<div class="content-body">', '<p>Stray words</p><div class="content-body">'));
+    await page.locator(".import-lost", { hasText: "Stray words" }).waitFor();
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.keyboard.press("Escape");
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
