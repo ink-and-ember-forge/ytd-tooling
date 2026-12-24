@@ -1,6 +1,7 @@
 // Page settings: the parts of a page that are not blocks. The form edits a flat set of values; these two functions turn a page into
 // those values and apply edited values back, so the form needs to know nothing about the page's shape.
 import { SHELLS, FIXED } from "./shells.js";
+import { addNode, hasBlock } from "./page.js";
 
 const blankBanner = () => ({ src: "", alt: "" });
 const blankSubnav = () => ({ label: "", items: [] });
@@ -13,6 +14,8 @@ export function settingsToValues(page) {
     updated: meta.updated,
     top: shell.top,
     banner: { ...(page.banner ?? blankBanner()) },
+    introHtml: page.intro?.html ?? "",
+    introImage: page.intro?.image ?? "",
     subnav: !!shell.subnav,
     subnavLabel: (page.subnav ?? blankSubnav()).label,
     subnavItems: (page.subnav ?? blankSubnav()).items.map((i) => ({ ...i })),
@@ -47,6 +50,8 @@ export function applySettings(page, v) {
     ...common,
     shell: { ...page.shell, top: v.top, toc: v.toc, width: v.width, subnav: v.subnav, glance: v.glance },
     banner: { ...v.banner },
+    // Kept when the top of the page is something else, so switching back brings it back.
+    ...((v.top === "intro" || page.intro) && { intro: { html: v.introHtml, image: v.introImage } }),
     subnav: { label: v.subnavLabel, items: v.subnavItems.map((i) => ({ ...i })) },
     atAGlance: { heading: v.glanceHeading, items: [...v.glanceItems] },
   };
@@ -58,11 +63,12 @@ export function changeShell(page, presetId) {
   if (page.shell.fixed || FIXED[presetId]) throw new Error("The Programme layout is fixed: it can't be switched to or from another template.");
   const s = SHELLS[presetId];
   if (!s) throw new Error(`Unknown page shell "${presetId}"`);
-  return {
+  const next = {
     ...page,
     shell: { preset: presetId, top: s.top, toc: s.toc, width: s.width, subnav: s.subnav, glance: s.atAGlance },
     banner: page.banner ?? (s.top === "banner" ? blankBanner() : null),
     subnav: page.subnav ?? (s.subnav ? blankSubnav() : null),
     atAGlance: page.atAGlance ?? (s.atAGlance ? blankGlance() : null),
   };
+  return s.needs && !hasBlock(next, s.needs) ? addNode(next, null, s.needs).page : next;
 }

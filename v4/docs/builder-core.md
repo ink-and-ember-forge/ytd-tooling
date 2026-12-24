@@ -28,6 +28,8 @@ Every function that changes a page returns a new page and leaves the old one alo
 
 The seven page templates are presets over a few options, not seven layouts. Six are shells now: Information, Resources, Policy, About, Hub home and the tiles Directory. A shell's content area takes **any block from the library**, so a page is whatever blocks it needs.
 
+A shell can also limit the blocks (`blocks`) and require one (`needs`). The tiles Directory offers only Navigation tiles, Section, Picture with text and Text, starts with a tiles block and won't remove the last one. Blocks already on a page are never deleted: "Before you publish" lists the ones the template does not use. It can also open with the title and introduction beside a picture (`top: "intro"`) in place of the banner; the intro is kept in the project when the banner is chosen, but is not in the exported code.
+
 **Programme** and the **pathways Directory** have fixed layouts (a hero or an intro in place of the banner, a facts strip, filters) and need their own blocks. Until those exist the importer refuses them with a reason ("It uses a hero or intro layout") instead of misreading them.
 
 ## A block

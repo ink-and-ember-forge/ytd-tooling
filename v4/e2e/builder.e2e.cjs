@@ -229,6 +229,27 @@ const server = http.createServer((req, res) => {
     await page.frameLocator(".preview-frame").locator('.card-grid--tiles[style="--columns: 2;"] .card--tile').nth(3).waitFor({ state: "attached" });
   });
 
+  await step("a tiles directory starts with tiles, offers only its blocks, keeps the last tiles block, and can open with the title beside a picture", async () => {
+    await page.locator("#menu-project summary").click();
+    await page.locator("#new-page").click();
+    await page.locator("button.template-card", { hasText: "Directory page: tiles" }).click();
+    await page.getByLabel("Page title").fill("Employer training");
+    await page.getByLabel("Under the page header").selectOption("intro");
+    await page.getByLabel("Picture web address").fill("picture.png");
+    await page.locator(".settings .ql-editor").first().fill("Choose your organisation.");
+    await page.frameLocator(".preview-frame").locator(".media-text--intro h1", { hasText: "Employer training" }).waitFor({ state: "attached" });
+    await page.locator(".outline-item", { hasText: "Navigation tiles" }).click();
+    assert.ok(await page.locator(".outline-tools").getByRole("button", { name: "Remove" }).isDisabled());
+    await page.getByRole("button", { name: /add block/i }).last().click();
+    assert.equal(await page.locator(".library-block").count(), 4);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
+    assert.ok(code.includes("media-text--intro") && code.includes("<p>Choose your organisation.</p>"), code);
+    assert.equal(code.split("<h1").length, 2);
+    await page.keyboard.press("Escape");
+  });
+
   await step("a Programme page has fixed, pre-filled sections and builds the links under the banner", async () => {
     await page.keyboard.press("Escape"); // close the Get code dialog from the step before
     await page.locator("#menu-project summary").click();

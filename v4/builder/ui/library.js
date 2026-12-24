@@ -1,6 +1,6 @@
 // The block library: a dialog opened by an Add block button. It lists only the blocks that can go where the button is.
 import { BLOCK_LIST } from "../blocks/index.js";
-import { canContain } from "../core/page.js";
+import { canAdd } from "../core/page.js";
 import { blockThumbnail } from "./block-thumbnail.js";
 
 const GROUP_ORDER = ["Structure", "Text", "Content", "Links", "Interactive", "Advanced"];
@@ -65,7 +65,7 @@ export function createLibrary() {
     // Show the blocks that fit inside `parentUid` (null = the page's content). `pick(blockId)` runs when one is chosen.
     open(page, parentUid, pick) {
       theme = page.theme;
-      choices = BLOCK_LIST.filter((b) => canContain(page, parentUid, b.id));
+      choices = BLOCK_LIST.filter((b) => canAdd(page, parentUid, b.id));
       onPick = pick;
       search.value = "";
       draw();
