@@ -42,6 +42,14 @@ export function checkPage(page, registry = BLOCKS) {
       if (v.cards.some((c) => /\[Write[^\]]*\]/.test(c.body))) here("a card still has the instructions in square brackets. Replace them with your text.");
     }
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
+    if (node.type === "nav-tiles") {
+      v.tiles.forEach((t, i) => {
+        const which = String(t.name).trim() ? `the tile "${t.name}"` : `tile ${i + 1}`;
+        if (!String(t.name).trim()) here(`${which} has no name yet.`);
+        if (!String(t.logo).trim()) here(`${which} has no logo web address yet.`);
+        if (unfinished(t.url)) here(`${which} has no real web address yet.`);
+      });
+    }
     if (node.type === "compass") {
       if (!String(v.icon).trim()) here("the compass icon has no web address yet.");
       if (Object.values(v).some((x) => /\[Say what this means\.\]/.test(x))) here("a card still has the instructions in square brackets. Replace them with your text.");

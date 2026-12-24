@@ -744,3 +744,44 @@ test("picture cards and navigation cards are not taken for each other", () => {
     assert.equal(page.children[0].type, type);
   }
 });
+
+test("directory tiles open as a Navigation tiles block, with no custom code, and come back unchanged", () => {
+  const r = imp("directory-tiles.html");
+  assert.deepEqual(r.raw, []);
+  assert.deepEqual(r.problems, []);
+  assert.equal(r.blocks["nav-tiles"], 1);
+  assert.equal(r.same, true);
+});
+
+test("navigation tiles: two or three across; the label is the name, except on a tile that opens in a new tab", () => {
+  const tiles = [
+    { name: "Women's health", logo: "a.png", url: "/bcuhb", newTab: false },
+    { name: "Away", logo: "b.png", url: "https://example.org", newTab: true },
+  ];
+  const html = renderNode({ uid: 1, type: "nav-tiles", values: { columns: "2", tiles }, children: [] }, newContext());
+  assert.match(html, /style="--columns: 2;"/);
+  const [same, away] = parse(html).querySelectorAll("a");
+  assert.equal(same.getAttribute("aria-label"), "Women's health");
+  assert.equal(same.getAttribute("target"), null);
+  assert.equal(away.getAttribute("aria-label"), null, "a label would hide the new-tab notice from screen readers");
+  assert.equal(away.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(away.querySelector(".card__title .visually-hidden").textContent, " (opens in a new tab)");
+  const def = BLOCKS["nav-tiles"];
+  assert.deepEqual(def.parse(parse(html).firstElementChild).values, { columns: "2", tiles });
+});
+
+test("navigation tiles: a tile whose label says something else is not rewritten without asking", () => {
+  const container = containerOf("directory-tiles.html");
+  container.querySelector(".card--tile").setAttribute("aria-label", "Something else");
+  const r = importPage(container, { parse });
+  assert.equal(r.problems[0]?.block, "nav-tiles");
+  assert.equal(r.problems[0]?.kind, "lossy");
+});
+
+test("navigation tiles: a missing name, logo or web address is flagged", async () => {
+  const { checkPage } = await import("../builder/core/checks.js");
+  const tiles = [{ name: "", logo: "", url: "#placeholder", newTab: false }, { name: "Fine", logo: "a.png", url: "/bcuhb", newTab: false }];
+  const { page } = addNode(newPage("directory-tiles"), null, "nav-tiles", { values: { tiles } });
+  const found = checkPage(page).map((c) => c.message).filter((m) => m.startsWith("Navigation tiles:"));
+  assert.deepEqual(found, ["Navigation tiles: tile 1 has no name yet.", "Navigation tiles: tile 1 has no logo web address yet.", "Navigation tiles: tile 1 has no real web address yet."]);
+});
