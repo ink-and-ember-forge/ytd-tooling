@@ -63,7 +63,7 @@ export function previewDocument(page, { scroll = 0, selected = "page", bodyHtml 
 <link rel="stylesheet" href="${dist("ytd-template.css")}" />
 ${lib(VENDOR.bootstrapCss, "css")}
 ${lib(VENDOR.fontAwesomeCss, "css")}
-<style>html,body{margin:0}.preview-chrome{padding:10px 16px;background:#f1f1f1;border-bottom:1px solid #ddd;font:13px sans-serif;color:#555}.ytd-selected{outline:3px solid #0a7d6c;outline-offset:3px}</style>
+<style>html,body{margin:0}.preview-chrome{padding:10px 16px;background:#f1f1f1;border-bottom:1px solid #ddd;font:13px sans-serif;color:#555}.ytd-selected{outline:3px solid #0a7d6c;outline-offset:3px}.card--pathway.ytd-selected[hidden]{display:flex!important}</style>
 </head><body>
 <div class="public-site-header preview-chrome">The platform's own header (not part of your page)</div>
 ${lib(VENDOR.bootstrapJs, "js")}

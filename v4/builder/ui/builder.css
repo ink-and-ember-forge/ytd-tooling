@@ -250,3 +250,5 @@ dialog.import { width: min(860px, 94vw); }
 .table-cell.is-head { font-weight: 700; background: var(--soft); }
 .table-cell[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
 .table-cell:disabled { visibility: hidden; }
+
+.ticks-list { max-height: 14rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; margin-top: .4rem; }

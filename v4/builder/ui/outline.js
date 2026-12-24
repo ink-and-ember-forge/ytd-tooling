@@ -1,7 +1,7 @@
 // The outline: the page's settings, then every block in order, with the controls to add, move, copy and remove them.
 import { BLOCKS } from "../blocks/index.js";
-import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove } from "../core/page.js";
-import { SHELLS } from "../core/shells.js";
+import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove, isLocked } from "../core/page.js";
+import { SHELLS, FIXED } from "../core/shells.js";
 import { resolveDrop, outdent, indent } from "../core/drag.js";
 import { summarise } from "./summary.js";
 import { toast } from "./toast.js";
@@ -33,7 +33,7 @@ export function createOutline(root, store, library) {
     li.className = "outline-block" + (def.accepts !== null ? " is-container" : "") + (collapsed.has(node.uid) ? " is-collapsed" : "");
     li.dataset.uid = node.uid;
     const selected = store.selection === node.uid;
-    const locked = !findNode(store.page, node.uid).parent && store.page.shell.fixed; // the sections of a fixed layout stay where they are
+    const locked = isLocked(store.page, node, findNode(store.page, node.uid).parent);
     const head = document.createElement("div");
     head.className = "outline-head";
     if (!locked) {
@@ -226,11 +226,12 @@ export function createOutline(root, store, library) {
     const addBtn = document.createElement("button");
     addBtn.type = "button";
     addBtn.className = "add-block add-block--page";
-    addBtn.textContent = "+ Add block";
-    addBtn.addEventListener("click", () => askAdd(null));
+    const adds = page.shell.fixed ? FIXED[page.shell.preset].adds : null;
+    addBtn.textContent = adds ? `+ Add a ${BLOCKS[adds].label.toLowerCase()}` : "+ Add block";
+    addBtn.addEventListener("click", () => (adds ? add(null, adds) : askAdd(null)));
     addLi.className = "outline-add";
     addLi.append(addBtn);
-    if (!page.shell.fixed) ul.append(addLi);
+    if (!page.shell.fixed || adds) ul.append(addLi);
     root.append(ul);
 
     if (active) {

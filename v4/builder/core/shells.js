@@ -10,7 +10,7 @@
 //   atAGlance  a short summary box between the heading and the content
 //
 // `contentMode` says what the content area accepts: "free" is any block from the library. Programme and the pathways directory
-// have fixed layouts (a hero, a facts strip, filters) and need their own blocks, so they are not presets yet.
+// have fixed layouts (a hero, a facts strip, filters) with blocks of their own, listed in FIXED.
 
 export const SHELLS = {
   information: { label: "Information page", use: "Explain a topic and point to the next step.", top: "banner", toc: true, width: "standard", subnav: false, atAGlance: true, contentMode: "free" },
@@ -23,14 +23,13 @@ export const SHELLS = {
 
 export const THEMES = ["gwella", "ytydysgu"];
 
-// Fixed layouts: the page's frame and its sections are set, and the editor fills them in. Programme is built; the pathways directory is not
-// yet (its filters have to really filter, which needs its own design first).
+// Fixed layouts: the page's frame is set, and the editor fills it in.
 export const FIXED = {
   programme: { label: "Programme page", use: "Help someone decide whether to take part, and apply." },
+  // `adds` is the one kind of block an editor adds, removes and reorders; everything else on a fixed layout stays put.
+  "directory-pathways": { label: "Directory page: pathways", use: "Choose a learning pathway from cards you can filter.", adds: "pathway" },
 };
 
-export const COMING_SOON = [
-  { id: "directory-pathways", label: "Directory page: pathways", use: "Choose a learning pathway from cards you can filter." },
-];
+export const COMING_SOON = [];
 
 export const isFixed = (page) => !!page.shell.fixed;

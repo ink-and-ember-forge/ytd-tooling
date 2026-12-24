@@ -27,7 +27,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
 
   let layout = "free";
   const ctx = { tocLabels: undefined };
-  const defsFor = () => BLOCK_LIST.filter((d) => d.match && (layout === "programme" ? d.page === "programme" : !d.page || d.anyPage));
+  const defsFor = () => BLOCK_LIST.filter((d) => d.match && (layout === "free" ? !d.page || d.anyPage : d.page === layout));
 
   const build = (el, def) => {
     const parsed = def.parse(el, ctx);
@@ -141,7 +141,8 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   const backEl = find((e) => has(e, "back-to-top"));
   if (find((e) => e.tagName === "SECTION" && has(e, "hero"))) return importProgramme();
   const introEl = find((e) => has(e, "media-text--intro"));
-  if (introEl && (container.querySelector(".filters") || !has(gridEl ?? introEl, "main-grid--wide"))) return fail("It uses an intro layout with filters (the pathways directory), which needs its own blocks (not built yet).");
+  const pathwaysEl = container.querySelector(".pathways");
+  if (introEl && !pathwaysEl && (container.querySelector(".filters") || !has(gridEl ?? introEl, "main-grid--wide"))) return fail("It uses an intro layout with the old filters of the pathways directory, which the builder can't read. Start a new page from the pathways template.");
   if (!gridEl) return fail("It has no main area.");
   if (gridEl.tagName !== "DIV") return fail(`Its main area is a <${gridEl.tagName.toLowerCase()}>. The template uses a <div>, because the platform already has a <main>.`);
   if (subnavEl && has(subnavEl, "subnav--sticky")) return fail("It uses the sticky in-page subnav (not built yet).");
@@ -165,6 +166,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
 
   // ---- the content -----------------------------------------------------------------------------------------------
   ctx.tocLabels = tocLabels;
+  if (pathwaysEl) layout = "directory-pathways";
 
   function importProgramme() {
     layout = "programme";
@@ -216,7 +218,8 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   }
 
   const timestamp = kidsOf(body).find((e) => e.tagName === "P" && has(e, "timestamp"));
-  const children = nodes(kidsOf(body).filter((e) => e !== timestamp));
+  const cardsEl = pathwaysEl?.querySelector(".card-grid--pathways");
+  const children = nodes(cardsEl ? kidsOf(cardsEl) : kidsOf(body).filter((e) => e !== timestamp));
 
   // A wide page of tiles, with nothing a tile directory does not offer (Custom code aside), is one; so is one with the intro.
   const tiles = SHELLS["directory-tiles"];
@@ -224,6 +227,8 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   const collect = (list) => list.forEach((n) => { types.push(n.type); collect(n.children); });
   collect(children);
   if (introEl || (wide && !tocEl && !subnavEl && types.includes(tiles.needs) && types.every((t) => t === "html" || tiles.blocks.includes(t)))) preset = "directory-tiles";
+
+  if (pathwaysEl) preset = "directory-pathways";
 
   let intro = null;
   if (introEl) {
@@ -236,7 +241,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
     schema: SCHEMA,
     baseVersion: container.getAttribute("data-base-version") ?? "4",
     theme: container.getAttribute("data-theme") ?? "gwella",
-    shell: { preset, top: introEl ? "intro" : bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard", subnav: !!subnavEl, glance: !!glanceEl },
+    shell: { preset, ...(pathwaysEl && { fixed: true }), top: introEl ? "intro" : bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard", subnav: !!subnavEl, glance: !!glanceEl },
     meta: { title: textOf(h1), updated: textOf(timestamp?.querySelector(".timestamp__date")) },
     banner: bannerEl ? { src: bannerEl.querySelector("img")?.getAttribute("src") ?? "", alt: bannerEl.querySelector("img")?.getAttribute("alt") ?? "" } : null,
     subnav: subnavEl

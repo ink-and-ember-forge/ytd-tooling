@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
     const cards = page.locator(".template-card");
     assert.ok((await cards.count()) >= 8);
     assert.ok((await page.locator(".template-card svg").count()) >= 8);
-    assert.equal(await page.locator("button.template-card:disabled").count(), 1);
+    assert.equal(await page.locator("button.template-card:disabled").count(), 0, "every template is built");
   });
   await step("choosing a template opens page settings", async () => {
     await page.locator("button.template-card").first().click();
@@ -409,7 +409,7 @@ const server = http.createServer((req, res) => {
     await page.keyboard.press("Escape");
     // a layout the builder does not have yet is turned away with a reason
     await openDialog();
-    await read(fs.readFileSync(path.join(root, "v4/pages/directory-pathways.html"), "utf8"));
+    await read('<div id="page-container" data-theme="gwella"><div class="media-text media-text--intro"></div><div class="main-grid main-grid--wide"><section class="filters"></section></div></div>');
     assert.match(await page.locator("#import-page .import-error").innerText(), /pathways directory/);
     await page.keyboard.press("Escape");
   });
@@ -501,6 +501,68 @@ const server = http.createServer((req, res) => {
     await page.locator(".import-lost", { hasText: "Stray words" }).waitFor();
     await page.getByRole("button", { name: "Back" }).click();
     await page.keyboard.press("Escape");
+  });
+
+  await step("a pathways directory: add and fill in a programme, and the page's own filters work", async () => {
+    await page.locator("#menu-project summary").click();
+    await page.locator("#new-page").click();
+    await page.locator("button.template-card", { hasText: "Directory page: pathways" }).click();
+    await page.getByLabel("Page title").fill("Find your pathway");
+    await page.getByRole("button", { name: "+ Add a programme" }).click();
+    await page.getByLabel("Title").fill("Second programme");
+    await page.getByLabel("Provider").selectOption("non-nhs");
+    await page.getByRole("group", { name: "Staff groups" }).getByRole("button", { name: "Select all" }).click();
+    await page.getByLabel("Applications are open all year").check();
+    assert.equal(await page.getByLabel("Closing date").isVisible(), false);
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
+    assert.ok(code.includes('data-non-nhs-provider="true"') && code.includes('data-closes="open"') && code.includes("allied-health-professional"));
+    await page.keyboard.press("Escape");
+
+    // the exported page itself, with the script that ships
+    const live = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+    live.on("pageerror", (e) => errors.push(e.message));
+    await live.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    await live.clock.setFixedTime(new Date("2026-12-24T12:00:00Z"));
+    await live.goto(base.replace("builder/index.html", "pages/directory-pathways.html"));
+    const shown = () => live.locator(".card--pathway:visible h3").allTextContents();
+    assert.deepEqual(await shown(), ["3D Programme", "Emerging Leaders", "Medical leadership", "Autumn cohort (closed example)"], "closed last, not NHS hidden");
+    assert.equal(await live.locator("[data-closed]:visible").count(), 1);
+    await live.getByLabel("Include offers from non-NHS providers").check();
+    assert.equal((await shown()).length, 5);
+    await live.getByLabel("Your staff group").selectOption("dental");
+    assert.ok(!(await shown()).includes("3D Programme") && !(await shown()).includes("Medical leadership"));
+    await live.getByLabel("Your organisation").selectOption("swansea-bay-uhb");
+    assert.equal((await shown()).length, 3);
+    const across = () => live.locator(".card-grid--pathways").evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
+    assert.equal(await across(), 2);
+    await live.getByRole("button", { name: "Hide filters" }).focus();
+    await live.keyboard.press("Enter");
+    assert.equal(await across(), 3);
+    assert.match(await live.locator(".pathways__still").innerText(), /Still filtering by: Dental, Swansea Bay UHB, Include offers/);
+    await live.getByRole("button", { name: "Show filters" }).click();
+    assert.equal(await live.locator(".pathways__still").isVisible(), false);
+    await live.getByRole("button", { name: "Clear filters" }).click();
+    assert.equal((await shown()).length, 4);
+    await live.setViewportSize({ width: 375, height: 800 });
+    assert.equal(await across(), 1);
+    // on a phone the filters start closed, behind one button that says how many apply, and the intro picture is gone
+    const opener = live.getByRole("button", { name: /^Filters/ });
+    assert.equal(await live.getByLabel("Your staff group").isVisible(), false);
+    assert.equal(await live.locator(".media-text--intro img").isVisible(), false);
+    await opener.click();
+    await live.getByLabel("Your staff group").selectOption("dental");
+    assert.match(await opener.innerText(), /Filters\s+\(1\)/);
+    const done = live.getByRole("button", { name: /^Show programmes/ });
+    assert.match(await done.innerText(), /\(2\)/);
+    await done.click();
+    assert.equal(await live.getByLabel("Your staff group").isVisible(), false);
+    assert.match(await live.locator(".pathways__still").innerText(), /Dental/);
+    assert.equal(await live.locator(".pathways__status").innerText(), "Programmes shown: 2");
+    await live.locator(".pathways__still").getByRole("button", { name: "Clear" }).click();
+    assert.equal(await opener.innerText().then((t) => t.trim()), "Filters");
+    assert.equal((await shown()).length, 4);
+    await live.close();
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();

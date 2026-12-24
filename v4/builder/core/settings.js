@@ -43,6 +43,7 @@ export function applySettings(page, v) {
     meta: { ...page.meta, title: v.title, updated: v.updated },
   };
   // A fixed layout (Programme) has its own settings and none of the layout options.
+  if (page.shell.preset === "directory-pathways") return { ...common, intro: { html: v.introHtml, image: v.introImage } };
   if (page.shell.fixed) {
     return { ...common, programme: { logo: { ...v.pLogo }, intro: v.pIntro, image: { ...v.pImage }, level: v.pLevel, levelUrl: v.pLevelUrl, eligibility: v.pEligibility, applications: page.programme.applications } };
   }
@@ -60,7 +61,7 @@ export function applySettings(page, v) {
 // Move a page to another template and keep what is on it. The options of the new template are applied; the data behind an option that
 // is switched off is kept, so switching back brings it back.
 export function changeShell(page, presetId) {
-  if (page.shell.fixed || FIXED[presetId]) throw new Error("The Programme layout is fixed: it can't be switched to or from another template.");
+  if (page.shell.fixed || FIXED[presetId]) throw new Error("A fixed layout can't be switched to or from another template.");
   const s = SHELLS[presetId];
   if (!s) throw new Error(`Unknown page shell "${presetId}"`);
   const next = {

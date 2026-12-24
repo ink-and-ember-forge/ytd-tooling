@@ -4,6 +4,7 @@ import { createIds } from "./ids.js";
 import { esc, newTabAttrs, NEW_TAB_TAIL } from "../blocks/util.js";
 import { VENDOR, REPO } from "./vendor.js";
 import { linkReferences } from "./refs.js";
+import { STAFF_GROUPS, ORGANISATIONS } from "./pathways.js";
 
 // Writes one block and everything inside it. A block may `resolve` first (claim its ids, list itself for the contents), then
 // offer a `scope` to its children (an accordion tells its items its name), then write itself around their output.
@@ -97,6 +98,40 @@ function renderProgramme(page, registry, mark) {
     .join("\n");
 }
 
+// The filters are fixed. They start hidden: the page's script shows them, so without it nothing is offered that would not work.
+const filterSelect = (id, label, name, list) => `<div class="filters__field"><label for="${id}">${label}</label><select id="${id}" data-filter-by="${name}"><option value="">Any</option>${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>`;
+const pathwayFilters = `<section class="filters pathways__filters" aria-label="Filters" hidden><div class="filters__header"><h2>Filters</h2><button type="button" class="btn btn--ghost btn--sm" data-panel-toggle aria-expanded="true" aria-controls="pathway-filters-panel" data-label-show="Show filters" data-label-hide="Hide filters">Hide filters</button></div><button type="button" class="btn btn--outline pathways__open" data-filters-open aria-expanded="false" aria-controls="pathway-filters-panel"><span>Filters <span data-filters-count></span></span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="filters__panel" id="pathway-filters-panel">${filterSelect("filter-staff-group", "Your staff group", "staff-group", STAFF_GROUPS)}${filterSelect("filter-organisation", "Your organisation", "organisation", ORGANISATIONS)}<label class="filters__checkbox"><input type="checkbox" data-filter-non-nhs /> Include offers from non-NHS providers</label><button type="button" class="btn btn--sm btn--outline" data-clear-filters>Clear filters</button><button type="button" class="btn btn--block pathways__done" data-filters-done>Show programmes (<span data-results-count></span>)</button></div></section>`;
+
+// The pathways directory: title and intro beside a picture, filters in a side column, then the programme cards.
+function renderPathways(page, registry, mark) {
+  const ctx = newContext({ mark });
+  const cards = page.children.map((n) => renderNode(n, ctx, registry)).join("\n");
+  return [
+    `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
+    intro(`<h1 id="header-h1">${esc(page.meta.title)}</h1>`, page.intro),
+    '<div class="main-grid main-grid--wide standard-container no-toc">',
+    '<div class="content-column">',
+    '<div class="content-body">',
+    '<div class="pathways">',
+    pathwayFilters,
+    '<div class="pathways__results">',
+    '<p class="pathways__still" hidden><strong>Still filtering by:</strong> <span></span> <button type="button" class="pathways__clear" data-clear-filters>Clear</button></p>',
+    `<p class="pathways__status"><span>Programmes shown:</span> <span data-results-count>${page.children.length}</span></p>`,
+    "<h2>Complete structured learning</h2>",
+    '<div class="card-grid card-grid--pathways">',
+    cards,
+    "</div>",
+    '<p class="pathways__none" hidden>No programmes match your choices. Try removing one.</p>',
+    "</div></div>",
+    `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(page.meta.updated)}</span>.</p>`,
+    "</div></div></div>",
+    BACK_TO_TOP,
+    "</div>",
+  ]
+    .filter((x) => x !== "")
+    .join("\n");
+}
+
 // Just the page: <div id="page-container"> ... </div>.
 export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
   return linkReferences(writePage(page, registry, mark), referenceCount(page.children));
@@ -113,6 +148,7 @@ function referenceCount(nodes) {
 }
 
 function writePage(page, registry, mark) {
+  if (page.shell.preset === "directory-pathways") return renderPathways(page, registry, mark);
   if (page.shell.fixed) return renderProgramme(page, registry, mark);
   const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list

@@ -21,6 +21,18 @@ export function programmeFields(releases) {
   ];
 }
 
+export function pathwaysFields(releases) {
+  const all = settingsFields(releases, "directory-tiles");
+  const pick = (id) => ({ ...all.find((f) => f.id === id), showIf: undefined });
+  return [
+    ...all.slice(0, all.findIndex((f) => f.label === "The top of the page")),
+    { type: "heading", label: "The top of the page" },
+    pick("introHtml"),
+    pick("introImage"),
+    ...all.slice(all.findIndex((f) => f.label === "Publishing")),
+  ];
+}
+
 export function settingsFields(releases, preset) {
   const versions = Object.keys(releases).sort();
   return [
@@ -77,9 +89,9 @@ export function buildSettings(store, releases) {
   const fixed = store.page.shell.fixed;
   if (fixed) {
     select.replaceWith(Object.assign(document.createElement("p"), { id: "template-select", textContent: FIXED[store.page.shell.preset].label }));
-    note.textContent = "The Programme layout is fixed, so you can't change it to another template. Fill in each section.";
+    note.textContent = store.page.shell.preset === "programme" ? "The Programme layout is fixed, so you can't change it to another template. Fill in each section." : "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left.";
   }
-  const form = renderFields(fixed ? programmeFields(releases) : settingsFields(releases, store.page.shell.preset), settingsToValues(store.page), (values) =>
+  const form = renderFields(fixed ? (store.page.shell.preset === "programme" ? programmeFields : pathwaysFields)(releases) : settingsFields(releases, store.page.shell.preset), settingsToValues(store.page), (values) =>
     store.apply((p) => applySettings(p, values), { key: "settings", source: "form" }),
   );
   wrap.append(intro, form);

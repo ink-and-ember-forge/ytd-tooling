@@ -26,7 +26,7 @@ const imp = (file) => importPage(containerOf(file), { parse });
 
 // ---- the importer never changes a page --------------------------------------------------------------------------------
 
-const SUPPORTED = ["about", "directory-tiles", "directory-tiles-intro", "hub-home", "information", "policy", "resources-full", "resources-minimal"];
+const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "hub-home", "information", "policy", "resources-full", "resources-minimal"];
 
 for (const name of SUPPORTED) {
   test(`${name}: opening the test page and exporting it again gives the same page`, () => {
@@ -46,10 +46,11 @@ test("information: every part of the page is a block from the library, nothing f
   assert.deepEqual(r.blocks, { section: 5, "hero-text": 1, "media-text": 2, accordion: 2, "accordion-item": 6, text: 3, "resource-cards": 4, buttons: 1, "image-text": 1 });
 });
 
-test("the pathways directory is refused with a reason, not misread", () => {
-  const r = imp("directory-pathways.html");
+test("the old pathways page, with its own filters, is refused with a reason, not misread", () => {
+  const container = parse('<div id="page-container" data-theme="gwella" data-base-version="4"><div class="media-text media-text--intro"><div class="media-text__body"><h1 id="header-h1">Find your pathway</h1></div></div><div class="main-grid main-grid--wide"><div class="content-column"><div class="content-body"><section class="filters"></section></div></div></div></div>').firstElementChild;
+  const r = importPage(container, { parse });
   assert.equal(r.ok, false);
-  assert.match(r.reason, /intro layout/);
+  assert.match(r.reason, /old filters of the pathways directory/);
 });
 
 test("the Programme page imports with no custom code and comes back identical", () => {
@@ -79,7 +80,7 @@ test("a block the importer can't reproduce exactly is kept as custom code, with 
 test("every block has what the builder needs", () => {
   for (const b of BLOCK_LIST) {
     for (const key of ["id", "label", "description", "group", "placement", "uses", "fields", "defaults", "generateHTML", "match", "parse"]) assert.ok(key in b, `${b.id} lacks ${key}`);
-    assert.ok(["content", "internal", "programme"].includes(b.placement), b.id);
+    assert.ok(["content", "internal", "programme", "pathways"].includes(b.placement), b.id);
     assert.ok(b.accepts === null || b.accepts === "content" || b.accepts.every((id) => BLOCKS[id]), `${b.id} accepts an unknown block`);
     const ids = b.fields.map((f) => f.id);
     for (const k of Object.keys(b.defaults())) assert.ok(ids.includes(k), `${b.id}: default "${k}" has no field`);
@@ -846,4 +847,38 @@ test("every supported test page opens with nothing left out, and words outside t
     container.querySelector(where).insertAdjacentHTML("beforeend", "<p>Stray words</p>");
     assert.deepEqual(importPage(container, { parse }).lost, ["Stray", "words"], where);
   }
+});
+
+test("pathways: the page imports as programmes with no custom code, and every field comes back", () => {
+  const r = imp("directory-pathways.html");
+  assert.deepEqual(r.raw, []);
+  assert.deepEqual(r.lost, []);
+  assert.equal(r.same, true);
+  assert.equal(r.page.shell.preset, "directory-pathways");
+  assert.deepEqual(r.blocks, { pathway: 5 });
+  const v = r.page.children[0].values;
+  assert.deepEqual([v.title, v.duration, v.delivery, v.closes, v.openAllYear, v.provider], ["3D Programme", "9 months", "Hybrid", "2027-05-04", false, "nhs"]);
+  assert.ok(v.staffGroups.includes("doctors") && v.organisations.length === 15);
+  assert.equal(r.page.children[1].values.openAllYear, true);
+  assert.equal(r.page.children[3].values.provider, "non-nhs");
+  const html = renderPage(r.page);
+  assert.match(html, /<strong>Applications close 4 May 2027<\/strong>/);
+  assert.match(html, /data-closed hidden/);
+  assert.equal(parse(html).querySelectorAll("h1").length, 1);
+});
+
+test("pathways: a fixed layout where only programmes are added, moved, copied and removed", async () => {
+  const { canAdd, isLocked, duplicateNode } = await import("../builder/core/page.js");
+  const { checkPage } = await import("../builder/core/checks.js");
+  let page = newPage("directory-pathways");
+  assert.deepEqual(page.children.map((n) => n.type), ["pathway"]);
+  assert.ok(canAdd(page, null, "pathway"));
+  assert.ok(!canAdd(page, null, "text") && !canAdd(page, null, "section"));
+  assert.ok(!canAdd(newPage("programme"), null, "programme-section"), "the Programme page's sections are set");
+  assert.ok(!canAdd(newPage("information"), null, "pathway"));
+  assert.equal(isLocked(page, page.children[0], null), false);
+  page = duplicateNode(page, page.children[0].uid).page;
+  page = removeNode(page, page.children[0].uid);
+  assert.equal(page.children.length, 1);
+  assert.match(checkPage(page).map((c) => c.message).join("\n"), /"New programme" still needs a description, a picture, .*a staff group, an organisation, a closing date/);
 });
