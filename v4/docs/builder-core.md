@@ -30,7 +30,7 @@ The seven page templates are presets over a few options, not seven layouts. Six 
 
 A shell can also limit the blocks (`blocks`) and require one (`needs`). The tiles Directory offers only Navigation tiles, Section, Picture with text and Text, starts with a tiles block and won't remove the last one. Blocks already on a page are never deleted: "Before you publish" lists the ones the template does not use. It can also open with the title and introduction beside a picture (`top: "intro"`) in place of the banner; the intro is kept in the project when the banner is chosen, but is not in the exported code.
 
-**Programme** and the **pathways Directory** have fixed layouts (a hero or an intro in place of the banner, a facts strip, filters) and need their own blocks. Until those exist the importer refuses them with a reason ("It uses a hero or intro layout") instead of misreading them.
+**Programme** and the **pathways Directory** are fixed layouts with blocks of their own. The pathways one has a single block, a programme (`blocks/pathway.js`; lists and dates in `core/pathways.js`), and is the only fixed layout where blocks are added and removed. The page writes the filters itself and `src/js/65-pathways.js` runs them.
 
 ## A block
 

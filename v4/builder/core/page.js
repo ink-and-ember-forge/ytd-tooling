@@ -26,7 +26,8 @@ function makeNodes(specs, registry, start) {
 }
 
 export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
-  if (FIXED[preset]) return newProgramme({ theme, baseVersion });
+  if (preset === "programme") return newProgramme({ theme, baseVersion });
+  if (preset === "directory-pathways") return newPathways({ theme, baseVersion });
   const s = SHELLS[preset];
   if (!s) throw new Error(`Unknown page shell "${preset}"`);
   const { nodes, nextUid } = makeNodes(s.needs ? [{ type: s.needs }] : [], BLOCKS, 1);
@@ -43,6 +44,26 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
     nextUid,
   };
 }
+
+function newPathways({ theme, baseVersion }) {
+  const { nodes, nextUid } = makeNodes([{ type: "pathway" }], BLOCKS, 1);
+  return {
+    schema: SCHEMA,
+    baseVersion,
+    theme,
+    shell: { preset: "directory-pathways", fixed: true, top: "intro", toc: false, width: "wide", subnav: false, glance: false },
+    meta: { title: "", updated: "[date]" },
+    banner: null,
+    subnav: null,
+    atAGlance: null,
+    intro: { html: "", image: "" },
+    children: nodes,
+    nextUid,
+  };
+}
+
+// The sections of a fixed layout stay where they are; only the block it `adds` can be added, moved, copied or removed.
+export const isLocked = (page, node, parent) => !!page.shell.fixed && !parent && FIXED[page.shell.preset].adds !== node.type;
 
 function newProgramme({ theme, baseVersion }) {
   const { nodes, nextUid } = makeNodes(PROGRAMME_STARTER, BLOCKS, 1);
@@ -87,7 +108,7 @@ export function findNode(page, uid) {
 export function canContain(page, parentUid, type, registry = BLOCKS) {
   const child = registry[type];
   if (!child) return false;
-  if (parentUid === null) return !page.shell.fixed && child.placement === "content"; // a fixed layout has no free blocks at the top
+  if (parentUid === null) return page.shell.fixed ? FIXED[page.shell.preset].adds === type : child.placement === "content";
   if (child.topLevel) return false;
   const found = findNode(page, parentUid);
   if (!found) return false;

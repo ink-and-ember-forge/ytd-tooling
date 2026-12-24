@@ -318,3 +318,76 @@
   display: flex;
   gap: 1rem;
 }
+
+/* Pathways directory: filters in a side column, programme cards beside it. Hiding the filters gives the cards the whole width.
+   Two cards across with the filters showing, three without (never more). Cards in a row are the same height. */
+#page-container .pathways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 1.5rem;
+  align-items: start;
+}
+#page-container .pathways__filters {
+  margin: 0;
+  padding: 0;
+}
+#page-container .pathways__filters .filters__header {
+  min-height: 38px;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+#page-container .pathways__filters .filters__panel {
+  padding: 1rem;
+}
+#page-container .pathways__filters .filters__field,
+#page-container .pathways__filters .filters__checkbox {
+  margin-bottom: 1rem;
+}
+#page-container .pathways__results {
+  min-width: 0;
+}
+#page-container .pathways__results h2 {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  margin-top: 0;
+}
+#page-container .card-grid.card-grid--pathways {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+#page-container .card-grid--pathways > .card {
+  max-width: none;
+}
+#page-container .card--pathway[hidden] {
+  display: none;
+}
+#page-container .card__desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0 0 1rem;
+}
+#page-container .card__facts li[hidden] {
+  display: none;
+}
+@media (min-width: 769px) {
+  #page-container .pathways:has(> .pathways__filters:not([hidden]) > .filters__panel:not([hidden])) {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  #page-container .pathways:has(> .pathways__filters:not([hidden]) > .filters__panel:not([hidden])) .card-grid--pathways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 992px) {
+  #page-container .card-grid.card-grid--pathways {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 576px) {
+  #page-container .pathways .card-grid.card-grid--pathways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

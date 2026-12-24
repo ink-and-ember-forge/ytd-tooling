@@ -173,6 +173,19 @@ export function renderFields(defs, values, onChange, block) {
     } else if (def.type === "select") {
       const select = el("select", { id: fid, onchange: (e) => set(def.id, e.target.value) }, ...def.options.map((o) => el("option", { value: o.value, textContent: o.label, selected: o.value === current[def.id] })));
       row.append(label(), select, help(def.help));
+    } else if (def.type === "date") {
+      row.append(label(), el("input", { id: fid, type: "date", value: current[def.id] ?? "", oninput: (e) => set(def.id, e.target.value) }), help(def.help));
+    } else if (def.type === "ticks") {
+      // A group of tick boxes; the value is the list of ticked values.
+      const boxes = def.options.map((o) => el("input", { id: `${fid}-${o.value}`, type: "checkbox", value: o.value, checked: (current[def.id] ?? []).includes(o.value) }));
+      const read = () => set(def.id, boxes.filter((b) => b.checked).map((b) => b.value));
+      const all = (on) => () => { boxes.forEach((b) => (b.checked = on)); read(); };
+      boxes.forEach((b) => b.addEventListener("change", read));
+      row.append(
+        el("fieldset", { className: "ticks" }, el("legend", { id: labelId, textContent: def.label }),
+          el("div", { className: "list-tools" }, el("button", { type: "button", className: "mini", textContent: "Select all", onclick: all(true) }), el("button", { type: "button", className: "mini", textContent: "Clear all", onclick: all(false) })),
+          el("div", { className: "ticks-list" }, ...def.options.map((o, i) => el("div", { className: "check" }, boxes[i], el("label", { htmlFor: boxes[i].id, textContent: o.label }))))),
+        help(def.help));
     } else if (def.type === "textarea") {
       row.append(label(), el("textarea", { id: fid, rows: 4, value: current[def.id] ?? "", oninput: (e) => set(def.id, e.target.value) }), help(def.help));
     } else if (def.type === "code") {

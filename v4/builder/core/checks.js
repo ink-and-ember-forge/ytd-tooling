@@ -47,6 +47,15 @@ export function checkPage(page, registry = BLOCKS) {
       if (v.cards.some((c) => /\[Write[^\]]*\]/.test(c.body))) here("a card still has the instructions in square brackets. Replace them with your text.");
     }
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
+    if (node.type === "pathway") {
+      const which = String(v.title).trim() ? `"${v.title}"` : "a programme with no title";
+      const missing = [["title", "a title"], ["description", "a description"], ["image", "a picture"], ["audience", "who it is for"], ["duration", "a duration"], ["delivery", "how it is delivered"], ["eligibility", "who can apply"]].filter(([k]) => !String(v[k]).trim()).map(([, w]) => w);
+      if (unfinished(v.url)) missing.push("a real web address");
+      if (!v.staffGroups.length) missing.push("a staff group");
+      if (!v.organisations.length) missing.push("an organisation");
+      if (!v.openAllYear && !v.closes) missing.push("a closing date (or tick open all year)");
+      if (missing.length) here(`${which} still needs ${missing.join(", ")}.`);
+    }
     if (node.type === "nav-tiles") {
       if (!v.tiles.length) here("it has no tiles yet. Add one.");
       v.tiles.forEach((t, i) => {

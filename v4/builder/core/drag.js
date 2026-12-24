@@ -2,13 +2,13 @@
 // A drop target is { uid, zone }: zone "before" / "after" a block, "start" / "end" inside a container block;
 // uid null with zone "end" means the end of the page's own list.
 import { BLOCKS } from "../blocks/index.js";
-import { findNode, canContain, walk } from "./page.js";
+import { findNode, canContain, walk, isLocked } from "./page.js";
 
 // Returns { parentUid, index } to hand to moveNode (index counts the list without the dragged block), or null when the drop isn't allowed
 // or would leave the block exactly where it is.
 export function resolveDrop(page, uid, target, registry = BLOCKS) {
   const found = findNode(page, uid);
-  if (!found || page.shell.fixed && !found.parent) return null; // the sections of a fixed layout stay where they are
+  if (!found || isLocked(page, found.node, found.parent)) return null; // the sections of a fixed layout stay where they are
   const listOf = (parentUid) => (parentUid === null ? page.children : findNode(page, parentUid).node.children).filter((n) => n.uid !== uid);
 
   let parentUid, index;
