@@ -23,6 +23,7 @@ const DRAW = {
   "action-list": (c) => [0, 1].map((i) => bar(14, 18 + i * 52, 60, 7, c) + lines(14, 32 + i * 52, 96, 2) + button(128, 17 + i * 52, 58, c) + `<rect x="128" y="${33 + i * 52}" width="58" height="12" rx="6" fill="#fff" stroke="${c}"/>`).join("") + line(14, 58, 172),
   "action-item": (c) => bar(14, 46, 60, 7, c) + lines(14, 60, 96, 2) + button(128, 45, 58, c) + `<rect x="128" y="61" width="58" height="12" rx="6" fill="#fff" stroke="${c}"/>`,
   "nav-cards": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 59}" y="20" width="54" height="84" rx="3" fill="${PALE}"/>${bar(14 + i * 59, 20, 54, 4, c)}<circle cx="${41 + i * 59}" cy="44" r="12" fill="${c}"/>${lines(20 + i * 59, 66, 42, 2)}${button(20 + i * 59, 86, 42, c)}`).join(""),
+  "nav-tiles": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 59}" y="30" width="54" height="62" rx="9" fill="#fff" stroke="${GREY}"/>${picture(20 + i * 59, 37, 42, 20)}${bar(23 + i * 59, 72, 36, 5, c)}`).join(""),
   references: (c) => [0, 1, 2].map((i) => `<circle cx="42" cy="${34 + i * 30}" r="8" fill="${c}"/>${lines(58, 28 + i * 30, 130, 2)}`).join(""),
   video: (c) => `<rect x="30" y="16" width="160" height="92" rx="8" fill="${PALE}"/><path d="M98 46 l28 16 l-28 16z" fill="${c}"/>`,
   table: (c) => bar(14, 24, 192, 16, c) + [44, 64, 84].map((y) => [14, 80, 146].map((x) => `<rect x="${x}" y="${y}" width="60" height="16" fill="${PALE}"/>`).join("")).join(""),

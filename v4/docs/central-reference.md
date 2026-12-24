@@ -89,6 +89,16 @@ Cards that link nowhere:
 
 `card-grid--3`, `card-grid--2`, or plain `card-grid` for as many as fit. The icon holder and the `h3` are each optional. No card goes narrower than 200px; three cards may show two and then one. Pictures have 10px rounded corners.
 
+## Navigation tiles
+
+Each tile is one link: a logo (about 3.75 : 1, `alt=""`) with a name underneath.
+
+```html
+<div class="card-grid card-grid--tiles" style="--columns: 3;"><div class="card-grid__item"><a class="card card--tile card--link" href="/bcuhb" aria-label="Organisation name"><figure class="card__media"><img class="card__img" src="logo.png" alt="" width="340" height="91" /></figure><span class="card__body"><span class="card__title">Organisation name</span></span></a></div></div>
+```
+
+`--columns` is 2 or 3; phones show one. The `aria-label` repeats the name. A tile that opens in a new tab has no `aria-label`: the hidden notice and icon follow the name inside `card__title`, as on other links.
+
 ## Behaviour compass
 
 `.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two, with the picture behind their left side; at 600px and below the picture sits above one column. The colours are `--compass-*` and do not change with the theme.
