@@ -546,6 +546,22 @@ const server = http.createServer((req, res) => {
     assert.equal((await shown()).length, 4);
     await live.setViewportSize({ width: 375, height: 800 });
     assert.equal(await across(), 1);
+    // on a phone the filters start closed, behind one button that says how many apply, and the intro picture is gone
+    const opener = live.getByRole("button", { name: /^Filters/ });
+    assert.equal(await live.getByLabel("Your staff group").isVisible(), false);
+    assert.equal(await live.locator(".media-text--intro img").isVisible(), false);
+    await opener.click();
+    await live.getByLabel("Your staff group").selectOption("dental");
+    assert.match(await opener.innerText(), /Filters\s+\(1\)/);
+    const done = live.getByRole("button", { name: /^Show programmes/ });
+    assert.match(await done.innerText(), /\(2\)/);
+    await done.click();
+    assert.equal(await live.getByLabel("Your staff group").isVisible(), false);
+    assert.match(await live.locator(".pathways__still").innerText(), /Dental/);
+    assert.equal(await live.locator(".pathways__status").innerText(), "Programmes shown: 2");
+    await live.locator(".pathways__still").getByRole("button", { name: "Clear" }).click();
+    assert.equal(await opener.innerText().then((t) => t.trim()), "Filters");
+    assert.equal((await shown()).length, 4);
     await live.close();
   });
   assert.deepEqual(errors, []);

@@ -2251,7 +2251,47 @@ body > main > article.plain-text {
 #page-container .card__facts li[hidden] {
   display: none;
 }
+#page-container .pathways__clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary-colour);
+  text-decoration: underline;
+}
+#page-container .btn.pathways__open,
+#page-container .btn.pathways__done {
+  display: none;
+}
+/* Phones: one full-width button opens the filters, the count of programmes shows, and the intro picture (decoration) gives way. */
+@media (max-width: 768px) {
+  #page-container:has(.pathways) .media-text--intro .media-text__media,
+  #page-container .pathways__filters .filters__header {
+    display: none;
+  }
+  #page-container .btn.pathways__open {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+  #page-container .pathways__open[aria-expanded="true"] i {
+    transform: rotate(180deg);
+  }
+  #page-container .btn.pathways__done {
+    display: block;
+    margin-top: 0.75rem;
+  }
+}
 @media (min-width: 769px) {
+  #page-container .pathways__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   #page-container .pathways:has(> .pathways__filters:not([hidden]) > .filters__panel:not([hidden])) {
     grid-template-columns: 240px minmax(0, 1fr);
   }
