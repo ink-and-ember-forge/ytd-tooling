@@ -26,7 +26,7 @@ const imp = (file) => importPage(containerOf(file), { parse });
 
 // ---- the importer never changes a page --------------------------------------------------------------------------------
 
-const SUPPORTED = ["about", "directory-tiles", "hub-home", "information", "policy", "resources-full", "resources-minimal"];
+const SUPPORTED = ["about", "directory-tiles", "directory-tiles-intro", "hub-home", "information", "policy", "resources-full", "resources-minimal"];
 
 for (const name of SUPPORTED) {
   test(`${name}: opening the test page and exporting it again gives the same page`, () => {
@@ -781,7 +781,69 @@ test("navigation tiles: a tile whose label says something else is not rewritten 
 test("navigation tiles: a missing name, logo or web address is flagged", async () => {
   const { checkPage } = await import("../builder/core/checks.js");
   const tiles = [{ name: "", logo: "", url: "#placeholder", newTab: false }, { name: "Fine", logo: "a.png", url: "/bcuhb", newTab: false }];
-  const { page } = addNode(newPage("directory-tiles"), null, "nav-tiles", { values: { tiles } });
+  const start = newPage("directory-tiles");
+  const page = updateValues(start, start.children[0].uid, { tiles });
   const found = checkPage(page).map((c) => c.message).filter((m) => m.startsWith("Navigation tiles:"));
   assert.deepEqual(found, ["Navigation tiles: tile 1 has no name yet.", "Navigation tiles: tile 1 has no logo web address yet.", "Navigation tiles: tile 1 has no real web address yet."]);
+});
+
+test("tiles directory with title beside picture: reads into the fields, writes one h1 above the grid, and switching top keeps everything", async () => {
+  const { settingsToValues, applySettings } = await import("../builder/core/settings.js");
+  const r = imp("directory-tiles-intro.html");
+  assert.deepEqual(r.raw, []);
+  assert.equal(r.same, true);
+  assert.equal(r.page.shell.preset, "directory-tiles");
+  assert.equal(r.page.shell.top, "intro");
+  assert.equal(r.page.meta.title, "Employer-specific training");
+  assert.match(r.page.intro.html, /^<p>Find the training.*<\/p><p>Choose.*<\/p>$/);
+  assert.equal(parse(renderPage(r.page)).querySelectorAll("h1").length, 1);
+  const onBanner = applySettings(r.page, { ...settingsToValues(r.page), top: "banner" });
+  const html = renderPage(onBanner);
+  assert.ok(!html.includes("media-text--intro"));
+  assert.equal(parse(html).querySelectorAll("h1").length, 1);
+  assert.deepEqual(onBanner.children, r.page.children);
+  assert.deepEqual(applySettings(onBanner, { ...settingsToValues(onBanner), top: "intro" }).intro, r.page.intro);
+});
+
+test("an intro the template would write differently is refused, not changed", () => {
+  const container = containerOf("directory-tiles-intro.html");
+  container.querySelector(".media-text__media img").setAttribute("alt", "A ward");
+  const r = importPage(container, { parse });
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /differently/);
+});
+
+test("a tiles directory offers only its own blocks, starts with tiles, and keeps at least one tiles block", async () => {
+  const { canAdd, canRemove } = await import("../builder/core/page.js");
+  const { changeShell } = await import("../builder/core/settings.js");
+  const { checkPage } = await import("../builder/core/checks.js");
+  const start = newPage("directory-tiles");
+  assert.deepEqual(start.children.map((n) => n.type), ["nav-tiles"]);
+  const { page, uid } = addNode(start, null, "section");
+  assert.deepEqual(LIBRARY.filter((b) => canAdd(page, null, b.id)).map((b) => b.id).sort(), ["image-text", "nav-tiles", "section", "text"]);
+  assert.deepEqual(LIBRARY.filter((b) => canAdd(page, uid, b.id)).map((b) => b.id).sort(), ["image-text", "nav-tiles", "text"]);
+  assert.throws(() => addNode(page, null, "buttons"));
+  const only = page.children[0].uid;
+  assert.equal(canRemove(page, only), false);
+  assert.equal(canRemove(page, uid), true);
+  assert.equal(canRemove(addNode(page, uid, "nav-tiles").page, only), true);
+  const inside = moveNode(page, only, uid, 0);
+  assert.equal(canRemove(inside, uid), false, "not along with the section it is in");
+
+  // blocks already on a page that moves to this template stay, and are listed
+  const moved = changeShell(addNode(newPage("information"), null, "buttons").page, "directory-tiles");
+  assert.deepEqual(moved.children.map((n) => n.type), ["buttons", "nav-tiles"]);
+  const said = checkPage(moved).map((c) => c.message);
+  assert.ok(said.some((m) => /^Buttons?.*does not use this block/.test(m)), said.join("\n"));
+  assert.ok(checkPage({ ...moved, children: [] }).some((c) => /needs at least one Navigation tiles block/.test(c.message)));
+  assert.ok(checkPage({ ...start, shell: { ...start.shell, top: "intro" } }).some((c) => c.message === "The picture beside the title has no web address yet."));
+});
+
+test("every supported test page opens with nothing left out, and words outside the blocks that would be dropped are listed", () => {
+  for (const name of [...SUPPORTED, "programme"]) assert.deepEqual(imp(`${name}.html`).lost, [], name);
+  for (const where of [".content-column", ".main-grid", "header.header"]) {
+    const container = containerOf("information.html");
+    container.querySelector(where).insertAdjacentHTML("beforeend", "<p>Stray words</p>");
+    assert.deepEqual(importPage(container, { parse }).lost, ["Stray", "words"], where);
+  }
 });

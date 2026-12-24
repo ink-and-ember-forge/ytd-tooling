@@ -140,11 +140,12 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   const gridEl = find((e) => has(e, "main-grid"));
   const backEl = find((e) => has(e, "back-to-top"));
   if (find((e) => e.tagName === "SECTION" && has(e, "hero"))) return importProgramme();
-  if (find((e) => has(e, "media-text--intro"))) return fail("It uses an intro layout (the pathways directory), which needs its own blocks (not built yet).");
+  const introEl = find((e) => has(e, "media-text--intro"));
+  if (introEl && (container.querySelector(".filters") || !has(gridEl ?? introEl, "main-grid--wide"))) return fail("It uses an intro layout with filters (the pathways directory), which needs its own blocks (not built yet).");
   if (!gridEl) return fail("It has no main area.");
   if (gridEl.tagName !== "DIV") return fail(`Its main area is a <${gridEl.tagName.toLowerCase()}>. The template uses a <div>, because the platform already has a <main>.`);
   if (subnavEl && has(subnavEl, "subnav--sticky")) return fail("It uses the sticky in-page subnav (not built yet).");
-  const known = new Set([crumbEl, bannerEl, subnavEl, gridEl, backEl].filter(Boolean));
+  const known = new Set([crumbEl, bannerEl, introEl, subnavEl, gridEl, backEl].filter(Boolean));
   const stray = top.find((e) => !known.has(e));
   if (stray) return fail(`It has something the shell doesn't expect: <${stray.tagName.toLowerCase()}${stray.className ? ` class="${stray.className}"` : ""}>.`);
 
@@ -153,14 +154,14 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   if (!column) return fail("It has no content column.");
   // In the column now; a page made before that has it beside the column. Both are read, and both are written back in the new order.
   const tocEl = [...kidsOf(column), ...gridKids].find((e) => e.id === "table-of-contents");
-  const h1 = column.querySelector("#header-h1");
+  const h1 = (introEl ?? column).querySelector("#header-h1");
   const glanceEl = kidsOf(column).find((e) => e.id === "at-a-glance");
   const body = kidsOf(column).find((e) => has(e, "content-body"));
   if (!h1 || !body) return fail("It has no heading or no content area.");
 
   const tocLabels = tocEl ? new Map([...tocEl.querySelectorAll("a")].map((a) => [(a.getAttribute("href") || "").replace(/^#/, ""), textOf(a)])) : undefined;
   const wide = has(gridEl, "main-grid--wide");
-  const preset = Object.keys(SHELLS).find((id) => SHELLS[id].width === (wide ? "wide" : "standard") && SHELLS[id].toc === !!tocEl && SHELLS[id].subnav === !!subnavEl && (SHELLS[id].top === "banner") === !!bannerEl) ?? "information";
+  let preset = Object.keys(SHELLS).find((id) => SHELLS[id].width === (wide ? "wide" : "standard") && SHELLS[id].toc === !!tocEl && SHELLS[id].subnav === !!subnavEl && (SHELLS[id].top === "banner") === !!bannerEl) ?? "information";
 
   // ---- the content -----------------------------------------------------------------------------------------------
   ctx.tocLabels = tocLabels;
@@ -211,26 +212,44 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
     number2(page.children);
     page.nextUid = uid2;
     const same2 = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
-    return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks, problems };
+    return { ok: true, page, same: same2, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
   }
 
   const timestamp = kidsOf(body).find((e) => e.tagName === "P" && has(e, "timestamp"));
   const children = nodes(kidsOf(body).filter((e) => e !== timestamp));
 
+  // A wide page of tiles, with nothing a tile directory does not offer (Custom code aside), is one; so is one with the intro.
+  const tiles = SHELLS["directory-tiles"];
+  const types = [];
+  const collect = (list) => list.forEach((n) => { types.push(n.type); collect(n.children); });
+  collect(children);
+  if (introEl || (wide && !tocEl && !subnavEl && types.includes(tiles.needs) && types.every((t) => t === "html" || tiles.blocks.includes(t)))) preset = "directory-tiles";
+
+  let intro = null;
+  if (introEl) {
+    const body2 = introEl.querySelector(":scope > .media-text__body");
+    const words = body2 ? kidsOf(body2).filter((e) => e !== h1) : [];
+    intro = { html: words.map((e) => e.outerHTML).join(""), image: introEl.querySelector(":scope > .media-text__media img")?.getAttribute("src") ?? "" };
+  }
+
   const page = {
     schema: SCHEMA,
     baseVersion: container.getAttribute("data-base-version") ?? "4",
     theme: container.getAttribute("data-theme") ?? "gwella",
-    shell: { preset, top: bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard", subnav: !!subnavEl, glance: !!glanceEl },
+    shell: { preset, top: introEl ? "intro" : bannerEl ? "banner" : "none", toc: !!tocEl, width: wide ? "wide" : "standard", subnav: !!subnavEl, glance: !!glanceEl },
     meta: { title: textOf(h1), updated: textOf(timestamp?.querySelector(".timestamp__date")) },
     banner: bannerEl ? { src: bannerEl.querySelector("img")?.getAttribute("src") ?? "", alt: bannerEl.querySelector("img")?.getAttribute("alt") ?? "" } : null,
     subnav: subnavEl
       ? { label: subnavEl.getAttribute("aria-label") ?? "", items: [...subnavEl.querySelectorAll("a")].map((a) => ({ label: textOf(a), url: a.getAttribute("href") ?? "", current: a.getAttribute("aria-current") === "page" })) }
       : null,
     atAGlance: glanceEl ? { heading: textOf(glanceEl.querySelector("#at-a-glance-heading")), items: [...glanceEl.querySelectorAll("li")].map(textOf) } : null,
+    ...(intro && { intro }),
     children,
     nextUid: 1,
   };
+  // The intro is not a block, so it can't be kept as Custom code: if it would not come back as it is, say so rather than change it.
+  if (introEl && canonicalSelfTidy(parse(renderPage(page, registry)).querySelector(".media-text--intro")) !== canonicalSelfTidy(introEl))
+    return fail("The title and picture at the top are written differently from the template (for example, the picture has a description), so they would be changed.");
 
   // number the blocks, and count them
   let uid = 1;
@@ -245,5 +264,29 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
 
   // the whole page must come back identical too
   const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
-  return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems };
+  return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
+}
+
+// What the page had that would not be there afterwards: words, and the addresses and descriptions of links and pictures. Only the blocks
+// can be kept as Custom code, so anything extra around them (beside the banner, say) would otherwise go without a word.
+function lostParts(before, after) {
+  const read = (root) => {
+    const words = [];
+    const visit = (node) => {
+      if (node.nodeType === 3) words.push(...node.nodeValue.split(/\s+/).filter(Boolean));
+      if (node.nodeType !== 1) return;
+      for (const name of ["href", "src", "alt"]) if (node.getAttribute(name)) words.push(node.getAttribute(name));
+      node.childNodes.forEach(visit);
+    };
+    root.normalize(); // a word can arrive as two pieces of text, split at an apostrophe
+    visit(root);
+    return words;
+  };
+  const left = new Map();
+  for (const w of read(after)) left.set(w, (left.get(w) ?? 0) + 1);
+  return read(before).filter((w) => {
+    const n = left.get(w) ?? 0;
+    left.set(w, n - 1);
+    return n <= 0;
+  });
 }

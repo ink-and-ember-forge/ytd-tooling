@@ -21,7 +21,7 @@ export function programmeFields(releases) {
   ];
 }
 
-export function settingsFields(releases) {
+export function settingsFields(releases, preset) {
   const versions = Object.keys(releases).sort();
   return [
     { type: "heading", label: "About this page" },
@@ -29,7 +29,9 @@ export function settingsFields(releases) {
     { type: "text", id: "updated", label: "Last updated", help: "Shown at the bottom of the page. Leave [date] to fill it in when you publish." },
 
     { type: "heading", label: "The top of the page" },
-    { type: "select", id: "top", label: "Under the page header", options: [{ value: "banner", label: "A banner picture" }, { value: "none", label: "Nothing" }] },
+    { type: "select", id: "top", label: "Under the page header", options: [{ value: "banner", label: "A banner picture" }, ...(SHELLS[preset]?.intro ? [{ value: "intro", label: "The title and introduction, with a picture beside them" }] : []), { value: "none", label: "Nothing" }] },
+    { type: "rich-text", id: "introHtml", label: "Introduction", paragraphs: true, help: "One or two short paragraphs, under the page title.", showIf: (v) => v.top === "intro" },
+    { type: "text", id: "introImage", label: "Picture web address", help: "The picture is decoration, so it has no description. A picture about 16 : 9 works best; it may be trimmed a little to fit.", showIf: (v) => v.top === "intro" },
     { type: "picture", id: "banner", label: "Banner picture", showIf: (v) => v.top === "banner" },
     { type: "checkbox", id: "subnav", label: "Show links to other pages in this section" },
     { type: "text", id: "subnavLabel", label: "Name of this group of links", help: "Read out by screen readers, for example About Gwella pages.", showIf: (v) => v.subnav },
@@ -77,7 +79,7 @@ export function buildSettings(store, releases) {
     select.replaceWith(Object.assign(document.createElement("p"), { id: "template-select", textContent: FIXED[store.page.shell.preset].label }));
     note.textContent = "The Programme layout is fixed, so you can't change it to another template. Fill in each section.";
   }
-  const form = renderFields((fixed ? programmeFields : settingsFields)(releases), settingsToValues(store.page), (values) =>
+  const form = renderFields(fixed ? programmeFields(releases) : settingsFields(releases, store.page.shell.preset), settingsToValues(store.page), (values) =>
     store.apply((p) => applySettings(p, values), { key: "settings", source: "form" }),
   );
   wrap.append(intro, form);

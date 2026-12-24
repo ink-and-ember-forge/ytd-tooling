@@ -1,6 +1,7 @@
 // "Before you publish": things a page still needs. Never blocks anything; the builder lists them. Written for editors, so plain words.
 import { BLOCKS } from "../blocks/index.js";
-import { walk } from "./page.js";
+import { walk, allowedOn, hasBlock } from "./page.js";
+import { SHELLS } from "./shells.js";
 import { mapWords, MARKER } from "./refs.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
@@ -19,12 +20,16 @@ export function checkPage(page, registry = BLOCKS) {
     if (unfinished(p.levelUrl)) add("page", "The link to the Leadership and Management Framework has no real web address yet.");
   }
   if (page.shell.top === "banner" && !(page.banner?.src ?? "").trim()) add("page", "The banner picture has no web address yet.");
+  if (page.shell.top === "intro" && !(page.intro?.image ?? "").trim()) add("page", "The picture beside the title has no web address yet.");
+  const shell = SHELLS[page.shell.preset];
+  if (shell?.needs && !hasBlock(page, shell.needs)) add("page", `This template needs at least one ${registry[shell.needs].label} block. Add one.`);
   if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
 
   for (const [node] of walk(page.children)) {
     const v = node.values;
     const name = registry[node.type].label;
     const here = (m) => add(node.uid, `${name}: ${m}`);
+    if (!allowedOn(page, node.type)) here("this template does not use this block. Remove it, or change the template.");
     if ((node.type === "section" || node.type === "accordion-item" || node.type === "action-item") && !String(v.title).trim()) here("it has no heading yet.");
     if (node.type === "buttons" || node.type === "action-item") v.items.forEach((b) => unfinished(b.url) && here(`the button "${b.label || "(no text)"}" has no real web address yet.`));
     if (node.type === "resource-cards") {
@@ -43,6 +48,7 @@ export function checkPage(page, registry = BLOCKS) {
     }
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
     if (node.type === "nav-tiles") {
+      if (!v.tiles.length) here("it has no tiles yet. Add one.");
       v.tiles.forEach((t, i) => {
         const which = String(t.name).trim() ? `the tile "${t.name}"` : `tile ${i + 1}`;
         if (!String(t.name).trim()) here(`${which} has no name yet.`);

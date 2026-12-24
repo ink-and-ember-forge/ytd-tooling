@@ -114,6 +114,18 @@
   border-radius: 12px;
 }
 
+/* Above directory tiles, the intro's edges line up with the tiles' edges (the grid's 16px and a tile's 8px). Stacked, it takes the
+   tiles' own centred column. */
+#page-container .media-text--intro:has(~ .main-grid .card-grid--tiles) {
+  padding-inline: 1.5rem;
+}
+@media (max-width: 768px) {
+  #page-container .media-text--intro:has(~ .main-grid .card-grid--tiles) {
+    max-width: calc(450px + 2rem);
+    padding-inline: 1rem;
+  }
+}
+
 /* --hero: the programme hero. The facts strip (.hero__facts) sits over the bottom of the picture on desktop. */
 #page-container .media-text--hero {
   --media-col: 1fr;
@@ -270,8 +282,8 @@
     grid-template-areas: "media" "body";
     gap: 1.5rem;
   }
-  #page-container .media-text--intro,
-  #page-container .media-text--hero,
+  #page-container .media-text.media-text--intro,
+  #page-container .media-text.media-text--hero,
   #page-container .media-text:has(.media-text__media > .btn-group) {
     grid-template-areas: "body" "media";
   }

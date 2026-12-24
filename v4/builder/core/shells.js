@@ -1,6 +1,9 @@
 // Page shells: the skeleton around a page's content. The seven page templates are presets over a few options, not seven layouts.
 //
 //   top     "banner"  a full-width banner picture at the top      "none"  no banner
+//           "intro"   the title and introduction on the left and a picture on the right (a choice on the tiles Directory)
+//   blocks  the only blocks an editor can add (none listed: any block in the library)
+//   needs   a block the page must have at least one of
 //   toc     show the contents list (built from the page's sections)
 //   width   "standard" (568px text) or "wide" (960px, for pages of cards)
 //   subnav  a row of links to sibling pages under the banner (the About section), or none
@@ -15,7 +18,7 @@ export const SHELLS = {
   policy: { label: "Policies and guidance page", use: "Read the exact wording of a rule.", top: "none", toc: true, width: "standard", subnav: false, atAGlance: false, contentMode: "free" },
   about: { label: "About page", use: "Say what the site or organisation is.", top: "banner", toc: false, width: "standard", subnav: true, atAGlance: false, contentMode: "free" },
   "hub-home": { label: "Hub home page", use: "The front door of one section.", top: "banner", toc: false, width: "wide", subnav: false, atAGlance: false, contentMode: "free" },
-  "directory-tiles": { label: "Directory page: tiles", use: "Choose one destination from several equal options.", top: "banner", toc: false, width: "wide", subnav: false, atAGlance: false, contentMode: "free" },
+  "directory-tiles": { label: "Directory page: tiles", use: "Choose one destination from several equal options.", top: "banner", toc: false, width: "wide", subnav: false, atAGlance: false, contentMode: "free", intro: true, blocks: ["nav-tiles", "section", "image-text", "text"], needs: "nav-tiles" },
 };
 
 export const THEMES = ["gwella", "ytydysgu"];

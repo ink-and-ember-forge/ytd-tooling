@@ -26,6 +26,9 @@ const li = (s) => `<li>${s}</li>`;
 
 const banner = (b) => `<header class="header"><img id="header-img" src="${esc(b.src)}" alt="${esc(b.alt)}" /></header>`;
 
+// The other top: the title and introduction, with a decorative picture beside them. The title is here, so not in the content column.
+const intro = (title, i) => `<div class="media-text media-text--intro"><div class="media-text__body">${title}${i?.html ?? ""}</div><div class="media-text__media"><img src="${esc(i?.image ?? "")}" alt="" /></div></div>`;
+
 const subnav = (s) =>
   `<nav class="subnav" aria-label="${esc(s.label)}"><ul class="subnav__list standard-container">${s.items
     .map((i) => li(`<a href="${esc(i.url)}"${i.current ? ' aria-current="page"' : ""}>${esc(i.label)}</a>`))
@@ -116,13 +119,16 @@ function writePage(page, registry, mark) {
   const { shell, meta } = page;
   const withToc = shell.toc && ctx.toc.length > 0;
   const grid = ["main-grid", shell.width === "wide" ? "main-grid--wide" : "", "standard-container", withToc ? "" : "no-toc"].filter(Boolean).join(" ");
+  const title = `<h1 id="header-h1">${esc(meta.title)}</h1>`;
+  const hasIntro = shell.top === "intro";
   const parts = [
     `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
     shell.top === "banner" && page.banner ? banner(page.banner) : "",
+    hasIntro ? intro(title, page.intro) : "",
     shell.subnav && page.subnav ? subnav(page.subnav) : "",
     `<div class="${grid}">`,
     '<div class="content-column">',
-    `<h1 id="header-h1">${esc(meta.title)}</h1>`,
+    hasIntro ? "" : title,
     shell.glance && page.atAGlance ? glance(page.atAGlance) : "",
     withToc ? toc(ctx.toc) : "", // after the title and At a glance: the order it is read in (the CSS moves it left on wide screens)
     '<div class="content-body">',

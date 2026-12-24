@@ -38,9 +38,9 @@ function richText(def, value, set, labelId) {
   }
   const mount = el("div");
   holder.append(mount);
-  const toolbar = def.cell ? [["bold", "italic"], [{ list: "bullet" }, { list: "ordered" }], ["link"], ["clean"]] : def.inline ? [["bold", "italic"], ["link"], ["clean"]] : [[{ header: [3, false] }], ["bold", "italic"], [{ list: "ordered" }, { list: "bullet" }], ["link"], ["clean"]];
+  const toolbar = def.cell ? [["bold", "italic"], [{ list: "bullet" }, { list: "ordered" }], ["link"], ["clean"]] : def.inline || def.paragraphs ? [["bold", "italic"], ["link"], ["clean"]] : [[{ header: [3, false] }], ["bold", "italic"], [{ list: "ordered" }, { list: "bullet" }], ["link"], ["clean"]];
   const quill = new Quill(mount, { theme: "snow", modules: { toolbar } });
-  const allowed = def.inline ? ["bold", "italic", "link"] : ["bold", "italic", "link", "header", "list"];
+  const allowed = def.inline || def.paragraphs ? ["bold", "italic", "link"] : ["bold", "italic", "link", "header", "list"];
   // Keep only formats the toolbar offers: guards against pasted Word and Outlook styling.
   quill.clipboard.addMatcher(Node.ELEMENT_NODE, (node, delta) => {
     delta.ops.forEach((op) => op.attributes && Object.keys(op.attributes).forEach((k) => !allowed.includes(k) && delete op.attributes[k]));

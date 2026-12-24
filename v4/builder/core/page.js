@@ -29,6 +29,7 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
   if (FIXED[preset]) return newProgramme({ theme, baseVersion });
   const s = SHELLS[preset];
   if (!s) throw new Error(`Unknown page shell "${preset}"`);
+  const { nodes, nextUid } = makeNodes(s.needs ? [{ type: s.needs }] : [], BLOCKS, 1);
   return {
     schema: SCHEMA,
     baseVersion,
@@ -38,8 +39,8 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
     banner: s.top === "banner" ? { src: "", alt: "" } : null,
     subnav: s.subnav ? { label: "", items: [] } : null,
     atAGlance: s.atAGlance ? { heading: "At a glance", items: [] } : null,
-    children: [],
-    nextUid: 1,
+    children: nodes,
+    nextUid,
   };
 }
 
@@ -95,6 +96,18 @@ export function canContain(page, parentUid, type, registry = BLOCKS) {
   return Array.isArray(accepts) && accepts.includes(type);
 }
 
+// Some templates offer only some blocks. A page read from code, or moved to such a template, may already hold others: they stay (and
+// "Before you publish" lists them), but no more can be added.
+export const allowedOn = (page, type) => !SHELLS[page.shell.preset]?.blocks || SHELLS[page.shell.preset].blocks.includes(type);
+export const canAdd = (page, parentUid, type, registry = BLOCKS) => allowedOn(page, type) && canContain(page, parentUid, type, registry);
+
+export const hasBlock = (page, type) => [...walk(page.children)].some(([n]) => n.type === type);
+// The last of a block the template needs can't be removed, on its own or inside the section being removed.
+export function canRemove(page, uid) {
+  const needs = SHELLS[page.shell.preset]?.needs;
+  return !needs || !hasBlock(page, needs) || hasBlock(removeNode(page, uid), needs);
+}
+
 // ---- changing ------------------------------------------------------------------------------------------------------
 
 // Replaces the child list of `parentUid` (null = the page) with fn(list).
@@ -118,7 +131,7 @@ function editList(page, parentUid, fn) {
 const clamp = (i, len) => (i === undefined || i > len ? len : Math.max(0, i));
 
 export function addNode(page, parentUid, type, { index, values, children } = {}, registry = BLOCKS) {
-  if (!canContain(page, parentUid, type, registry)) throw new Error(`A "${type}" block can't go there`);
+  if (!canAdd(page, parentUid, type, registry)) throw new Error(`A "${type}" block can't go there`);
   const kids = children ?? registry[type].starter?.() ?? [];
   const { nodes, nextUid } = makeNodes([{ type, values, children: kids }], registry, page.nextUid);
   const node = nodes[0];
@@ -157,6 +170,7 @@ export function moveNode(page, uid, parentUid, index, registry = BLOCKS) {
 export function duplicateNode(page, uid) {
   const found = findNode(page, uid);
   if (!found) throw new Error(`No block with uid ${uid}`);
+  if (!allowedOn(page, found.node.type)) throw new Error(`No more "${found.node.type}" blocks can be added to this page`);
   let next = page.nextUid;
   const copy = (n) => ({ uid: next++, type: n.type, values: structuredClone(n.values), children: n.children.map(copy) });
   const dup = copy(found.node);

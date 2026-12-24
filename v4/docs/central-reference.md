@@ -99,6 +99,8 @@ Each tile is one link: a logo (about 3.75 : 1, `alt=""`) with a name underneath.
 
 `--columns` is 2 or 3; phones show one. The `aria-label` repeats the name. A tile that opens in a new tab has no `aria-label`: the hidden notice and icon follow the name inside `card__title`, as on other links.
 
+A tile directory page can open with `.media-text--intro` in place of the banner: the `h1` and introduction in `media-text__body`, a picture (`alt=""`) in `media-text__media`, above the main grid.
+
 ## Behaviour compass
 
 `.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two, with the picture behind their left side; at 600px and below the picture sits above one column. The colours are `--compass-*` and do not change with the theme.

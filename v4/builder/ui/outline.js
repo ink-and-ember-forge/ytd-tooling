@@ -1,6 +1,7 @@
 // The outline: the page's settings, then every block in order, with the controls to add, move, copy and remove them.
 import { BLOCKS } from "../blocks/index.js";
-import { addNode, moveNode, duplicateNode, removeNode, findNode } from "../core/page.js";
+import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove } from "../core/page.js";
+import { SHELLS } from "../core/shells.js";
 import { resolveDrop, outdent, indent } from "../core/drag.js";
 import { summarise } from "./summary.js";
 import { toast } from "./toast.js";
@@ -101,12 +102,18 @@ export function createOutline(root, store, library) {
       const out = locked ? null : outdent(store.page, node.uid), into = locked ? null : indent(store.page, node.uid);
       if (out) tool("Move out", () => moveTo(out));
       if (into) tool("Move into the block above", () => { collapsed.delete(into.parentUid); moveTo(into); });
-      if (!locked) tool("Copy", () => { let u; store.apply((p) => { const r = duplicateNode(p, node.uid); u = r.uid; return r.page; }, { source: "outline" }); store.select(u); });
+      if (!locked && allowedOn(store.page, node.type)) tool("Copy", () => { let u; store.apply((p) => { const r = duplicateNode(p, node.uid); u = r.uid; return r.page; }, { source: "outline" }); store.select(u); });
       if (!locked) tool("Remove", () => {
         const label = summarise(node) || def.label;
         store.apply((p) => removeNode(p, node.uid), { source: "outline" });
         toast(`Removed "${label}".`, { actionLabel: "Undo", onAction: () => store.undo() });
-      });
+      }, !canRemove(store.page, node.uid));
+      if (!locked && !canRemove(store.page, node.uid)) {
+        const why = document.createElement("p");
+        why.className = "help";
+        why.textContent = `This page needs at least one ${BLOCKS[SHELLS[store.page.shell.preset].needs].label} block, so you can't remove this.`;
+        tools.append(why);
+      }
       li.append(tools);
     }
 
