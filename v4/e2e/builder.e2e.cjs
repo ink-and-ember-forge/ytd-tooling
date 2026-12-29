@@ -544,6 +544,10 @@ const server = http.createServer((req, res) => {
 
     // the framework mapping: optional, stages in one run, secondaries take away only
     const stage = (group, name) => win.getByRole("group", { name: group }).getByRole("button", { name, exact: true });
+    assert.equal(await win.getByRole("group", { name: "Primary stage" }).isVisible(), false, "the mapping is on the second page");
+    await win.getByRole("button", { name: "Map to the framework" }).click();
+    assert.equal(await win.getByLabel("Title").isVisible(), false);
+    assert.equal(await win.getByRole("button", { name: "Done" }).isVisible(), true, "and can be left");
     await stage("Primary stage", "Stage 2").click();
     assert.ok(await stage("Secondary stages (up to two)", "Stage 4").isDisabled());
     await win.getByRole("button", { name: "Performance and delivery" }).focus();
@@ -556,7 +560,9 @@ const server = http.createServer((req, res) => {
     assert.ok(await win.getByRole("checkbox", { name: "Provide clear purpose, vision and deliverables: Stage 3" }).isDisabled(), "the last one stays");
     assert.equal(await win.getByRole("checkbox", { name: "Manage conflict and sensitive conversations: Stage 3" }).count(), 0, "not in the primary stage");
     await page.frameLocator("dialog.programme-window iframe").getByText("Also Stage 3").waitFor();
+    await win.getByRole("button", { name: "Back to details" }).click();
     await win.getByLabel("Duration").fill("7 months"); // typing afterwards does not lose the mapping
+    await win.getByRole("button", { name: "Map to the framework" }).click();
     assert.equal(await stage("Primary stage", "Stage 2").getAttribute("aria-pressed"), "true");
     page.once("dialog", (d) => d.dismiss());
     await stage("Primary stage", "Stage 1").click();
@@ -612,7 +618,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await across(), 1);
     // on a phone the filters start closed, behind one button that says how many apply, and the intro picture is gone
     const opener = live.getByRole("button", { name: /^Filters/ });
-    assert.equal(await live.getByLabel("Your staff group").isVisible(), false);
+    await live.getByLabel("Your staff group").waitFor({ state: "hidden" }); // the page reacts to the new width a moment later
     assert.equal(await live.locator(".media-text--intro img").isVisible(), false);
     await opener.click();
     await live.getByLabel("Your staff group").selectOption("dental");
