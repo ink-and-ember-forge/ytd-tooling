@@ -12,6 +12,7 @@ import { BLOCKS } from "../blocks/index.js";
 import { renderPage } from "../core/serialize.js";
 import { listRows, scan, sentences, checkTags } from "./segments.js";
 import { keyOf, lookupFor, setWelsh, standardWelsh, translationsOf } from "./translate.js";
+import { addressOf, looksBroken, pairLinks } from "./links.js";
 
 const TAG = /<(\/?)(\d+)(\/?)>/g;
 const PAGE = "page"; // what belongs to no block: the page's own parts
@@ -217,22 +218,27 @@ export function dismissRemoved(page, item) {
 
 const tagOf = (el) => el.tagName.toLowerCase();
 // What a unit is, for lining a Welsh page up with the English one: the kind of text, and the tags inside it (not their order).
+// Line breaks are layout, not meaning, so they are ignored.
 const signature = (u) => {
   if (u.type !== "run") return `${u.type}|${u.name ?? ""}|${u.context ?? ""}`;
-  const inside = u.toOld.slice(1).map((o) => tagOf(u.tokens[o])).sort().join(",");
+  const inside = u.toOld.slice(1).map((o) => tagOf(u.tokens[o])).filter((t) => t !== "br" && t !== "wbr").sort().join(",");
   return `run|${u.context}|${inside}`;
 };
+const loose = (u) => (u.type === "run" ? `run|${u.context}` : `${u.type}|${u.name ?? ""}`);
 
-// The longest run of units, in order, that are the same kind of text in both pages. Returns [[english index, welsh index]].
+// Lines the units of the two pages up, in order. A unit of exactly the same kind counts for more than one that is only roughly the
+// same (a button written with brackets in one language and a line break in the other). Returns [[english, welsh, sure]].
 function lineUp(a, b) {
   const n = a.length;
   const m = b.length;
-  const len = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) len[i][j] = a[i] === b[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+  const score = (i, j) => (signature(a[i]) === signature(b[j]) ? 3 : loose(a[i]) === loose(b[j]) ? 1 : 0);
+  const best = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  const both = (i, j) => (score(i, j) ? score(i, j) + best[i + 1][j + 1] : -1);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) best[i][j] = Math.max(best[i + 1][j], best[i][j + 1], both(i, j));
   const out = [];
   for (let i = 0, j = 0; i < n && j < m; ) {
-    if (a[i] === b[j]) { out.push([i, j]); i++; j++; }
-    else if (len[i + 1][j] >= len[i][j + 1]) i++;
+    if (best[i][j] === both(i, j)) { out.push([i, j, score(i, j) === 3]); i++; j++; }
+    else if (best[i][j] === best[i + 1][j]) i++;
     else j++;
   }
   return out;
@@ -253,7 +259,14 @@ function renumber(english, welsh) {
     if (i < 0) i = pick(() => true);
     if (i >= 0) { used.add(i); map.set(k + 1, i + 1); }
   });
-  return welsh.source.replace(TAG, (all, close, n, self) => `<${close}${map.get(Number(n)) ?? n}${self}>`);
+  const welshEls = of(welsh);
+  return welsh.source
+    .replace(TAG, (all, close, n, self) => {
+      if (tagOf(welshEls[n - 1]) === "br" && !eEls.some((e) => tagOf(e) === "br")) return " "; // a line break the English has not got
+      return `<${close}${map.get(Number(n)) ?? n}${self}>`;
+    })
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 const snippet = (s) => {
@@ -280,19 +293,25 @@ export function importWelsh(page, welshContainer, opts) {
   const english = opts.parse(renderPage(page, registry, { mark: true })).querySelector("#page-container");
   const whole = { ...translationsOf(page).whole };
   const eUnits = scan(english, { whole });
-  const wUnits = scan(inPageOrder(welshContainer), {});
-  const pairs = lineUp(eUnits.map(signature), wUnits.map(signature));
+  const welshPage = inPageOrder(welshContainer);
+  const wUnits = scan(welshPage, {});
+  const pairs = lineUp(eUnits, wUnits);
   const pairedE = new Set(pairs.map(([i]) => i));
   const pairedW = new Set(pairs.map(([, j]) => j));
   if (!pairs.length) return { error: "I could not match anything in that page with the English page. Check that it is the Welsh version of the page you have open." };
 
   const found = []; // [english, welsh]
+  const unsure = new Map(); // english sentence key -> why it should be looked at
   const report = { paired: 0, kept: 0, same: 0, clashes: [], differs: [], noWelsh: [], noEnglish: [], tagProblems: [] };
-  for (const [i, j] of pairs) {
+  for (const [i, j, sure] of pairs) {
     const e = eUnits[i];
     const w = wUnits[j];
+    if (!sure) for (const part of e.type === "run" ? [e.source, ...e.parts] : [e.source]) unsure.set(keyOf(part), "The two pages are laid out differently here. Check this is the right Welsh.");
     if (e.type !== "run") { found.push([e.source, w.source]); continue; }
-    const welsh = renumber(e, w);
+    let welsh = renumber(e, w);
+    // a date (or picture) that ends the sentence can sit outside the text on the Welsh side only: put its tag back
+    const end = /<(\d+)\/>\.?$/.exec(e.source);
+    if (end && !welsh.includes(`<${end[1]}/>`)) welsh = `${welsh} ${end[0]}`;
     const parts = sentences(welsh);
     if (e.parts.length === 1) found.push([e.parts[0], welsh]);
     else if (parts.length === e.parts.length) e.parts.forEach((part, k) => found.push([part, parts[k]]));
@@ -326,7 +345,40 @@ export function importWelsh(page, welshContainer, opts) {
   eUnits.forEach((u, i) => { if (!pairedE.has(i)) report.noWelsh.push(snippet(u.source)); });
   wUnits.forEach((u, j) => { if (!pairedW.has(j)) report.noEnglish.push(snippet(u.source)); });
 
-  const next = syncBaseline({ ...page, translations: { ...translationsOf(page), memory, whole } }, opts, { all: true });
+  // the web addresses that are different in the Welsh page
+  const links = { ...translationsOf(page).links };
+  const paired = pairLinks(english, welshPage);
+  const taken = new Map();
+  report.links = 0;
+  report.linkClashes = [];
+  report.brokenLinks = [];
+  for (const [eEl, wEl] of paired.pairs) {
+    const from = addressOf(eEl);
+    const to = addressOf(wEl);
+    if (from === to) continue;
+    if (taken.has(from)) {
+      if (taken.get(from) !== to) report.linkClashes.push({ english: from, kept: taken.get(from), other: to });
+      continue;
+    }
+    taken.set(from, to);
+    links[from] = to;
+    report.links++;
+    if (looksBroken(to)) report.brokenLinks.push(to);
+  }
+  // two or more changed links in one sentence could have been swapped by Welsh word order
+  for (const u of eUnits) {
+    if (u.type !== "run") continue;
+    const changed = u.tokens.filter((el) => el && tagOf(el) === "a" && taken.has(addressOf(el)));
+    if (changed.length > 1) for (const part of u.parts) unsure.set(keyOf(part), "This sentence has more than one Welsh link. Check each goes to the right place.");
+  }
+
+  const review = { ...translationsOf(page).review };
+  for (const [en] of found) delete review[keyOf(en)];
+  for (const [key, why] of unsure) if (key in memory) review[key] = why;
+  report.unsure = Object.keys(review).length;
+  const unplaced = wUnits.filter((u, j) => !pairedW.has(j)).map((u) => u.source.replace(TAG, "").replace(/\s+/g, " ").trim()).filter(Boolean);
+
+  const next = syncBaseline({ ...page, translations: { ...translationsOf(page), memory, whole, links, review, unplaced } }, opts, { all: true });
   for (const [en, cy] of found) if (cy.trim() && checkTags(en, cy.replace(/\s+/g, " ").trim())) report.tagProblems.push(snippet(en));
   return { page: next, report };
 }

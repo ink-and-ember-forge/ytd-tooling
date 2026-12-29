@@ -305,6 +305,9 @@ const server = http.createServer((req, res) => {
   await step("the Welsh translation view lists sentences, takes Welsh, and builds the Welsh page", async () => {
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Welsh translation" }).click();
+    assert.ok(await page.locator(".tr-empty").isVisible(), "a page with no Welsh shows no list until asked");
+    assert.equal(await page.locator(".tr-row:visible").count(), 0);
+    await page.getByRole("button", { name: "All sentences" }).click();
     assert.ok((await page.locator(".tr-row").count()) > 10);
     const row = page.locator(".tr-row", { hasText: "Back to Top" }).first();
     await row.locator("textarea").fill("Yn ôl i'r brig");
@@ -440,6 +443,7 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Get Welsh code" }).click();
     const cy = await page.locator("dialog.export textarea").first().inputValue();
     await page.keyboard.press("Escape");
+    await page.locator("#tr-bring summary").click();
     await page.getByRole("button", { name: "Import the Welsh page…" }).click();
     assert.match(await page.locator("#import-welsh").innerText(), /takes the Welsh page to be an accurate translation/);
     await page.locator("#import-welsh-code").fill("   ");
@@ -957,6 +961,69 @@ const server = http.createServer((req, res) => {
     assert.deepEqual(await options(), ["Dim proffesiynau yn cyfateb"]);
     assert.equal(await cy.locator("#content-container").isVisible(), true);
     await cy.close();
+  });
+  await step("the Welsh round trip: set a Welsh link, download the document, upload it filled in, and undo in one step", async () => {
+    const context = await browser.newContext({ viewport: { width: 1400, height: 850 }, acceptDownloads: true });
+    const tr = await context.newPage();
+    tr.on("pageerror", (e) => errors.push(e.message));
+    await tr.route(/(cdnjs|youtube|heiw|jsdelivr)/, (r) => r.abort());
+    await tr.goto(base);
+    await tr.evaluate(async () => {
+      const { newPage, addNode } = await import("./core/page.js");
+      let page = newPage("information");
+      const added = addNode(page, null, "text");
+      page = added.page ?? added;
+      const find = (nodes) => nodes.find((n) => n.type === "text") ?? nodes.map((n) => find(n.children ?? [])).find(Boolean);
+      find(page.children).values.html = '<p>Read the <a href="https://example.org/guide.docx">guide</a> today.</p>';
+      const { createStore } = await import("./ui/store.js");
+      createStore().open(page);
+    });
+    await tr.reload();
+    await tr.getByRole("button", { name: "Welsh translation" }).click();
+    await tr.getByRole("button", { name: "All sentences" }).click();
+    const row = tr.locator(".tr-row", { hasText: "Read the" });
+    const rows = await tr.locator(".tr-row").count();
+    // the Link control: closed to begin with, opened and filled from the keyboard
+    assert.equal(await row.locator(".tr-link input").isVisible(), false);
+    await row.locator(".tr-link summary").focus();
+    await tr.keyboard.press("Enter");
+    await row.getByLabel("Welsh address (optional)").fill("https://example.org/canllaw.docx");
+    assert.match(await row.locator(".tr-link summary").innerText(), /Welsh link set/);
+    assert.equal(await tr.locator(".tr-row").count(), rows);
+
+    await tr.locator("#tr-download summary").click();
+    const [download] = await Promise.all([tr.waitForEvent("download"), tr.locator("#tr-download-missing").click()]);
+    assert.match(download.suggestedFilename(), /for-translation\.docx$/);
+    const bytes = [...fs.readFileSync(await download.path())];
+    // fill in the Welsh column, as a translator would
+    const filled = await tr.evaluate(async (input) => {
+      const { readDocx, docx, table, paragraph } = await import("./translate/docx.js");
+      const read = await readDocx(new Uint8Array(input));
+      const rows = read.tables[0].filter((r) => r.length === 3);
+      return [...docx(table([700, 7000, 7000], rows.map((r, i) => ({ cells: [r[0], r[1], i ? `CY ${r[1].split("\n")[0]}` : r[2]].map((t) => paragraph(t)) }))))];
+    }, bytes);
+    await tr.locator("#tr-bring summary").click();
+    await tr.locator("#tr-upload").click();
+    await tr.locator("#upload-welsh-file").setInputFiles({ name: "back.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: Buffer.from(filled) });
+    await tr.getByRole("button", { name: "Use this Welsh" }).click();
+    assert.match(await tr.locator(".tr-summary").innerText(), /^(\d+) of \1 done/);
+    await tr.getByRole("button", { name: "To check" }).click();
+    assert.equal(await tr.locator(".tr-row:visible").count(), 0);
+    assert.match(await tr.locator(".tr-empty").innerText(), /Nothing needs attention/);
+    await tr.locator("#undo").click();
+    assert.match(await tr.locator(".tr-summary").innerText(), /^[0-9]+ of/);
+    assert.doesNotMatch(await tr.locator(".tr-summary").innerText(), /^(\d+) of \1 done/);
+    assert.ok(!(await tr.locator("#translate").innerText()).includes("null"));
+    await tr.locator("#redo").click();
+    await tr.frameLocator("#preview iframe").getByText("CY Read the").waitFor();
+    await tr.locator("#tr-bring summary").click();
+    await tr.locator("#tr-upload").click();
+    await tr.locator("#upload-welsh-file").setInputFiles({ name: "wrong.docx", mimeType: "application/octet-stream", buffer: Buffer.from("not a document") });
+    await tr.locator("#upload-welsh .import-error").waitFor();
+    assert.match(await tr.locator("#upload-welsh .import-error").innerText(), /could not read that file/);
+    await tr.keyboard.press("Escape");
+    await tr.screenshot({ path: process.env.SHOT ?? "/dev/null", type: "png" });
+    await context.close();
   });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();

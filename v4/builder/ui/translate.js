@@ -1,11 +1,14 @@
 // The Translate view: the sentences of the page beside a box for their Welsh, grouped by the part of the page they are in. The Welsh is
 // copied in from the Welsh translation team's document; nothing here translates anything. The page, with the Welsh swapped in,
 // shows in the preview.
-import { analyse, bySection, setWelsh, setWhole, translationsOf } from "../translate/translate.js";
+import { analyse, bySection, confirmReview, dismissUnplaced, setLink, setWelsh, setWhole, translationsOf } from "../translate/translate.js";
+import { translationDocument } from "../translate/document.js";
+import { looksBroken } from "../translate/links.js";
 import { baselineOf, checkWelsh, confirmWelsh, dismissRemoved, syncBaseline, wordDiff } from "../translate/diff.js";
 import { parseHtml } from "./html.js";
+import { toast } from "./toast.js";
 
-const STATE = { done: "Done", missing: "To do", problem: "Needs checking" };
+const STATE = { done: "Done", missing: "To do", problem: "Needs checking", check: "Please check" };
 
 function h(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
@@ -27,8 +30,9 @@ function englishWithTags(source) {
   return span;
 }
 
-export function createTranslate(root, store, { onChange, onImportWelsh = () => {} }) {
-  let filter = "all";
+export function createTranslate(root, store, { onChange, onImportWelsh = () => {}, onUpload = () => {} }) {
+  let view = "check"; // "check": only what needs attention. "all": every sentence.
+  let attention = new Set(); // the rows the check view shows; a row stays while it is being worked on
   let analysis = null;
   let groups = [];
   let reviewEl = null;
@@ -38,25 +42,44 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
   const run = () => analyse(store.page, { parse: parseHtml });
   const keyOf = (r) => r.source.toLowerCase().replace(/\s+/g, " ");
 
-  const summaryText = () => `${analysis.done} of ${analysis.total} done${analysis.problems ? `, ${analysis.problems} need${analysis.problems === 1 ? "s" : ""} checking` : ""}`;
+  const toCheck = () => analysis.problems + analysis.rows.filter((r) => r.review).length;
+  const summaryText = () => `${analysis.done} of ${analysis.total} done${toCheck() ? `, ${toCheck()} need${toCheck() === 1 ? "s" : ""} checking` : ""}`;
+  const needsAttention = (r) => r.state !== "done" || !!r.review;
+  const hasWelsh = () => Object.keys(translationsOf(store.page).memory).length > 0;
+  const download = (everything) => {
+    const made = translationDocument(store.page, { parse: parseHtml }, { everything });
+    const a = h("a", { href: URL.createObjectURL(new Blob([made.bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" })), download: made.fileName });
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast(made.count ? `Saved ${made.fileName}. It is in your downloads.` : "Nothing is missing, so the document holds only the web addresses.");
+  };
 
   const paintRow = (r) => {
     const e = rowEls.get(keyOf(r));
     if (!e) return;
-    e.li.dataset.state = r.state;
-    e.badge.textContent = r.standard && r.state === "done" ? "Standard wording" : STATE[r.state];
-    e.problem.textContent = r.problem ?? "";
-    e.problem.hidden = !r.problem;
+    e.li.dataset.state = r.review ? "check" : r.state;
+    e.badge.textContent = r.review ? STATE.check : r.standard && r.state === "done" ? "Standard wording" : STATE[r.state];
+    e.problem.textContent = r.problem ?? r.review ?? "";
+    e.problem.hidden = !r.problem && !r.review;
+    e.confirm.hidden = !r.review;
     e.area.setAttribute("aria-invalid", r.state === "problem" ? "true" : "false");
   };
-  const shows = (r) => filter === "all" || (filter === "todo" && r.state === "missing") || (filter === "check" && r.state === "problem") || (filter === "done" && r.state === "done");
+  const shows = (r) => view === "all" || (hasWelsh() && attention.has(keyOf(r)));
   const applyFilter = () => {
+    if (hasWelsh()) for (const r of analysis.rows) if (needsAttention(r)) attention.add(keyOf(r));
     for (const r of analysis.rows) rowEls.get(keyOf(r)).li.hidden = !shows(r);
     for (const g of groupEls) {
       const mine = analysis.rows.filter((r) => g.group.rows.some((x) => keyOf(x) === keyOf(r)));
       g.el.hidden = !mine.some(shows);
       g.count.textContent = `${mine.filter((r) => r.state === "done").length} of ${mine.length} done`;
     }
+    root.querySelector(".tr-body").hidden = view === "check" && !analysis.rows.some(shows);
+    const note = root.querySelector(".tr-empty");
+    const nothingWaiting = !analysis.rows.some(needsAttention) && reviewEl.hidden;
+    note.hidden = view === "all" || !analysis.total || (hasWelsh() && !nothingWaiting);
+    note.textContent = hasWelsh()
+      ? "Nothing needs attention. Every sentence has its Welsh. Get the Welsh code when you are ready."
+      : "No Welsh yet. Download the page for translation, then bring the Welsh back when it is returned. To type it here instead, choose All sentences.";
   };
   const paintSummary = () => {
     root.querySelector(".tr-summary").textContent = analysis.total ? summaryText() : "There is no text on this page yet.";
@@ -124,15 +147,39 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
     }
   };
 
+  // One closed control for all the links of a sentence: each English address, with room for a Welsh one. Blank means the English is used.
+  const linkControl = (links, i) => {
+    const saved = () => translationsOf(store.page).links ?? {};
+    const summary = h("summary", {});
+    const title = () => {
+      const n = links.filter((l) => saved()[l.english]).length;
+      summary.textContent = n ? (links.length > 1 ? `Welsh link set (${n} of ${links.length})` : "Welsh link set") : links.length > 1 ? `Links (${links.length})` : "Link";
+    };
+    title();
+    return h("details", { className: "tr-link" }, summary, ...links.map((l, k) => {
+      const note = h("p", { className: "tr-problem", role: "alert" });
+      const warn = (v) => { note.textContent = v && looksBroken(v) ? "This address has a space or quote mark in it. Check it opens." : ""; note.hidden = !note.textContent; };
+      const input = h("input", { type: "url", id: `tr-link-${i}-${k}`, value: saved()[l.english] ?? "" });
+      input.addEventListener("input", () => {
+        store.apply((p) => setLink(p, l.english, input.value), { key: `tr-link-${l.english}`, source: "translate" });
+        title();
+        warn(input.value.trim());
+        onChange();
+      });
+      warn(input.value);
+      return h("div", { className: "tr-linkrow" },
+        h("p", { className: "tr-meta" }, `${l.text}: `, h("a", { href: l.english, target: "_blank", rel: "noopener", textContent: l.english })),
+        h("label", { htmlFor: input.id, textContent: "Welsh address (optional)" }), input, note);
+    }));
+  };
+
   const draw = () => {
     analysis = run();
     groups = bySection(analysis.rows);
     rowEls.clear();
     groupEls.length = 0;
     root.replaceChildren();
-
-    const filterSelect = h("select", { id: "tr-filter", onchange: (e) => { filter = e.target.value; applyFilter(); } },
-      ...[["all", "All sentences"], ["todo", "Still to do"], ["check", "Needs checking"], ["done", "Done"]].map(([v, t]) => h("option", { value: v, textContent: t, selected: v === filter })));
+    attention = new Set();
 
     let n = 0;
     const body = h("div", { className: "tr-body" },
@@ -164,29 +211,60 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
             ? h("label", { className: "check tr-piece" }, h("input", { type: "checkbox", checked: true, onchange: () => { store.apply((p) => setWhole(p, r.whole, false), { source: "translate-split" }); } }), "Keep this whole paragraph as one piece")
             : null;
         const variants = r.variants.length ? h("span", { className: "tr-meta", textContent: `Also written: ${r.variants.join(" · ")}` }) : null;
+        const confirm = h("button", { type: "button", className: "mini", textContent: "This Welsh is right", hidden: true, onclick: () => store.apply((p) => confirmReview(p, r.source), { source: "translate-split" }) });
         const li = h("li", { className: "tr-row" },
           h("div", { className: "tr-source" }, h("span", { className: "tr-meta", textContent: meta }), englishWithTags(r.source), variants, piece),
           h("div", { className: "tr-target" },
             h("label", { htmlFor: `tr-${i}` }, h("span", { className: "visually-hidden", textContent: "Welsh for: " }), "Welsh ", badge),
-            area, problem));
-        rowEls.set(keyOf(r), { li, area, badge, problem });
+            area, problem, confirm, r.links.length ? linkControl(r.links, i) : null));
+        rowEls.set(keyOf(r), { li, area, badge, problem, confirm });
         list.append(li);
       }
       body.append(el);
     }
 
-    root.append(
+    const tab = (name, id) => h("button", { type: "button", id, textContent: name, "aria-pressed": "false" });
+    const checkTab = tab("To check", "tr-view-check");
+    const allTab = tab("All sentences", "tr-view-all");
+    const show = (next) => {
+      view = next;
+      attention = new Set();
+      checkTab.setAttribute("aria-pressed", String(view === "check"));
+      allTab.setAttribute("aria-pressed", String(view === "all"));
+      applyFilter();
+    };
+    checkTab.onclick = () => show("check");
+    allTab.onclick = () => show("all");
+    const menu = (label, id, ...items) => h("details", { className: "menu", id }, h("summary", { textContent: label }), h("div", { className: "menu-panel" }, ...items));
+    const item = (textContent, onclick, extra = {}) => h("button", { type: "button", className: "menu-item", textContent, onclick: (e) => { e.target.closest("details").open = false; onclick(); }, ...extra });
+    const unplaced = translationsOf(store.page).unplaced ?? [];
+
+    root.append(...[
       h("div", { className: "pane-head" },
         h("h2", { id: "tr-title", textContent: "Welsh translation", tabIndex: -1 }),
-        h("p", { className: "help", textContent: "Copy each sentence's Welsh from the translation document into its box. Everything a reader or a screen reader meets is listed, grouped by the part of the page it is in. A sentence with no Welsh yet stays in English on the Welsh page." }),
         h("p", { className: "tr-summary", role: "status" }),
-        Object.keys(baselineOf(store.page)).length ? null : h("p", { className: "help tr-nowelsh", textContent: "No Welsh has been imported for this page. If you have its Welsh version, use Import the Welsh page below: the builder can then point out Welsh that needs checking when you edit the English." }),
         h("progress", { className: "tr-progress", "aria-label": "Sentences translated", max: 1, value: 0 }),
-        h("div", { className: "tr-tools" }, h("label", { htmlFor: "tr-filter", textContent: "Show: " }), filterSelect,
-          h("button", { type: "button", className: "mini", id: "tr-import", textContent: "Import the Welsh page…", onclick: onImportWelsh }),
-          h("button", { type: "button", className: "mini", id: "tr-uptodate", title: "Take the Welsh as it is to be right for the English as it is. Nothing is pointed out until the English is edited again.", textContent: "Mark all Welsh as up to date", onclick: () => store.apply((p) => syncBaseline(p, { parse: parseHtml }, { all: true }), { source: "translate-split" }) }))),
+        h("div", { className: "tr-tools" },
+          menu("Download for translation", "tr-download",
+            item("Only what is missing or changed", () => download(false), { id: "tr-download-missing" }),
+            item("The whole page, with the Welsh so far", () => download(true), { id: "tr-download-all" })),
+          menu("Bring back the Welsh", "tr-bring",
+            item("Upload the returned Word document…", onUpload, { id: "tr-upload" }),
+            item("Import the Welsh page…", onImportWelsh, { id: "tr-import" })),
+          menu("More", "tr-more",
+            item("Mark all Welsh as up to date", () => store.apply((p) => syncBaseline(p, { parse: parseHtml }, { all: true }), { source: "translate-split" }), { id: "tr-uptodate", title: "Take the Welsh as it is to be right for the English as it is. Nothing is pointed out until the English is edited again." }))),
+        h("div", { className: "tr-views mode-switch", role: "group", "aria-label": "Which sentences to show" }, checkTab, allTab),
+        Object.keys(baselineOf(store.page)).length ? null : h("p", { className: "help tr-nowelsh", textContent: "No Welsh has been imported for this page. If you have its Welsh version, use Bring back the Welsh: the builder can then point out Welsh that needs checking when you edit the English." })),
       (reviewEl = h("section", { className: "tr-review", "aria-labelledby": "tr-review-title", hidden: true })),
-      body);
+      unplaced.length
+        ? h("details", { className: "tr-unplaced" }, h("summary", { textContent: `Welsh that could not be placed (${unplaced.length})` }),
+            h("p", { className: "help", textContent: "This Welsh came back with no matching English. Copy what you need into the right box, then take it off the list." }),
+            ...unplaced.map((w) => h("div", { className: "tr-change" }, h("p", { className: "tr-line", lang: "cy", textContent: w }), h("button", { type: "button", className: "mini", textContent: "Take off the list", onclick: () => store.apply((p) => dismissUnplaced(p, w), { source: "translate-split" }) }))))
+        : null,
+      h("p", { className: "tr-empty", role: "status", hidden: true }),
+      body].filter(Boolean));
+    checkTab.setAttribute("aria-pressed", String(view === "check"));
+    allTab.setAttribute("aria-pressed", String(view === "all"));
     paintReview();
     analysis.rows.forEach(paintRow);
     paintSummary();

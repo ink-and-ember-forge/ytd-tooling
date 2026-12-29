@@ -21,9 +21,13 @@ export function welshReport(r) {
   };
   const out = [];
   out.push(el("p", {}, el("strong", { textContent: `${r.paired} ${r.paired === 1 ? "sentence" : "sentences"}` }), " have their Welsh from the Welsh page."));
-  const trouble = r.clashes.length + r.noWelsh.length + r.noEnglish.length;
+  if (r.links) out.push(el("p", {}, el("strong", { textContent: `${r.links} Welsh ${r.links === 1 ? "web address" : "web addresses"}` }), " will be used in place of the English."));
+  if (r.unsure) out.push(el("p", { className: "import-note", textContent: `${r.unsure} ${r.unsure === 1 ? "sentence is" : "sentences are"} marked “Please check”, because the builder is not certain. Look at ${r.unsure === 1 ? "it" : "them"} in the Welsh view.` }));
+  const trouble = r.clashes.length + r.noWelsh.length + r.noEnglish.length + r.linkClashes.length + r.brokenLinks.length;
   if (!trouble && !r.kept && !r.differs.length) out.push(el("p", { className: "import-ok", textContent: "✓ The two pages line up sentence for sentence." }));
   const parts = [
+    list(`${r.brokenLinks.length} Welsh web ${r.brokenLinks.length === 1 ? "address looks" : "addresses look"} broken: check before publishing`, r.brokenLinks, (x) => x),
+    list(`${r.linkClashes.length} English web ${r.linkClashes.length === 1 ? "address has" : "addresses have"} two different Welsh ones (the first is kept)`, r.linkClashes, (c) => `${c.english} (kept: ${c.kept}; not used: ${c.other})`),
     r.kept ? el("p", { className: "help", textContent: `${r.kept} ${r.kept === 1 ? "paragraph has" : "paragraphs have"} a different number of sentences in Welsh, so ${r.kept === 1 ? "it is" : "they are"} kept as one piece (you can split ${r.kept === 1 ? "it" : "them"} again in the Welsh view).` }) : null,
     list(`${r.noWelsh.length} English ${r.noWelsh.length === 1 ? "part has" : "parts have"} nothing to pair with in the Welsh page`, r.noWelsh, (x) => x),
     list(`${r.noEnglish.length} Welsh ${r.noEnglish.length === 1 ? "part has" : "parts have"} nothing to pair with in the English page`, r.noEnglish, (x) => x),
