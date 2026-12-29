@@ -986,19 +986,21 @@ test("framework: the card keeps the mapping in its code, hidden, and reads it ba
   assert.equal(def.generateHTML(values), html);
 });
 
-test("framework: an unmapped programme stops the directory publishing; a hub only gets one reminder", async () => {
+test("framework: mapping is optional for now; when required it stops the directory and never a hub", async () => {
   const { checkPage, stopsPublishing } = await import("../builder/core/checks.js");
   const page = imp("directory-pathways.html").page;
   const done = page.children.map((n) => ({ ...n, values: { ...n.values, url: "https://example.org/p" } }));
   assert.deepEqual(stopsPublishing({ ...page, children: done }), []);
   const unmapped = done.map((n) => ({ ...n, values: { ...n.values, competencies: [] } }));
-  const stops = stopsPublishing({ ...page, children: unmapped });
+  assert.deepEqual(stopsPublishing({ ...page, children: unmapped }), [], "optional for now");
+  assert.equal(checkPage({ ...page, children: unmapped }).filter((c) => /no framework stage/.test(c.message)).length, 1);
+  const stops = stopsPublishing({ ...page, children: unmapped }, { framework: true });
   assert.equal(stops.length, 5);
   assert.match(stops[0].message, /still needs a framework stage and competencies/);
   let hub = newPage("organisation-hub");
   const programmes = hub.children.find((n) => n.type === "hub-programmes");
   hub = addNode(hub, programmes.uid, "pathway", { values: BLOCKS.pathway.defaults() }).page;
-  assert.deepEqual(stopsPublishing(hub), []);
+  assert.deepEqual(stopsPublishing(hub, { framework: true }), []);
   assert.equal(checkPage(hub).filter((c) => /no framework stage/.test(c.message)).length, 1);
 });
 

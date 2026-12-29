@@ -1,5 +1,9 @@
 // The Leadership and Management Framework, and the rules for mapping a programme to it. The ids are what a page's HTML holds, so they
 // never change; the wording can (it is provisional until the framework's owner confirms it).
+// Must every programme on the pathways directory be mapped before its code can be taken? Not yet: set this to true when the team
+// is ready. (A hub never needs it.)
+export const FRAMEWORK_REQUIRED = false;
+
 export const STAGES = [["0", "Fundamentals"], ["1", "Stage 1"], ["2", "Stage 2"], ["3", "Stage 3"], ["4", "Stage 4"]];
 export const stageName = (id) => STAGES.find(([s]) => s === id)?.[1] ?? "";
 
