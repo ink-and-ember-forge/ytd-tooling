@@ -24,13 +24,15 @@ node = { uid, type, values, children: [node] }
 
 Every function that changes a page returns a new page and leaves the old one alone, so undo is keeping the old page. `canContain(page, parentUid, type)` decides where a block may go: a block's `accepts` is `"content"` (any library block), a list of block ids, or `null` (nothing). A block with `topLevel: true` (the section) never nests.
 
-## Shells, and the two fixed layouts
+## Shells, and the fixed layouts
 
 The seven page templates are presets over a few options, not seven layouts. Six are shells now: Information, Resources, Policy, About, Hub home and the tiles Directory. A shell's content area takes **any block from the library**, so a page is whatever blocks it needs.
 
 A shell can also limit the blocks (`blocks`) and require one (`needs`). The tiles Directory offers only Navigation tiles, Section, Picture with text and Text, starts with a tiles block and won't remove the last one. Blocks already on a page are never deleted: "Before you publish" lists the ones the template does not use. It can also open with the title and introduction beside a picture (`top: "intro"`) in place of the banner; the intro is kept in the project when the banner is chosen, but is not in the exported code.
 
 **Programme**, the **pathways Directory** and the **Organisation hub** are fixed layouts with blocks of their own. The hub (`blocks/hub.js`) is a programmes band that holds the pathway cards, an optional opportunities section and a contact section, each taking only text and buttons. The pathways one has a single block, a programme (`blocks/pathway.js`; lists and dates in `core/pathways.js`), and is the only fixed layout where blocks are added and removed. The page writes the filters itself and `src/js/65-pathways.js` runs them.
+
+**Homepage** (`blocks/home.js`) is a fixed layout too. Its hero is page settings (`page.home`), and below it are two link bands, the programmes band, the recent item (removable), four groups of links and a link bar. Link cards, programmes (up to four) and links are lists inside those sections. A `*word*` in a heading is written as `<strong>`. A programme that is closed or opens later is written `hidden`; one whose date has passed is hidden by `src/js/66-home.js`, and so is the band when none are left.
 
 ## A block
 

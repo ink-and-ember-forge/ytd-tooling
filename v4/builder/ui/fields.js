@@ -60,7 +60,7 @@ function listField(def, value, set, block) {
   const wrap = el("div", { className: "list" });
   const simple = def.item === "text";
   let items = value.map((v) => (simple ? v : { ...v }));
-  const blank = () => (simple ? "" : Object.fromEntries(def.item.map((f) => [f.id, f.type === "checkbox" ? false : f.type === "picture" ? { src: "", alt: "" } : f.type === "list" ? [] : ""])));
+  const blank = () => def.blank ? def.blank() : (simple ? "" : Object.fromEntries(def.item.map((f) => [f.id, f.type === "checkbox" ? false : f.type === "picture" ? { src: "", alt: "" } : f.type === "list" ? [] : ""])));
 
   const commit = () => set(items.map((v) => (simple ? v : { ...v })));
   const draw = () => {
@@ -84,7 +84,7 @@ function listField(def, value, set, block) {
       }
       wrap.append(card);
     });
-    wrap.append(el("button", { type: "button", className: "btn-secondary", textContent: def.addLabel ?? "+ Add", onclick: () => { items.push(blank()); commit(); draw(); } }));
+    wrap.append(el("button", { type: "button", className: "btn-secondary", textContent: def.addLabel ?? "+ Add", disabled: items.length >= (def.max ?? Infinity), onclick: () => { items.push(blank()); commit(); draw(); } }));
   };
   draw();
   wrap.redraw = draw;

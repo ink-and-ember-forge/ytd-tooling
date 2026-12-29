@@ -26,7 +26,7 @@ const imp = (file) => importPage(containerOf(file), { parse });
 
 // ---- the importer never changes a page --------------------------------------------------------------------------------
 
-const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "hub-home", "information", "organisation-hub", "policy", "resources-full", "resources-minimal"];
+const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "homepage", "hub-home", "information", "organisation-hub", "policy", "resources-full", "resources-minimal"];
 
 for (const name of SUPPORTED) {
   test(`${name}: opening the test page and exporting it again gives the same page`, () => {
@@ -80,7 +80,7 @@ test("a block the importer can't reproduce exactly is kept as custom code, with 
 test("every block has what the builder needs", () => {
   for (const b of BLOCK_LIST) {
     for (const key of ["id", "label", "description", "group", "placement", "uses", "fields", "defaults", "generateHTML", "match", "parse"]) assert.ok(key in b, `${b.id} lacks ${key}`);
-    assert.ok(["content", "internal", "programme", "pathways", "hub"].includes(b.placement), b.id);
+    assert.ok(["content", "internal", "programme", "pathways", "hub", "home"].includes(b.placement), b.id);
     assert.ok(b.accepts === null || b.accepts === "content" || b.accepts.every((id) => BLOCKS[id]), `${b.id} accepts an unknown block`);
     const ids = b.fields.map((f) => f.id);
     for (const k of Object.keys(b.defaults())) assert.ok(ids.includes(k), `${b.id}: default "${k}" has no field`);
@@ -1016,4 +1016,78 @@ test("framework: the directory writes its framework parts hidden, keeps them on 
   assert.equal(renderPage(back.page), html);
   const words = JSON.stringify(analyse(page, { parse }));
   for (const wanted of ["Best fit for Stage 3", "Also suitable", "See competencies", "Any stage", "Choose what to develop", "more domains", "of your", "Build engagement"]) assert.ok(words.includes(wanted), wanted);
+});
+
+// ---- homepage ----------------------------------------------------------------------------------------------------------
+
+const homeProgramme = (over) => ({ ...BLOCKS["home-programmes"].defaults().programmes[0], ...over });
+const withProgrammes = (list) => {
+  const page = newPage("homepage");
+  return { ...page, meta: { ...page.meta, title: "Home" }, children: page.children.map((n) => (n.type === "home-programmes" ? { ...n, values: { ...n.values, programmes: list } } : n)) };
+};
+const homeReadBack = (page) => {
+  const html = renderPage(page);
+  const r = importPage(parse(html).querySelector("#page-container"), { parse });
+  assert.equal(r.ok, true, r.reason);
+  assert.deepEqual([r.raw, r.lost, r.same], [[], [], true]);
+  assert.equal(renderPage(r.page), html);
+  return { html, page: r.page };
+};
+
+test("homepage: a new page has its sections in order, one h1, then h2 and h3", () => {
+  const page = newPage("homepage");
+  assert.deepEqual(page.children.map((n) => n.type), ["home-links", "home-links", "home-programmes", "home-recent", "home-journey", "home-bar"]);
+  const html = renderPage(page);
+  const levels = [...parse(html).querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName[1]));
+  assert.equal(levels.filter((l) => l === 1).length, 1);
+  levels.forEach((l, i) => assert.ok(i === 0 || l - levels[i - 1] <= 1, `a heading level is skipped at ${i}`));
+  assert.doesNotMatch(html, /timestamp|breadcrumb|table-of-contents| style=|<script/);
+  assert.equal((renderPage(page).match(/home-links__media/g) || []).length, 2, "each link band has its picture once");
+});
+
+test("homepage: every choice reads back from the exported code, with and without the recent section", () => {
+  const list = [
+    homeProgramme({ title: "A", note: "(staff only)", description: "d", audience: "All", applications: "date", closes: "2027-05-04", newTab: true, url: "https://example.org/a", image: { src: "a.jpg", alt: "A" } }),
+    homeProgramme({ title: "B", applications: "open" }),
+    homeProgramme({ title: "C", applications: "later", opensText: "Spring 2027" }),
+    homeProgramme({ title: "D", applications: "closed" }),
+  ];
+  let page = withProgrammes(list);
+  page.home = { ...page.home, intro: "Words & more", image: { src: "p.png", alt: "People" } };
+  const back = homeReadBack(page);
+  assert.deepEqual(back.page.children.find((n) => n.type === "home-programmes").values.programmes, list);
+  assert.match(back.html, /<h2>Learn about <strong>leadership and management<\/strong><\/h2>/);
+  assert.equal(back.page.children[0].values.title, "Learn about *leadership and management*");
+  const recent = page.children.find((n) => n.type === "home-recent");
+  homeReadBack(removeNode(page, recent.uid));
+});
+
+test("homepage: closed and later programmes are hidden, and so is the band when none are left", () => {
+  const cards = (html) => [...parse(html).querySelectorAll(".home-programme")].map((c) => c.hasAttribute("hidden"));
+  const mixed = renderPage(withProgrammes([homeProgramme({ applications: "open" }), homeProgramme({ applications: "later" }), homeProgramme({ applications: "closed" })]));
+  assert.deepEqual(cards(mixed), [false, true, true]);
+  assert.equal(parse(mixed).querySelector(".home-programmes").hasAttribute("hidden"), false);
+  const none = renderPage(withProgrammes([homeProgramme({ applications: "closed" })]));
+  assert.equal(parse(none).querySelector(".home-programmes").hasAttribute("hidden"), true);
+});
+
+test("homepage: only the recent section can be removed, and it goes back where it was", async () => {
+  const { canRemove, isLocked, isOptional, putBackAt } = await import("../builder/core/page.js");
+  const page = newPage("homepage");
+  assert.deepEqual(page.children.filter((n) => isOptional(page, n.type)).map((n) => n.type), ["home-recent"]);
+  assert.ok(page.children.every((n) => isLocked(page, n, null)));
+  const recent = page.children[3];
+  assert.ok(canRemove(page, recent.uid));
+  const without = removeNode(page, recent.uid);
+  assert.equal(putBackAt(without, "home-recent"), 3);
+});
+
+test("homepage: Before you publish flags placeholder links, missing pictures and no closing information", async () => {
+  const { checkPage } = await import("../builder/core/checks.js");
+  const said = checkPage(withProgrammes([homeProgramme({ url: "#" }), homeProgramme({ title: "Old", applications: "date", closes: "2020-01-01" })])).map((c) => c.message).join("\n");
+  assert.match(said, /"New programme" has no real web address/);
+  assert.match(said, /"New programme" needs a closing date/);
+  assert.match(said, /"Old" is not shown, because its closing date has passed/);
+  assert.match(said, /picture at the top has no web address/);
+  assert.match(said, /Link bar: the link "About" has no real web address/);
 });

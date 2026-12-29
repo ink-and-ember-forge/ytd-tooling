@@ -1,6 +1,6 @@
 // The outline: the page's settings, then every block in order, with the controls to add, move, copy and remove them.
 import { BLOCKS } from "../blocks/index.js";
-import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove, isLocked, isOptional, canContain } from "../core/page.js";
+import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove, isLocked, isOptional, canContain, putBackAt } from "../core/page.js";
 import { SHELLS, FIXED } from "../core/shells.js";
 import { resolveDrop, outdent, indent } from "../core/drag.js";
 import { summarise } from "./summary.js";
@@ -242,7 +242,7 @@ export function createOutline(root, store, library, { onEditProgramme = () => {}
       b.textContent = `+ Add the ${BLOCKS[type].label}`;
       b.addEventListener("click", () => {
         let uid;
-        store.apply((p) => { const r = addNode(p, null, type, { index: 1 }); uid = r.uid; return r.page; }, { source: "outline" });
+        store.apply((p) => { const r = addNode(p, null, type, { index: putBackAt(p, type) }); uid = r.uid; return r.page; }, { source: "outline" });
         store.select(uid);
       });
       const li = document.createElement("li");

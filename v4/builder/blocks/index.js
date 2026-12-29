@@ -21,8 +21,9 @@ import html from "./html.js";
 import pathway from "./pathway.js";
 import { HUB_BLOCKS } from "./hub.js";
 import { PROGRAMME_BLOCKS } from "./programme.js";
+import { HOME_BLOCKS } from "./home.js";
 
 // The order is the order the importer tries blocks in: the most specific first.
-export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, navCards, navTiles, infoCards, compass, references, video, table, quotes, iconTabs, resourceCards, actionList, actionItem, buttons, imageText, text, html, ...PROGRAMME_BLOCKS, ...HUB_BLOCKS, pathway];
+export const BLOCK_LIST = [section, heroText, mediaText, accordion, accordionItem, navCards, navTiles, infoCards, compass, references, video, table, quotes, iconTabs, resourceCards, actionList, actionItem, buttons, imageText, text, html, ...PROGRAMME_BLOCKS, ...HUB_BLOCKS, pathway, ...HOME_BLOCKS];
 export const BLOCKS = Object.fromEntries(BLOCK_LIST.map((b) => [b.id, b]));
 export const LIBRARY = BLOCK_LIST.filter((b) => b.placement === "content");

@@ -51,6 +51,14 @@ function fixedDrawing(id, c) {
       `<rect x="52" y="82" width="100" height="6" rx="2" fill="${c}"/>${lines(52, 94, 100, 3)}`
     );
   }
+  if (id === "homepage") {
+    return (
+      `<rect x="0" y="8" width="200" height="38" fill="${c}"/><rect x="14" y="16" width="70" height="6" rx="2" fill="#fff"/><rect x="14" y="32" width="24" height="7" rx="2" fill="#fff"/><rect x="132" y="20" width="54" height="26" rx="3" fill="#fff" opacity=".7"/>` +
+      `<rect x="14" y="50" width="172" height="24" rx="3" fill="${PALE}"/>` + [0, 1, 2].map((i) => `<rect x="${72 + i * 38}" y="58" width="10" height="10" rx="2" fill="${c}"/>`).join("") +
+      `<rect x="0" y="78" width="200" height="28" fill="${c}"/><rect x="14" y="84" width="84" height="18" rx="3" fill="#fff"/><rect x="102" y="84" width="84" height="18" rx="3" fill="#fff"/>` +
+      `<rect x="0" y="108" width="200" height="12" fill="${PALE}"/>`
+    );
+  }
   if (id === "organisation-hub") {
     return (
       line(14, 8, 56) +

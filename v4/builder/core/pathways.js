@@ -43,6 +43,8 @@ export const ORGANISATIONS = [
 
 export const DELIVERY = ["Virtual", "In person", "Hybrid"];
 
+export const APPLICATIONS = [{ value: "date", label: "Open until a closing date" }, { value: "open", label: "Open all year" }, { value: "later", label: "Opens later" }, { value: "closed", label: "Closed, with no new date yet" }];
+
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 export const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? ""));
 // "2027-03-14" reads "14 March 2027".

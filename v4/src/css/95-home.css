@@ -1,0 +1,417 @@
+/* The Homepage: a hero on the theme colour, then full-width sections. Its headings are larger than on other pages, and can highlight
+   words (<strong>) in the theme colour. Whole cards are clickable through the stretched link on their title. */
+#page-container .home-hero,
+#page-container .home-links,
+#page-container .home-programmes,
+#page-container .home-recent,
+#page-container .home-journey {
+  --heading-1: 2.5rem;
+  --heading-2: 2rem;
+  --heading-3: 1.2rem;
+  padding: 0;
+}
+#page-container .home-inner {
+  max-width: 1140px;
+  margin-inline: auto;
+}
+#page-container :is(.home-hero, .home-links, .home-programmes, .home-recent, .home-journey) :is(h1, h2, h3) {
+  margin-block: 0 1.5rem;
+}
+#page-container :is(.home-links, .home-programmes, .home-recent, .home-journey) h2 {
+  font-weight: 400;
+}
+#page-container :is(.home-links, .home-recent, .home-journey) :is(h2, h3) strong {
+  color: var(--primary-colour);
+}
+#page-container :is(.home-hero, .home-programmes, .home-bar) {
+  --focus-ring-colour: var(--text-on-primary);
+}
+
+/* Hero. The fade starts after the text column, so white text is never on the pale end. */
+#page-container .home-hero {
+  color: var(--text-on-primary);
+  margin-bottom: 2rem;
+  padding: 2rem 2rem 0;
+  background: linear-gradient(90deg, var(--primary-colour) calc(50% + 60px), var(--secondary-colour) calc(50% + 280px));
+}
+#page-container .home-hero__inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+}
+#page-container .home-hero__body {
+  align-self: center;
+  max-width: 600px;
+  padding-bottom: 2rem;
+}
+#page-container .home-hero h1 {
+  line-height: 1.2;
+}
+#page-container .home-hero__body p {
+  font-size: 1.2rem;
+}
+#page-container .home-hero__buttons {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+#page-container .home-hero__media {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 0 1 475px;
+}
+#page-container .home-hero__media img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#page-container .btn.btn--light,
+#page-container .btn.btn--light-outline {
+  font-size: 1.2rem;
+  font-weight: 700;
+  padding: 0.6rem 2rem;
+  border: 2px solid var(--text-on-primary);
+}
+#page-container .btn.btn--light {
+  background: var(--page-background);
+  color: var(--primary-colour) !important;
+}
+#page-container .btn.btn--light:hover,
+#page-container .btn.btn--light-outline:hover {
+  background: color-mix(in srgb, var(--primary-colour), black 30%);
+  color: var(--text-on-primary) !important;
+}
+#page-container .btn.btn--light-outline {
+  background: var(--primary-colour);
+}
+
+/* Link band: a grey panel with the picture and the cards in a row. */
+#page-container .home-links {
+  margin-bottom: 2rem;
+}
+#page-container .home-links__panel {
+  padding: 2rem 2rem 0;
+  background: var(--band-background);
+  border-top: 3px solid var(--primary-colour);
+  border-radius: 0 0 20px 20px;
+}
+#page-container .home-links__grid {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  padding-top: 1rem;
+}
+#page-container .home-links__grid:has(> :nth-child(5)) .home-links__media {
+  grid-row: span 2;
+}
+#page-container .home-links__grid:has(> :nth-child(8)) .home-links__media {
+  grid-row: span 3;
+}
+#page-container .home-links__media {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+#page-container .home-links__media img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+#page-container .home-card {
+  position: relative;
+  margin-block: 2rem;
+  padding: 1rem;
+  border-radius: 20px;
+  color: var(--card-text-colour);
+  transition: background-color 0.3s ease;
+}
+#page-container .home-card:hover {
+  background: var(--band-hover);
+}
+#page-container .home-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  background: var(--primary-colour);
+  color: var(--text-on-primary);
+  font-size: 1.4rem;
+}
+#page-container .home-card h3,
+#page-container .home-programme h3 {
+  font-weight: 800;
+}
+#page-container :is(.home-card, .home-programme) h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+/* The card shows the focus, because the card is what is clicked. */
+#page-container :is(.home-card, .home-programme) h3 a:focus-visible {
+  outline: none;
+}
+#page-container :is(.home-card, .home-programme):has(a:focus-visible) {
+  outline: 3px solid var(--focus-ring-colour);
+  outline-offset: 3px;
+}
+
+/* Programmes open for applications: a band of the theme colour, cards two across. One left over sits in the middle. */
+#page-container .home-programmes {
+  padding: 3rem 0;
+  background: var(--primary-colour);
+  color: var(--text-on-primary);
+}
+#page-container .home-programmes[hidden],
+#page-container .home-programme[hidden] {
+  display: none;
+}
+#page-container .home-programmes__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.2rem;
+}
+#page-container .home-programme {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(50% - 1.1rem);
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--page-background);
+  color: var(--card-text-colour);
+}
+#page-container .home-programme:has(a:focus-visible) {
+  --focus-ring-colour: var(--text-on-primary);
+}
+#page-container .home-programme__picture {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  object-position: 0 25%;
+}
+#page-container .home-programme__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1rem;
+}
+#page-container .home-programme__note {
+  font-weight: 400;
+}
+#page-container .home-programme__desc {
+  flex: 1;
+  margin-top: 0;
+  font-size: 0.9rem;
+}
+#page-container .home-programme__facts {
+  list-style: none;
+  padding: 0;
+  font-size: 0.85rem;
+}
+#page-container .home-programme__facts i {
+  width: 1.2rem;
+  color: var(--primary-colour);
+}
+#page-container .home-programme .btn {
+  font-size: 1.1rem;
+  font-weight: 400;
+  padding: 0.6rem 1rem;
+}
+#page-container .home-programme:hover .btn {
+  background: color-mix(in srgb, var(--primary-colour), black 30%);
+}
+
+/* Recent: picture one third, words two thirds. */
+#page-container .home-recent {
+  margin-bottom: 2rem;
+  padding: 3rem 0;
+}
+#page-container .home-recent__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 2rem;
+}
+#page-container .home-recent__picture {
+  width: 100%;
+  max-width: 450px;
+  height: auto;
+  border-radius: 15px;
+}
+#page-container .home-recent__body h3 {
+  font-weight: 700;
+}
+#page-container .home-recent__text a {
+  overflow-wrap: anywhere;
+}
+#page-container .home-journey__group {
+  min-width: 0;
+}
+#page-container .home-recent__kind {
+  color: var(--secondary-text-colour);
+  font-size: 0.9rem;
+}
+
+/* Journey links: four groups, two by two, a line under each link. */
+#page-container .home-journey {
+  padding: 3rem 0;
+  background: var(--band-background);
+}
+#page-container .home-journey h2 {
+  font-weight: 700;
+  text-align: center;
+}
+#page-container .home-journey__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.2rem;
+}
+#page-container .home-journey h3 {
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+#page-container .home-journey ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#page-container .home-journey li {
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--band-divider);
+}
+
+/* Link bar. */
+#page-container .home-bar {
+  padding: 1rem 2rem;
+  background: var(--primary-colour);
+}
+#page-container .home-bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 10rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#page-container .home-bar a {
+  color: var(--text-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+#page-container .home-bar a:hover,
+#page-container .home-bar a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (max-width: 1200px) {
+  #page-container .home-inner {
+    max-width: 960px;
+  }
+  #page-container :is(.home-programmes, .home-recent, .home-journey) {
+    padding-inline: 2rem;
+  }
+  #page-container .home-links {
+    padding-inline: 1rem;
+  }
+  #page-container .home-links__grid {
+    column-gap: 0.5rem;
+  }
+}
+@media (max-width: 992px) {
+  #page-container .home-inner {
+    max-width: 750px;
+  }
+  /* Stacked: the text is on the solid colour, and the fade is behind the picture only. */
+  #page-container .home-hero {
+    background: linear-gradient(180deg, var(--primary-colour) calc(100% - 260px), var(--secondary-colour) calc(100% - 60px));
+  }
+  #page-container .home-hero__inner {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  #page-container .home-hero__body {
+    align-self: stretch;
+    max-width: none;
+    padding-bottom: 0;
+  }
+  #page-container .home-hero__buttons {
+    justify-content: center;
+  }
+  #page-container .home-hero__buttons .btn {
+    width: 250px;
+  }
+  #page-container .home-hero__media {
+    flex-basis: auto;
+  }
+  #page-container .home-hero__media img {
+    width: auto;
+    max-width: 100%;
+    max-height: 300px;
+  }
+  #page-container .home-links__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    row-gap: 0;
+  }
+  #page-container .home-links__grid .home-links__media {
+    grid-row: auto;
+  }
+  #page-container .home-card {
+    margin-block: 0 2rem;
+  }
+}
+@media (max-width: 768px) {
+  #page-container .home-inner {
+    max-width: 640px;
+  }
+  #page-container .home-links__grid,
+  #page-container .home-recent__item,
+  #page-container .home-journey__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #page-container .home-links__media {
+    order: 1; /* the picture goes below its cards; it is written once, first */
+  }
+  #page-container .home-programme {
+    width: 100%;
+    max-width: 350px;
+  }
+  #page-container .home-recent__picture {
+    order: 1;
+    justify-self: center;
+  }
+}
+@media (max-width: 576px) {
+  #page-container .home-hero {
+    padding: 3rem 1rem 0;
+    background: var(--primary-colour);
+  }
+  #page-container .home-hero__buttons {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  #page-container .home-hero__buttons .btn {
+    width: 100%;
+  }
+  #page-container .home-bar ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 0.75rem 2rem;
+  }
+}
+
+/* Phones: the space the page leaves for the back to top button is inside the link bar, so its colour runs to the bottom. */
+@media (max-width: 768px) {
+  #page-container:has(> .home-bar) {
+    padding-bottom: 0;
+  }
+  #page-container .home-bar {
+    padding-bottom: 5rem;
+  }
+}

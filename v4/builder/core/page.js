@@ -9,6 +9,7 @@
 import { BLOCKS } from "../blocks/index.js";
 import { SHELLS, FIXED } from "./shells.js";
 import { PROGRAMME_STARTER } from "../blocks/programme.js";
+import { HOME_STARTER, blankLink } from "../blocks/home.js";
 
 export const SCHEMA = 1;
 
@@ -29,6 +30,7 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
   if (preset === "programme") return newProgramme({ theme, baseVersion });
   if (preset === "directory-pathways") return newPathways({ theme, baseVersion });
   if (preset === "organisation-hub") return newHub({ theme, baseVersion });
+  if (preset === "homepage") return newHomepage({ theme, baseVersion });
   const s = SHELLS[preset];
   if (!s) throw new Error(`Unknown page shell "${preset}"`);
   const { nodes, nextUid } = makeNodes(s.needs ? [{ type: s.needs }] : [], BLOCKS, 1);
@@ -63,6 +65,23 @@ function newHub({ theme, baseVersion }) {
   };
 }
 
+function newHomepage({ theme, baseVersion }) {
+  const { nodes, nextUid } = makeNodes(HOME_STARTER, BLOCKS, 1);
+  return {
+    schema: SCHEMA,
+    baseVersion,
+    theme,
+    shell: { preset: "homepage", fixed: true, top: "none", toc: false, width: "wide", subnav: false, glance: false },
+    meta: { title: "", updated: "[date]" },
+    banner: null,
+    subnav: null,
+    atAGlance: null,
+    home: { intro: "", button1: blankLink("Find your pathway"), button2: blankLink("Sign up"), image: { src: "", alt: "" } },
+    children: nodes,
+    nextUid,
+  };
+}
+
 function newPathways({ theme, baseVersion }) {
   const { nodes, nextUid } = makeNodes([{ type: "pathway" }], BLOCKS, 1);
   return {
@@ -84,6 +103,11 @@ function newPathways({ theme, baseVersion }) {
 // `optional` section can also be removed, and put back.
 export const isLocked = (page, node, parent) => !!page.shell.fixed && !parent && FIXED[page.shell.preset].adds !== node.type;
 export const isOptional = (page, type) => !!FIXED[page.shell.preset]?.optional?.includes(type);
+// Where a section that was removed goes when it is put back.
+export function putBackAt(page, type) {
+  const order = FIXED[page.shell.preset]?.order;
+  return order ? page.children.filter((n) => order.indexOf(n.type) < order.indexOf(type)).length : 1;
+}
 
 function newProgramme({ theme, baseVersion }) {
   const { nodes, nextUid } = makeNodes(PROGRAMME_STARTER, BLOCKS, 1);

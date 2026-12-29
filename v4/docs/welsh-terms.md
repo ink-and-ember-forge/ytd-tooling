@@ -137,3 +137,11 @@ These are written by the page's script while the page runs, in English. The Tran
 |---|---|---|
 | `N resources shown` | Resource filter: the count under the search box (the script writes it in English) | |
 | `Show filters / Hide filters` | Filter panel button (a page can set its own words with data-label-show and data-label-hide, which the Translate view does list) | |
+
+## Homepage
+
+| English | Where it appears | Welsh |
+|---|---|---|
+| `Find out more` | Button shape on each programme card | |
+| `Open for applications all year` | A programme card with no closing date | |
+| `More about this site` | Name of the link bar at the bottom, read out by screen readers | |

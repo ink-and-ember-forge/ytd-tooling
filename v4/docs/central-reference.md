@@ -111,6 +111,19 @@ A tile directory page can open with `.media-text--intro` in place of the banner:
 
 `section.hero` (no facts strip) with `p.hero__about`, `nav.subnav.subnav--sticky`, `section#programmes.hub-programmes` (a `--secondary-colour` band) holding `.card-grid.card-grid--hub` of the same `.card--pathway` cards as the pathways directory, then `section#opportunities` (optional) and `section#contact` in `.standard-container--narrow`. Up to three cards across, centred; one on phones.
 
+## Homepage
+
+`95-home.css` and `66-home.js`. The sections of the Homepage template, each full width, with `.home-inner` holding the content to 1140px.
+
+| Class | What it is |
+|---|---|
+| `.home-hero` | Title, introduction and two buttons (`.btn--light`, `.btn--light-outline`) beside a cut-out picture, on the theme colour |
+| `.home-links`, `.home-card` | Grey panel: one picture (written once, moved below the cards on phones) and link cards with an icon |
+| `.home-programmes`, `.home-programme` | Theme-colour band of programme cards, two across; one left over is centred. `data-closes` as on pathway cards |
+| `.home-recent` | One item: picture a third, words two thirds |
+| `.home-journey` | Four groups of links, two by two |
+| `.home-bar` | Row of links on the theme colour, two by two on small phones |
+
 ## Behaviour compass
 
 `.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two, with the picture behind their left side; at 600px and below the picture sits above one column. The colours are `--compass-*` and do not change with the theme.

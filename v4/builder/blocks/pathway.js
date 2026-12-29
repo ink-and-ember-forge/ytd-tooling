@@ -3,7 +3,7 @@
 import { esc } from "./util.js";
 import { has, textOf } from "../core/dom.js";
 import { mapping, stageName, STAGES, AREAS } from "../core/framework.js";
-import { STAFF_GROUPS, ORGANISATIONS, DELIVERY, isDate, dateText } from "../core/pathways.js";
+import { STAFF_GROUPS, ORGANISATIONS, DELIVERY, APPLICATIONS, isDate, dateText } from "../core/pathways.js";
 
 const icon = (name) => `<i class="fa-solid ${name}" aria-hidden="true"></i>`;
 const fact = (name, text, attrs = "") => `<li${attrs}>${icon(name)} ${text}</li>`;
@@ -44,7 +44,7 @@ export default {
     { type: "text", id: "duration", label: "Duration", help: "For example 9 months." },
     { type: "select", id: "delivery", label: "Delivery", options: [{ value: "", label: "Choose one" }, ...DELIVERY.map((d) => ({ value: d, label: d }))] },
     { type: "text", id: "eligibility", label: "Who can apply", help: "For example Open to NHS Wales and Social Care Wales." },
-    { type: "select", id: "applications", label: "Applications", options: [{ value: "date", label: "Open until a closing date" }, { value: "open", label: "Open all year" }, { value: "later", label: "Opens later" }, { value: "closed", label: "Closed, with no new date yet" }] },
+    { type: "select", id: "applications", label: "Applications", options: APPLICATIONS },
     { type: "date", id: "closes", label: "Closing date", help: "The page says Applications closed after the end of this day.", showIf: (v) => v.applications === "date" },
     { type: "text", id: "opensText", label: "When they open", help: "A short line, for example Nominations start Spring/Summer 2027.", showIf: (v) => v.applications === "later" },
     // The framework mapping has its own controls in the programme window (ui/mapping.js).
