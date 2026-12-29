@@ -912,6 +912,11 @@ const server = http.createServer((req, res) => {
     await frame.locator("#search-input").fill("art ther");
     await frame.getByRole("option", { name: "Art Therapist" }).click();
     await frame.locator("#search-results-box #art-therapist-result").waitFor();
+    await page.locator(".outline-item", { hasText: "New profession group" }).click();
+    await page.getByLabel("Other words that find this group").fill("nurses, nurse");
+    await frame.locator('.roles__group[data-filter="nurses, nurse"]').waitFor();
+    await frame.locator("#search-input").fill("nurs");
+    await frame.getByRole("option", { name: "New profession group" }).waitFor();
   });
   await step("profession guidance: groups and professions are searched by the words on the page, so a Welsh copy searches in Welsh", async () => {
     const cy = await browser.newPage({ viewport: { width: 390, height: 800 } });

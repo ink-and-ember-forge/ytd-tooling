@@ -67,7 +67,7 @@ export function readHandWrittenRoles(container) {
     }
     flush();
     const label = links.get(section.id);
-    return { type: "role-group", values: { title, linkName: label && label !== title ? label : "", id: section.id }, children };
+    return { type: "role-group", values: { title, linkName: label && label !== title ? label : "", searchWords: "", id: section.id }, children };
   });
 
   const img = container.querySelector("header img");
