@@ -958,3 +958,40 @@ test("pathways: applications can be closed with no new date, and that is complet
   assert.equal(def.parse(parse(`<div>${html}</div>`).querySelector(".card")).values.applications, "closed");
   assert.ok(missingFromProgramme({ ...def.defaults(), applications: "closed" }).every((m) => !/date|applications open/.test(m)));
 });
+
+test("framework: stages make one unbroken run, secondaries only take away, and none is left empty", async () => {
+  const { mapping, canToggleSecondary, COMPETENCIES, AREAS, isMapped } = await import("../builder/core/framework.js");
+  assert.equal(COMPETENCIES.length, 27);
+  assert.equal(new Set(COMPETENCIES).size, 27);
+  assert.equal(AREAS.flatMap((a) => a.domains).length, 9);
+  const v = { stagePrimary: "2", stageSecondary: ["4", "1"], competencies: ["performance-3", "performance-1", "made-up"], dropped: { 1: ["performance-1"] } };
+  assert.deepEqual(mapping(v), { primary: "2", secondary: ["1"], competencies: ["performance-1", "performance-3"], stages: { 1: ["performance-3"] } });
+  assert.deepEqual(mapping({ ...v, dropped: { 1: ["performance-1", "performance-3"] } }).stages[1], ["performance-1", "performance-3"]);
+  assert.ok(canToggleSecondary("2", [], "3") && canToggleSecondary("2", [], "1") && !canToggleSecondary("2", [], "4"));
+  assert.ok(canToggleSecondary("0", ["1"], "2"));
+  assert.ok(!canToggleSecondary("0", ["1", "2"], "1"), "the middle of a run can't come out");
+  assert.ok(!canToggleSecondary("2", ["1", "3"], "4"), "two secondaries at most");
+  assert.ok(isMapped(v) && !isMapped({ stagePrimary: "2", competencies: [] }) && !isMapped({}));
+});
+
+test("framework: the card keeps the mapping in its code, hidden, and reads it back", () => {
+  const def = BLOCKS.pathway;
+  const plain = def.generateHTML(def.defaults());
+  assert.ok(!/data-stage|data-competencies|card__stage/.test(plain));
+  const html = def.generateHTML({ ...def.defaults(), stagePrimary: "2", stageSecondary: ["3"], competencies: ["performance-1", "performance-3"], dropped: { 3: ["performance-1"] } });
+  assert.match(html, /data-stage-primary="2" data-stage-secondary="3" data-competencies="performance-1 performance-3" data-competencies-stage-3="performance-3"/);
+  assert.match(html, /<p class="card__stages" data-framework hidden><span class="card__stage">Stage 2<\/span> <span class="card__stage card__stage--also">Also Stage 3<\/span><\/p><h3>/);
+  const { values } = def.parse(parse(`<div>${html}</div>`).querySelector(".card"));
+  assert.deepEqual([values.stagePrimary, values.stageSecondary, values.competencies, values.dropped], ["2", ["3"], ["performance-1", "performance-3"], { 3: ["performance-1"] }]);
+  assert.equal(def.generateHTML(values), html);
+});
+
+test("framework: unmapped programmes are one reminder and never stop publishing", async () => {
+  const { checkPage, stopsPublishing } = await import("../builder/core/checks.js");
+  const page = imp("directory-pathways.html").page;
+  const done = { ...page, children: page.children.map((n) => ({ ...n, values: { ...n.values, url: "https://example.org/p" } })) };
+  assert.deepEqual(stopsPublishing(done), []);
+  const reminders = checkPage(done).filter((c) => /framework/.test(c.message));
+  assert.equal(reminders.length, 1);
+  assert.match(reminders[0].message, /^5 programmes have no framework stage/);
+});

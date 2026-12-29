@@ -105,3 +105,7 @@ These are differences in the mockups, not bugs in the builder. Each stays Custom
 - **`mock-new`:** a highlight that marks new blocks on the stakeholder pages. It is in the mockup CSS only and never on a live page. What it wraps (contact card, link list, course cards, events list) is a to-do list for the library.
 - **Not yet in the library:** table, navigation cards (button, numbered), contact card, link list, course cards, events list, numbered clauses, pills, info callout, data list, key facts, filters.
 - **Font Awesome:** every page, the preview and Get code use 7.0.1 (`core/vendor.js`).
+
+## Framework mapping
+
+`core/framework.js` holds the stages, areas, domains and competencies, and the rules (`mapping`, `canToggleSecondary`). Ids never change. A programme stores `stagePrimary`, `stageSecondary`, `competencies` and `dropped` (what was taken off each secondary stage). The card writes `data-stage-primary`, `data-stage-secondary`, `data-competencies` and `data-competencies-stage-N`, and its stage pills hidden. Mapping is optional for now: "Before you publish" gives one reminder. To make it required, add it to `missingFromProgramme` in `core/checks.js`.

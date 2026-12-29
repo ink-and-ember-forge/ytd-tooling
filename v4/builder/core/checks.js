@@ -3,6 +3,7 @@
 import { BLOCKS } from "../blocks/index.js";
 import { walk, allowedOn, hasBlock } from "./page.js";
 import { SHELLS } from "./shells.js";
+import { isMapped } from "./framework.js";
 import { mapWords, MARKER } from "./refs.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
@@ -56,6 +57,13 @@ export function checkPage(page, registry = BLOCKS) {
   const shell = SHELLS[page.shell.preset];
   if (shell?.needs && !hasBlock(page, shell.needs)) add("page", `This template needs at least one ${registry[shell.needs].label} block. Add one.`);
   if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
+
+  // The framework is optional for now, so this is one reminder, not a fault in each programme.
+  const unmapped = [...walk(page.children)].filter(([n]) => n.type === "pathway" && !isMapped(n.values));
+  if (unmapped.length) {
+    const many = unmapped.length > 1;
+    add(unmapped[0][0].uid, `${unmapped.length} ${many ? "programmes have" : "programme has"} no framework stage and competencies yet. That is fine for now. When the framework is switched on, ${many ? "they" : "it"} ${page.hub ? "will show no stage" : "won't be found by stage or by what to develop"}.`);
+  }
 
   for (const [node] of walk(page.children)) {
     const v = node.values;

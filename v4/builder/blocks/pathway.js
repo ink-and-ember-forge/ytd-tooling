@@ -2,6 +2,7 @@
 // `page: "directory-pathways"` keeps it out of the block library and out of the importer on every other page.
 import { esc } from "./util.js";
 import { has, textOf } from "../core/dom.js";
+import { mapping, stageName, STAGES } from "../core/framework.js";
 import { STAFF_GROUPS, ORGANISATIONS, DELIVERY, isDate, dateText } from "../core/pathways.js";
 
 const icon = (name) => `<i class="fa-solid ${name}" aria-hidden="true"></i>`;
@@ -36,8 +37,13 @@ export default {
     { type: "select", id: "applications", label: "Applications", options: [{ value: "date", label: "Open until a closing date" }, { value: "open", label: "Open all year" }, { value: "later", label: "Opens later" }, { value: "closed", label: "Closed, with no new date yet" }] },
     { type: "date", id: "closes", label: "Closing date", help: "The page says Applications closed after the end of this day.", showIf: (v) => v.applications === "date" },
     { type: "text", id: "opensText", label: "When they open", help: "A short line, for example Nominations start Spring/Summer 2027.", showIf: (v) => v.applications === "later" },
+    // The framework mapping has its own controls in the programme window (ui/mapping.js).
+    { type: "framework", id: "stagePrimary", label: "Primary stage" },
+    { type: "framework", id: "stageSecondary", label: "Secondary stages" },
+    { type: "framework", id: "competencies", label: "Competencies" },
+    { type: "framework", id: "dropped", label: "Competencies taken off a secondary stage" },
   ],
-  defaults: () => ({ title: "New programme", description: "", image: "", url: "#placeholder", audience: "", staffGroups: [], organisations: [], provider: "nhs", duration: "", delivery: "", eligibility: "", applications: "date", closes: "", opensText: "" }),
+  defaults: () => ({ title: "New programme", description: "", image: "", url: "#placeholder", audience: "", staffGroups: [], organisations: [], provider: "nhs", duration: "", delivery: "", eligibility: "", applications: "date", closes: "", opensText: "", stagePrimary: "", stageSecondary: [], competencies: [], dropped: {} }),
   generateHTML: (v) => {
     const closes = ["open", "later", "closed"].includes(v.applications) ? v.applications : isDate(v.closes) ? v.closes : "";
     const how = [v.duration, v.delivery].filter(Boolean).join(" · ");
@@ -52,15 +58,31 @@ export default {
       isDate(closes) && fact("fa-clipboard-check", `<strong>Applications close ${dateText(closes)}</strong>`, " data-until"),
       isDate(closes) && fact("fa-circle-xmark", "<strong>Applications closed</strong>", " data-closed hidden"),
     ].filter(Boolean).join("");
-    return `<div class="card card--pathway" data-staff-group="${ticked(STAFF_GROUPS, v.staffGroups)}" data-organisation="${ticked(ORGANISATIONS, v.organisations)}" data-non-nhs-provider="${v.provider === "non-nhs"}" data-closes="${closes}"><img src="${esc(v.image)}" alt="" class="card__img card__img--banner" /><div class="card__body"><h3>${esc(v.title)}</h3><p class="card__desc">${esc(v.description)}</p><ul class="card__facts">${facts}</ul><a href="${esc(v.url)}" class="btn btn--block btn--sm">Find out more<span class="visually-hidden">: ${esc(v.title)}</span></a></div></div>`;
+    // Nothing about the framework shows until it is switched on: the pills are written hidden.
+    const m = mapping(v);
+    const attr = (name, value) => (value ? ` data-${name}="${value}"` : "");
+    const framework = attr("stage-primary", m.primary) + attr("stage-secondary", m.secondary.join(" ")) + attr("competencies", m.competencies.join(" ")) + m.secondary.map((s) => attr(`competencies-stage-${s}`, m.stages[s].join(" "))).join("");
+    const pill = (text, also = "") => `<span class="card__stage${also}">${text}</span>`;
+    const pills = m.primary ? `<p class="card__stages" data-framework hidden>${[pill(stageName(m.primary)), ...m.secondary.map((s) => pill(`Also ${stageName(s)}`, " card__stage--also"))].join(" ")}</p>` : "";
+    return `<div class="card card--pathway" data-staff-group="${ticked(STAFF_GROUPS, v.staffGroups)}" data-organisation="${ticked(ORGANISATIONS, v.organisations)}" data-non-nhs-provider="${v.provider === "non-nhs"}" data-closes="${closes}"${framework}><img src="${esc(v.image)}" alt="" class="card__img card__img--banner" /><div class="card__body">${pills}<h3>${esc(v.title)}</h3><p class="card__desc">${esc(v.description)}</p><ul class="card__facts">${facts}</ul><a href="${esc(v.url)}" class="btn btn--block btn--sm">Find out more<span class="visually-hidden">: ${esc(v.title)}</span></a></div></div>`;
   },
   match: (el) => has(el, "card--pathway"),
   parse: (el) => {
     const closes = el.getAttribute("data-closes") ?? "";
     const how = factText(el, "fa-clock").split("·").map((s) => s.trim()).filter(Boolean);
     const delivery = DELIVERY.includes(how[how.length - 1]) ? how.pop() : "";
+    const stagePrimary = el.getAttribute("data-stage-primary") ?? "";
+    const stageSecondary = words(el, "data-stage-secondary");
+    const competencies = words(el, "data-competencies");
+    const dropped = Object.fromEntries(STAGES.filter(([s]) => el.hasAttribute(`data-competencies-stage-${s}`))
+      .map(([s]) => [s, competencies.filter((c) => !words(el, `data-competencies-stage-${s}`).includes(c))])
+      .filter(([, gone]) => gone.length));
     return {
       values: {
+        stagePrimary,
+        stageSecondary,
+        competencies,
+        dropped,
         title: textOf(el.querySelector("h3")),
         description: textOf(el.querySelector(".card__desc")),
         image: el.querySelector("img")?.getAttribute("src") ?? "",

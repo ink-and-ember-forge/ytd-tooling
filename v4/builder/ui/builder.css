@@ -272,3 +272,13 @@ dialog.import { width: min(860px, 94vw); }
 }
 .programme-summary h3 { margin-top: 0; }
 .programme-summary { padding: 0 1rem 1rem; }
+.stage-buttons { border: 0; padding: 0; margin: .75rem 0 .25rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+.stage-buttons legend { font-weight: 600; margin-bottom: .35rem; }
+.stage-buttons button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
+.stage-buttons button:disabled { opacity: .45; cursor: default; }
+.mapping-grid { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+.mapping-grid th, .mapping-grid td { border-bottom: 1px solid var(--line); padding: .3rem .4rem; text-align: center; }
+.mapping-grid th[scope="row"], .mapping-grid thead th:first-child { text-align: left; font-weight: 400; }
+.mapping-grid .mapping-area th { text-align: left; background: var(--soft); }
+.mapping-competency th[scope="row"] { padding-left: 1.75rem; }
+.mapping-domain { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; }
