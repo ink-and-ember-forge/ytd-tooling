@@ -795,6 +795,56 @@ const server = http.createServer((req, res) => {
     }
     await live.close();
   });
+  await step("the homepage: fill it in, add up to four programmes, remove and restore Recent, and past dates are hidden on the live page", async () => {
+    await page.locator("#menu-project summary").click();
+    await page.locator("#new-page").click();
+    await page.locator("button.template-card", { hasText: "Homepage" }).click();
+    await page.getByLabel("Page title").fill("Start your journey");
+    await page.getByLabel("First button: words").fill("Find a pathway");
+    await page.locator("#outline button.outline-item", { hasText: "Recent section" }).click();
+    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add the Recent section" }).click();
+    assert.deepEqual(await page.locator("#outline .outline-root .outline-kind").allTextContents(), ["Link band", "Link band", "Open programmes", "Recent section", "Journey links", "Link bar"]);
+    await page.locator("#outline button.outline-item", { hasText: "Open programmes" }).click();
+    const add = page.getByRole("button", { name: "+ Add a programme" });
+    for (let i = 0; i < 3; i++) await add.click();
+    assert.equal(await add.isDisabled(), true, "no more than four");
+    await page.getByLabel("Title", { exact: true }).first().fill("Past one");
+    await page.getByLabel("Closing date").first().fill("2026-01-31");
+    assert.equal(await page.getByLabel("Closing date").count(), 4, "a new programme asks for a closing date");
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
+    await page.keyboard.press("Escape");
+    assert.ok(code.includes("Find a pathway") && code.includes('data-closes="2026-01-31"'));
+
+    const live = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    live.on("pageerror", (e) => errors.push(e.message));
+    await live.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    await live.clock.setFixedTime(new Date("2027-05-10T12:00:00Z"));
+    const url = base.replace("builder/index.html", "pages/homepage.html");
+    await live.goto(url);
+    const shown = () => live.locator(".home-programme:visible h3").allTextContents();
+    assert.deepEqual(await shown(), ["Emerging Leaders"], "a past date hides its card");
+    const offCentre = await live.evaluate(() => { const g = document.querySelector(".home-programmes__grid").getBoundingClientRect(); const c = document.querySelector(".home-programme:not([hidden])").getBoundingClientRect(); return Math.abs(c.left - g.left - (g.right - c.right)); });
+    assert.ok(offCentre < 2, "one card sits in the middle");
+    await live.clock.setFixedTime(new Date("2027-06-01T12:00:00Z"));
+    await live.reload();
+    assert.equal(await live.locator(".home-programmes").isVisible(), false, "with none left the band hides");
+    await live.clock.setFixedTime(new Date("2026-12-29T12:00:00Z"));
+    for (const width of [1280, 900, 768, 390]) {
+      await live.setViewportSize({ width, height: 800 });
+      await live.reload();
+      assert.equal(await live.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `no sideways scroll at ${width}`);
+      const columns = await live.locator(".home-links__grid").first().evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
+      assert.equal(columns, width > 992 ? 4 : width > 768 ? 2 : 1);
+    }
+    // the whole card is one link, and keyboard focus outlines the card
+    await live.locator(".home-card h3 a").first().focus();
+    await live.keyboard.press("Tab");
+    await live.keyboard.press("Shift+Tab");
+    assert.equal(await live.locator(".home-card").first().evaluate((c) => getComputedStyle(c).outlineStyle), "solid");
+    await live.close();
+  });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

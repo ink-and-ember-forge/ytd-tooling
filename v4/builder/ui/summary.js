@@ -8,5 +8,5 @@ export function summarise(node, registry = BLOCKS) {
   const v = node.values;
   const text =
     v.title || v.heading || v.intro || (v.cards?.[0]?.title) || (v.items?.[0]?.label) || (typeof v.html === "string" ? v.html : "") || v.body || "";
-  return clip(strip(text));
+  return clip(strip(text).replace(/\*/g, "")); // headings mark highlighted words with asterisks
 }

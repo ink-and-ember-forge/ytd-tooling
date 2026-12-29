@@ -35,7 +35,26 @@ export function hubFields(releases) {
   ];
 }
 
+export function homepageFields(releases) {
+  const all = settingsFields(releases);
+  const button = (n, label) => [
+    { type: "text", id: `m${n}label`, label: `${label}: words` },
+    { type: "text", id: `m${n}url`, label: `${label}: web address` },
+    { type: "checkbox", id: `m${n}newTab`, label: `${label}: open in a new tab` },
+  ];
+  return [
+    ...all.slice(0, all.findIndex((f) => f.label === "The top of the page")).filter((f) => f.id !== "updated"),
+    { type: "heading", label: "The top of the page" },
+    { type: "textarea", id: "mIntro", label: "Introduction", help: "A sentence or two under the title." },
+    ...button(1, "First button"),
+    ...button(2, "Second button"),
+    { type: "picture", id: "mImage", label: "Picture of people", help: "A cut-out picture, with no background." },
+    ...all.slice(all.findIndex((f) => f.label === "Publishing")),
+  ];
+}
+
 const FIXED_FORMS = {
+  homepage: { fields: homepageFields, note: "This layout is fixed, so you can't change it to another template. Fill in each section." },
   programme: { fields: programmeFields, note: "The Programme layout is fixed, so you can't change it to another template. Fill in each section." },
   "directory-pathways": { fields: pathwaysFields, note: "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left." },
   "organisation-hub": { fields: hubFields, note: "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left." },

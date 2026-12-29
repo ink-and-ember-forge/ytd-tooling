@@ -11,6 +11,7 @@ import { SCHEMA } from "./page.js";
 import { unlinkReferences } from "./refs.js";
 import { canonicalTidy, canonicalSelfTidy, kidsOf, has, textOf } from "./dom.js";
 import { newContext, renderNode, renderPage } from "./serialize.js";
+import { readAnchor } from "../blocks/home.js";
 
 // Reads a page into blocks. `choices` says what to do with each part that does not come back identical, by the id the part has in the
 // `problems` list this returns ("p1", "p2" ... in reading order, the same every time for the same page):
@@ -139,6 +140,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   const subnavEl = find((e) => e.tagName === "NAV" && has(e, "subnav"));
   const gridEl = find((e) => has(e, "main-grid"));
   const backEl = find((e) => has(e, "back-to-top"));
+  if (find((e) => has(e, "home-hero"))) return importHomepage();
   if (find((e) => has(e, "hub-programmes"))) return importHub();
   if (find((e) => e.tagName === "SECTION" && has(e, "hero"))) return importProgramme();
   const introEl = find((e) => has(e, "media-text--intro"));
@@ -168,6 +170,41 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   // ---- the content -----------------------------------------------------------------------------------------------
   ctx.tocLabels = tocLabels;
   if (pathwaysEl) layout = "directory-pathways";
+
+  function importHomepage() {
+    layout = "homepage";
+    const hero = find((e) => has(e, "home-hero"));
+    const sections = top.filter((e) => e !== hero && e !== crumbEl && e !== backEl);
+    const h1 = hero.querySelector("h1");
+    if (!h1) return fail("The top of the page is missing its title.");
+    const img = hero.querySelector(".home-hero__media img");
+    const page = {
+      schema: SCHEMA,
+      baseVersion: container.getAttribute("data-base-version") ?? "4",
+      theme: container.getAttribute("data-theme") ?? "gwella",
+      shell: { preset: "homepage", fixed: true, top: "none", toc: false, width: "wide", subnav: false, glance: false },
+      meta: { title: textOf(h1), updated: "[date]" },
+      banner: null,
+      subnav: null,
+      atAGlance: null,
+      home: {
+        intro: textOf(hero.querySelector(".home-hero__body p")),
+        button1: readAnchor(hero.querySelector("a.btn--light")),
+        button2: readAnchor(hero.querySelector("a.btn--light-outline")),
+        image: { src: img?.getAttribute("src") ?? "", alt: img?.getAttribute("alt") ?? "" },
+      },
+      children: nodes(sections),
+      nextUid: 1,
+    };
+    if (canonicalSelfTidy(parse(renderPage(page, registry)).querySelector(".home-hero")) !== canonicalSelfTidy(hero))
+      return fail("The top of the page is written differently from the template, so it would be changed.");
+    let uid = 1;
+    const number = (list) => list.forEach((n) => { n.uid = uid++; stats.blocks[n.type] = (stats.blocks[n.type] ?? 0) + 1; number(n.children); });
+    number(page.children);
+    page.nextUid = uid;
+    const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
+    return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
+  }
 
   function importHub() {
     layout = "organisation-hub";

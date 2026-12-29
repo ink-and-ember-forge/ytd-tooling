@@ -5,6 +5,7 @@ import { walk, allowedOn, hasBlock } from "./page.js";
 import { SHELLS } from "./shells.js";
 import { isMapped, FRAMEWORK_REQUIRED } from "./framework.js";
 import { mapWords, MARKER } from "./refs.js";
+import { GROUPS, MAX_PROGRAMMES, neverShown } from "../blocks/home.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
 
@@ -42,6 +43,12 @@ export function checkPage(page, registry = BLOCKS) {
     if (!p.intro.trim()) add("page", "The introduction under the title is empty.");
     if (!p.level.trim() || !p.eligibility.trim()) add("page", "One of the key facts (level, who can take part) is empty.");
     if (unfinished(p.levelUrl)) add("page", "The link to the Leadership and Management Framework has no real web address yet.");
+  }
+  if (page.home) {
+    const h = page.home;
+    if (!h.intro.trim()) add("page", "The introduction under the title is empty.");
+    if (!h.image.src.trim()) add("page", "The picture at the top has no web address yet.");
+    [h.button1, h.button2].forEach((b) => b.label && unfinished(b.url) && add("page", `The button "${b.label}" has no real web address yet.`));
   }
   if (page.hub) {
     const h = page.hub;
@@ -93,6 +100,7 @@ export function checkPage(page, registry = BLOCKS) {
       const missing = missingFromProgramme(v, { hub: !!page.hub });
       if (missing.length) here(`${which} still needs ${missing.join(", ")}.`);
     }
+    if (page.home) checkHomeBlock(v, node.type, here);
     if (node.type === "nav-tiles") {
       if (!v.tiles.length) here("it has no tiles yet. Add one.");
       v.tiles.forEach((t, i) => {
@@ -118,6 +126,36 @@ export function checkPage(page, registry = BLOCKS) {
   }
   checkReferences(page, add, registry);
   return out;
+}
+
+// The homepage's sections: links that go nowhere, missing pictures, and programmes with nothing to say about applying.
+function checkHomeBlock(v, type, here) {
+  const link = (url, name) => unfinished(url) && here(`${name} has no real web address yet.`);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
+  if (type === "home-links") {
+    if (!v.image.src.trim()) here("it has no picture yet.");
+    v.cards.forEach((c, i) => link(c.url, `the card "${c.title || i + 1}"`));
+  }
+  if (type === "home-programmes") {
+    if (v.programmes.length > MAX_PROGRAMMES) here(`it has more than ${MAX_PROGRAMMES} programmes. Remove some.`);
+    if (!v.programmes.length) here("it has no programmes, so the whole section is hidden.");
+    for (const p of v.programmes) {
+      const which = `"${p.title || "a programme with no title"}"`;
+      if (!p.image.src.trim()) here(`${which} has no picture yet.`);
+      link(p.url, which);
+      if (p.applications === "date" && !p.closes) here(`${which} needs a closing date (or another choice under Applications).`);
+      if (p.applications === "later" && !p.opensText.trim()) here(`${which} needs a line saying when applications open.`);
+      if (neverShown(p)) here(`${which} is not shown, because applications are not open.`);
+      else if (p.applications === "date" && p.closes && p.closes < today) here(`${which} is not shown, because its closing date has passed.`);
+    }
+  }
+  if (type === "home-recent") {
+    if (!v.image.src.trim()) here("it has no picture yet.");
+    if (!v.itemTitle.trim()) here("it has no title yet.");
+    link(v.url, "its link");
+  }
+  const links = type === "home-bar" ? v.links : type === "home-journey" ? GROUPS.flatMap((n) => v[`links${n}`]) : [];
+  links.forEach((l) => link(l.url, `the link "${l.label || "(no words)"}"`));
 }
 
 function checkReferences(page, add, registry) {

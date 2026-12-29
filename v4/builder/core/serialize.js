@@ -6,6 +6,7 @@ import { esc, newTabAttrs, NEW_TAB_TAIL } from "../blocks/util.js";
 import { VENDOR, REPO } from "./vendor.js";
 import { linkReferences } from "./refs.js";
 import { STAFF_GROUPS, ORGANISATIONS } from "./pathways.js";
+import { anchor } from "../blocks/home.js";
 
 // Writes one block and everything inside it. A block may `resolve` first (claim its ids, list itself for the contents), then
 // offer a `scope` to its children (an accordion tells its items its name), then write itself around their output.
@@ -123,6 +124,21 @@ function renderHub(page, registry, mark) {
     .join("\n");
 }
 
+// The homepage: the hero on the theme colour, then full-width sections. No banner, contents list or "last updated" line.
+function renderHomepage(page, registry, mark) {
+  const ctx = newContext({ mark });
+  const sections = page.children.map((n) => renderNode(n, ctx, registry));
+  const { home, meta } = page;
+  const button = (b, cls) => (b.label ? anchor(b.url, esc(b.label), b.newTab, `btn ${cls}`) : "");
+  return [
+    `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
+    `<section class="home-hero"><div class="home-hero__inner home-inner"><div class="home-hero__body"><h1>${esc(meta.title)}</h1><p>${esc(home.intro)}</p><div class="home-hero__buttons">${button(home.button1, "btn--light")}${button(home.button2, "btn--light-outline")}</div></div><div class="home-hero__media"><img src="${esc(home.image.src)}" alt="${esc(home.image.alt)}" /></div></div></section>`,
+    ...sections,
+    BACK_TO_TOP,
+    "</div>",
+  ].join("\n");
+}
+
 // The filters are fixed. They start hidden: the page's script shows them, so without it nothing is offered that would not work.
 const filterSelect = (id, label, name, list) => `<div class="filters__field"><label for="${id}">${label}</label><select id="${id}" data-filter-by="${name}"><option value="">Any</option>${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>`;
 // The framework parts of the directory, all written hidden: the page's script shows them when the address has ?framework=on.
@@ -183,6 +199,7 @@ function referenceCount(nodes) {
 
 function writePage(page, registry, mark) {
   if (page.shell.preset === "directory-pathways") return renderPathways(page, registry, mark);
+  if (page.shell.preset === "homepage") return renderHomepage(page, registry, mark);
   if (page.shell.preset === "organisation-hub") return renderHub(page, registry, mark);
   if (page.shell.fixed) return renderProgramme(page, registry, mark);
   const ctx = newContext({ mark });

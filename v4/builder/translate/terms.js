@@ -55,6 +55,12 @@ export const TERMS = [
   t("Programme pages: section headings", "Apply now", "Text of the application button", "Gwneud cais nawr"),
 ];
 
+TERMS.push(
+  t("Homepage", "Find out more", "Button shape on each programme card"),
+  t("Homepage", "Open for applications all year", "A programme card with no closing date"),
+  t("Homepage", "More about this site", "Name of the link bar at the bottom, read out by screen readers"),
+);
+
 // The framework's stage, area, domain and competency names. They need official Welsh from the translation team.
 for (const [, name] of STAGES) TERMS.push(t("Leadership and Management Framework", name, "A stage of the framework"));
 for (const area of AREAS) {

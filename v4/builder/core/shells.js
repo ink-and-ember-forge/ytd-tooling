@@ -30,6 +30,8 @@ export const FIXED = {
   "directory-pathways": { label: "Directory page: pathways", use: "Choose a learning pathway from cards you can filter.", adds: "pathway", blocks: ["pathway"] },
   // `blocks` is everything the layout can hold; `optional` are the sections that can be removed and put back.
   "organisation-hub": { label: "Organisation hub", use: "Show one health board or trust's own programmes.", blocks: ["hub-programmes", "hub-opportunities", "hub-contact", "pathway", "text", "buttons"], optional: ["hub-opportunities"] },
+  // `order` is where a removed section goes when it is put back.
+  homepage: { label: "Homepage", use: "The front page of the whole site.", blocks: ["home-links", "home-programmes", "home-recent", "home-journey", "home-bar"], optional: ["home-recent"], order: ["home-links", "home-programmes", "home-recent", "home-journey", "home-bar"] },
 };
 
 export const COMING_SOON = [];

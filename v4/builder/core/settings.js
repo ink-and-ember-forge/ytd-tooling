@@ -32,6 +32,11 @@ export function settingsToValues(page) {
       hAbout: page.hub.about,
       hImage: { ...page.hub.image },
     }),
+    ...(page.home && {
+      mIntro: page.home.intro,
+      mImage: { ...page.home.image },
+      ...Object.fromEntries([1, 2].flatMap((n) => ["label", "url", "newTab"].map((k) => [`m${n}${k}`, page.home[`button${n}`][k]]))),
+    }),
     ...(page.programme && {
       pLogo: { ...page.programme.logo },
       pIntro: page.programme.intro,
@@ -50,6 +55,10 @@ export function applySettings(page, v) {
     meta: { ...page.meta, title: v.title, updated: v.updated },
   };
   // A fixed layout (Programme) has its own settings and none of the layout options.
+  if (page.home) {
+    const button = (n) => ({ label: v[`m${n}label`], url: v[`m${n}url`], newTab: v[`m${n}newTab`] });
+    return { ...common, home: { intro: v.mIntro, button1: button(1), button2: button(2), image: { ...v.mImage } } };
+  }
   if (page.hub) return { ...common, hub: { name: v.hName, logo: { ...v.hLogo }, intro: v.hIntro, about: v.hAbout, image: { ...v.hImage } } };
   if (page.shell.preset === "directory-pathways") return { ...common, intro: { html: v.introHtml, image: v.introImage } };
   if (page.shell.fixed) {
