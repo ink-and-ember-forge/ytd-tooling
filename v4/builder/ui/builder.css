@@ -284,3 +284,19 @@ dialog.import { width: min(860px, 94vw); }
 .mapping-grid .mapping-area th { text-align: left; background: var(--soft); }
 .mapping-competency th[scope="row"] { padding-left: 1.75rem; }
 .mapping-domain { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; color: inherit; }
+
+/* "Suggest an improvement" (ui/feedback.js): the header button and its lightbox. */
+.feedback-btn { border: 1px solid var(--accent); background: var(--white); color: var(--accent); border-radius: 6px; padding: .4rem .7rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.feedback-btn:hover { background: var(--soft); }
+@media (max-width: 1500px) { .feedback-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.feedback-dialog { width: min(94vw, 760px); max-height: 90vh; padding: 0; border: 0; border-radius: 10px; color: var(--ink); }
+.feedback-dialog::backdrop { background: rgba(20, 28, 45, .55); }
+.feedback-dialog .guide-card { display: flex; flex-direction: column; max-height: 90vh; }
+.feedback-dialog .guide-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); }
+.feedback-dialog .guide-head h2 { font-size: 1.1rem; color: var(--accent); }
+.feedback-dialog .guide-close { border: 0; background: none; font-size: 1.5rem; line-height: 1; padding: .2rem .5rem; border-radius: 6px; cursor: pointer; }
+.feedback-dialog .guide-close:hover { background: var(--soft); }
+.feedback-dialog .guide-body { overflow: auto; padding: 1rem 1.2rem; }
+.feedback-dialog .guide-body p { margin: 0 0 .9rem; }
+.feedback-fallback { font-size: .85rem; color: var(--muted); }
+.feedback-frame iframe { display: block; width: 100%; min-height: 560px; border-radius: 6px; }
