@@ -25,6 +25,13 @@ export function settingsToValues(page) {
     glanceHeading: (page.atAGlance ?? blankGlance()).heading,
     glanceItems: [...(page.atAGlance ?? blankGlance()).items],
     baseVersion: page.baseVersion,
+    ...(page.hub && {
+      hName: page.hub.name,
+      hLogo: { ...page.hub.logo },
+      hIntro: page.hub.intro,
+      hAbout: page.hub.about,
+      hImage: { ...page.hub.image },
+    }),
     ...(page.programme && {
       pLogo: { ...page.programme.logo },
       pIntro: page.programme.intro,
@@ -43,6 +50,7 @@ export function applySettings(page, v) {
     meta: { ...page.meta, title: v.title, updated: v.updated },
   };
   // A fixed layout (Programme) has its own settings and none of the layout options.
+  if (page.hub) return { ...common, hub: { name: v.hName, logo: { ...v.hLogo }, intro: v.hIntro, about: v.hAbout, image: { ...v.hImage } } };
   if (page.shell.preset === "directory-pathways") return { ...common, intro: { html: v.introHtml, image: v.introImage } };
   if (page.shell.fixed) {
     return { ...common, programme: { logo: { ...v.pLogo }, intro: v.pIntro, image: { ...v.pImage }, level: v.pLevel, levelUrl: v.pLevelUrl, eligibility: v.pEligibility, applications: page.programme.applications } };

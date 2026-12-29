@@ -1,6 +1,6 @@
 // The outline: the page's settings, then every block in order, with the controls to add, move, copy and remove them.
 import { BLOCKS } from "../blocks/index.js";
-import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove, isLocked } from "../core/page.js";
+import { addNode, moveNode, duplicateNode, removeNode, findNode, allowedOn, canRemove, isLocked, isOptional, canContain } from "../core/page.js";
 import { SHELLS, FIXED } from "../core/shells.js";
 import { resolveDrop, outdent, indent } from "../core/drag.js";
 import { summarise } from "./summary.js";
@@ -103,7 +103,7 @@ export function createOutline(root, store, library) {
       if (out) tool("Move out", () => moveTo(out));
       if (into) tool("Move into the block above", () => { collapsed.delete(into.parentUid); moveTo(into); });
       if (!locked && allowedOn(store.page, node.type)) tool("Copy", () => { let u; store.apply((p) => { const r = duplicateNode(p, node.uid); u = r.uid; return r.page; }, { source: "outline" }); store.select(u); });
-      if (!locked) tool("Remove", () => {
+      if (!locked || isOptional(store.page, node.type)) tool("Remove", () => {
         const label = summarise(node) || def.label;
         store.apply((p) => removeNode(p, node.uid), { source: "outline" });
         toast(`Removed "${label}".`, { actionLabel: "Undo", onAction: () => store.undo() });
@@ -232,6 +232,22 @@ export function createOutline(root, store, library) {
     addLi.className = "outline-add";
     addLi.append(addBtn);
     if (!page.shell.fixed || adds) ul.append(addLi);
+    // A section that was removed from a fixed layout can be put back, after the first block.
+    (page.shell.fixed ? FIXED[page.shell.preset].optional ?? [] : []).filter((type) => canContain(page, null, type)).forEach((type) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "add-block add-block--page";
+      b.textContent = `+ Add the ${BLOCKS[type].label}`;
+      b.addEventListener("click", () => {
+        let uid;
+        store.apply((p) => { const r = addNode(p, null, type, { index: 1 }); uid = r.uid; return r.page; }, { source: "outline" });
+        store.select(uid);
+      });
+      const li = document.createElement("li");
+      li.className = "outline-add";
+      li.append(b);
+      ul.append(li);
+    });
     root.append(ul);
 
     if (active) {

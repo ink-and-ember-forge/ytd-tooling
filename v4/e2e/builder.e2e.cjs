@@ -570,6 +570,70 @@ const server = http.createServer((req, res) => {
     assert.equal((await shown()).length, 4);
     await live.close();
   });
+
+  await step("an organisation hub: fill in the top, remove and restore a section, and the live page holds up at every width", async () => {
+    await page.locator("#menu-project summary").click();
+    await page.locator("#new-page").click();
+    await page.locator("button.template-card", { hasText: "Organisation hub" }).click();
+    await page.getByLabel("Organisation name").fill("CTMUHB");
+    await page.locator("#outline button.outline-item", { hasText: "All opportunities section" }).click();
+    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add the All opportunities section" }).click();
+    await page.locator("#outline button.outline-item", { hasText: "New programme" }).click();
+    assert.equal(await page.getByRole("group", { name: "Staff groups" }).count(), 0, "a hub has no staff group fields");
+    assert.equal(await page.getByLabel("Provider").count(), 0);
+    await page.getByLabel("Applications", { exact: true }).selectOption("later");
+    await page.getByLabel("When they open").fill("Nominations start Spring 2027");
+    await page.getByRole("button", { name: "Get code" }).click();
+    const code = await page.locator("dialog.export textarea").first().inputValue();
+    assert.ok(code.includes("About CTMUHB") && code.includes("Nominations start Spring 2027") && code.indexOf('id="opportunities"') < code.indexOf('id="contact"'));
+    await page.keyboard.press("Escape");
+
+    const live = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+    live.on("pageerror", (e) => errors.push(e.message));
+    await live.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    await live.clock.setFixedTime(new Date("2026-12-29T12:00:00Z"));
+    await live.goto(base.replace("builder/index.html", "pages/organisation-hub.html"));
+    assert.deepEqual(await live.locator(".card--pathway h3").allTextContents(), ["Ignite: Managers Induction", "Inspire", "Ignite: Manager Essentials"], "closed goes last");
+    assert.equal(await live.locator("[data-closed]:visible").count(), 1);
+    assert.deepEqual(await live.locator("#page-container h1, #page-container h2, #page-container h3").evaluateAll((all) => all.map((h) => h.tagName)), ["H1", "H2", "H3", "H3", "H3", "H2", "H2"]);
+    // 1, 2, 3 and 7 cards: centred rows of up to three, every card the same width, one column on a phone
+    for (const theme of ["gwella", "ytydysgu"]) {
+      for (const count of [1, 2, 3, 7]) {
+        const measured = {};
+        for (const width of [1200, 375]) {
+          await live.setViewportSize({ width, height: 800 });
+          measured[width] = await live.evaluate(({ count, theme }) => {
+            document.querySelector("#page-container").dataset.theme = theme;
+            const grid = document.querySelector(".card-grid--hub");
+            const first = grid.querySelector(".card");
+            grid.replaceChildren(...Array.from({ length: count }, () => first.cloneNode(true)));
+            const g = grid.getBoundingClientRect();
+            const boxes = [...grid.children].map((c) => c.getBoundingClientRect());
+            const rows = [...new Set(boxes.map((b) => Math.round(b.top)))].map((top) => boxes.filter((b) => Math.round(b.top) === top));
+            return { perRow: rows.map((r) => r.length), widths: [...new Set(boxes.map((b) => Math.round(b.width)))], offCentre: Math.max(...rows.map((r) => Math.abs(r[0].left - g.left - (g.right - r[r.length - 1].right)))), overflow: document.documentElement.scrollWidth - window.innerWidth, band: getComputedStyle(document.querySelector(".hub-programmes")).backgroundColor };
+          }, { count, theme });
+        }
+        assert.deepEqual(measured[1200].perRow, { 1: [1], 2: [2], 3: [3], 7: [3, 3, 1] }[count]);
+        assert.deepEqual(measured[375].perRow, Array(count).fill(1));
+        for (const m of Object.values(measured)) {
+          assert.equal(m.widths.length, 1);
+          assert.ok(m.offCentre < 2 && m.overflow === 0);
+          assert.equal(m.band, theme === "gwella" ? "rgb(250, 243, 247)" : "rgb(243, 246, 251)");
+        }
+      }
+    }
+    // the sticky bar does not cover the heading it jumps to, and works by keyboard
+    await live.setViewportSize({ width: 1200, height: 600 });
+    for (const [name, id] of [["Programmes", "programmes"], ["Contact", "contact"], ["Opportunities", "opportunities"]]) {
+      await live.locator(".subnav--sticky").getByRole("link", { name, exact: true }).focus();
+      await live.keyboard.press("Enter");
+      await live.waitForTimeout(700);
+      const gap = await live.evaluate((id) => document.querySelector(`#${id} h2`).getBoundingClientRect().top - document.querySelector(".subnav--sticky").getBoundingClientRect().bottom, id);
+      assert.ok(gap >= -1, `${name}: the heading is ${gap}px under the bar`);
+    }
+    await live.close();
+  });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

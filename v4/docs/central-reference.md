@@ -105,6 +105,10 @@ A tile directory page can open with `.media-text--intro` in place of the banner:
 
 `.pathways` holds `section.filters.pathways__filters` (hidden until the script runs) and `.pathways__results`, with `.card-grid.card-grid--pathways` of `.card.card--pathway`. Each card carries `data-staff-group`, `data-organisation` (space-separated values), `data-non-nhs-provider` and `data-closes` (a date, `open` or `later`). The filters are read from and kept in the address (`?staff-group=dental&organisation=swansea-bay-uhb&non-nhs=on`), so a filtered link can be shared. Two cards across with the filters showing, three without. On phones the filters start closed behind a "Filters" button and the intro picture is hidden. The builder writes all of it: see `builder/core/serialize.js`.
 
+## Organisation hub
+
+`section.hero` (no facts strip) with `p.hero__about`, `nav.subnav.subnav--sticky`, `section#programmes.hub-programmes` (a `--secondary-colour` band) holding `.card-grid.card-grid--hub` of the same `.card--pathway` cards as the pathways directory, then `section#opportunities` (optional) and `section#contact` in `.standard-container--narrow`. Up to three cards across, centred; one on phones.
+
 ## Behaviour compass
 
 `.compass` holds `.compass__icon` (a picture, `alt=""`) and `.compass__cards`, four `.compass__card` with `--attending`, `--understanding`, `--empathising`, `--helping` in that order, each an `h3` and text. Two by two, with the picture behind their left side; at 600px and below the picture sits above one column. The colours are `--compass-*` and do not change with the theme.

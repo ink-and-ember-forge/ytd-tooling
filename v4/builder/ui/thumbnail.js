@@ -51,6 +51,15 @@ function fixedDrawing(id, c) {
       `<rect x="52" y="82" width="100" height="6" rx="2" fill="${c}"/>${lines(52, 94, 100, 3)}`
     );
   }
+  if (id === "organisation-hub") {
+    return (
+      line(14, 8, 56) +
+      `<rect x="14" y="18" width="30" height="6" rx="2" fill="${GREY}"/><rect x="14" y="28" width="70" height="7" rx="2" fill="${c}"/>${lines(14, 40, 80, 2)}<rect x="116" y="18" width="70" height="30" rx="3" fill="${c}" opacity=".85"/>` +
+      `<rect x="14" y="54" width="172" height="8" rx="2" fill="${c}"/><rect x="0" y="67" width="200" height="34" fill="${PALE}"/>` +
+      [0, 1, 2].map((i) => `<rect x="${24 + i * 52}" y="72" width="48" height="24" rx="3" fill="#fff" stroke="${GREY}"/>`).join("") +
+      `${lines(52, 107, 100, 2)}`
+    );
+  }
   return (
     line(14, 8, 56) +
     `<rect x="14" y="20" width="60" height="7" rx="2" fill="${c}"/>${lines(14, 32, 70, 2)}<rect x="116" y="18" width="70" height="26" rx="3" fill="${c}" opacity=".85"/>` +
