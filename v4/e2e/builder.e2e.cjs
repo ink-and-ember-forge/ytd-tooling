@@ -637,6 +637,17 @@ const server = http.createServer((req, res) => {
     assert.deepEqual(await live.locator(".card--pathway h3").allTextContents(), ["Ignite: Managers Induction", "Inspire", "Ignite: Manager Essentials"], "closed goes last");
     assert.equal(await live.locator("[data-closed]:visible").count(), 1);
     assert.deepEqual(await live.locator("#page-container h1, #page-container h2, #page-container h3").evaluateAll((all) => all.map((h) => h.tagName)), ["H1", "H2", "H3", "H3", "H3", "H2", "H2"]);
+    // closed with no date: it says so and goes to the end, like one whose date has passed
+    const closedNow = await browser.newPage();
+    closedNow.on("pageerror", (e) => errors.push(e.message));
+    await closedNow.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    await closedNow.route(/organisation-hub\.html/, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('data-closes="open"', 'data-closes="closed"') });
+    });
+    await closedNow.goto(base.replace("builder/index.html", "pages/organisation-hub.html"));
+    assert.equal((await closedNow.locator(".card--pathway h3").allTextContents())[0], "Inspire");
+    await closedNow.close();
     // 1, 2, 3 and 7 cards: centred rows of up to three, every card the same width, one column on a phone
     for (const theme of ["gwella", "ytydysgu"]) {
       for (const count of [1, 2, 3, 7]) {

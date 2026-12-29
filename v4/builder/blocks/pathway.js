@@ -33,13 +33,13 @@ export default {
     { type: "text", id: "duration", label: "Duration", help: "For example 9 months." },
     { type: "select", id: "delivery", label: "Delivery", options: [{ value: "", label: "Choose one" }, ...DELIVERY.map((d) => ({ value: d, label: d }))] },
     { type: "text", id: "eligibility", label: "Who can apply", help: "For example Open to NHS Wales and Social Care Wales." },
-    { type: "select", id: "applications", label: "Applications", options: [{ value: "date", label: "Open until a closing date" }, { value: "open", label: "Open all year" }, { value: "later", label: "Opens later" }] },
+    { type: "select", id: "applications", label: "Applications", options: [{ value: "date", label: "Open until a closing date" }, { value: "open", label: "Open all year" }, { value: "later", label: "Opens later" }, { value: "closed", label: "Closed, with no new date yet" }] },
     { type: "date", id: "closes", label: "Closing date", help: "The page says Applications closed after the end of this day.", showIf: (v) => v.applications === "date" },
     { type: "text", id: "opensText", label: "When they open", help: "A short line, for example Nominations start Spring/Summer 2027.", showIf: (v) => v.applications === "later" },
   ],
   defaults: () => ({ title: "New programme", description: "", image: "", url: "#placeholder", audience: "", staffGroups: [], organisations: [], provider: "nhs", duration: "", delivery: "", eligibility: "", applications: "date", closes: "", opensText: "" }),
   generateHTML: (v) => {
-    const closes = v.applications === "open" || v.applications === "later" ? v.applications : isDate(v.closes) ? v.closes : "";
+    const closes = ["open", "later", "closed"].includes(v.applications) ? v.applications : isDate(v.closes) ? v.closes : "";
     const how = [v.duration, v.delivery].filter(Boolean).join(" · ");
     const facts = [
       v.audience && fact("fa-user-check", esc(v.audience)),
@@ -47,6 +47,7 @@ export default {
       v.eligibility && fact("fa-briefcase", esc(v.eligibility)),
       closes === "open" && fact("fa-clipboard-check", "<strong>Open for applications all year</strong>"),
       closes === "later" && v.opensText && fact("fa-hourglass-start", `<strong>${esc(v.opensText)}</strong>`),
+      closes === "closed" && fact("fa-circle-xmark", "<strong>Applications closed</strong>"),
       // Both are written, so both can be translated; the page's script shows the second once the date has passed.
       isDate(closes) && fact("fa-clipboard-check", `<strong>Applications close ${dateText(closes)}</strong>`, " data-until"),
       isDate(closes) && fact("fa-circle-xmark", "<strong>Applications closed</strong>", " data-closed hidden"),
@@ -71,7 +72,7 @@ export default {
         duration: how.join(" · "),
         delivery,
         eligibility: factText(el, "fa-briefcase"),
-        applications: closes === "open" || closes === "later" ? closes : "date",
+        applications: ["open", "later", "closed"].includes(closes) ? closes : "date",
         closes: isDate(closes) ? closes : "",
         opensText: factText(el, "fa-hourglass-start"),
       },

@@ -947,3 +947,14 @@ test("pathways: an unfinished programme stops publishing and is named; a hub onl
   assert.deepEqual(stopsPublishing(newPage("organisation-hub")), []);
   assert.ok(missingFromProgramme({ ...BLOCKS.pathway.defaults() }, { hub: true }).every((m) => !/staff group|organisation|who can apply/.test(m)));
 });
+
+test("pathways: applications can be closed with no new date, and that is complete", async () => {
+  const { missingFromProgramme } = await import("../builder/core/checks.js");
+  const def = BLOCKS.pathway;
+  const html = def.generateHTML({ ...def.defaults(), applications: "closed", closes: "2027-03-14" });
+  assert.match(html, /data-closes="closed"/);
+  assert.match(html, /<li><i class="fa-solid fa-circle-xmark" aria-hidden="true"><\/i> <strong>Applications closed<\/strong><\/li>/);
+  assert.ok(!html.includes("14 March"), "a date left over from before is not written");
+  assert.equal(def.parse(parse(`<div>${html}</div>`).querySelector(".card")).values.applications, "closed");
+  assert.ok(missingFromProgramme({ ...def.defaults(), applications: "closed" }).every((m) => !/date|applications open/.test(m)));
+});
