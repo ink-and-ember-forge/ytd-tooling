@@ -252,3 +252,23 @@ dialog.import { width: min(860px, 94vw); }
 .table-cell:disabled { visibility: hidden; }
 
 .ticks-list { max-height: 14rem; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: .5rem .75rem; margin-top: .4rem; }
+
+/* The programme window: the form scrolls, the card stays beside it, and what is missing stays in view. */
+.programme-window { width: min(1100px, 96vw); height: min(820px, 92vh); padding: 0; border: 1px solid var(--line); border-radius: 12px; }
+.programme-window[open] { display: flex; flex-direction: column; }
+.programme-window-head, .programme-window-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; }
+.programme-window-head { border-bottom: 1px solid var(--line); }
+.programme-window-foot { border-top: 1px solid var(--line); background: var(--soft); }
+.programme-window-head h2, .programme-window-head p, .programme-window-foot p, .programme-window-card h3 { margin: 0; }
+.programme-window-missing.is-complete { color: #1b6b3a; font-weight: 600; }
+.programme-window-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
+.programme-window-form { overflow: auto; padding: 0 1rem 1rem; }
+.programme-window-card { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border-left: 1px solid var(--line); min-height: 0; }
+.programme-window-card iframe { flex: 1; width: 100%; border: 0; }
+@media (max-width: 800px) {
+  .programme-window-body { display: block; overflow: auto; }
+  .programme-window-form { overflow: visible; }
+  .programme-window-card { border-left: 0; border-top: 1px solid var(--line); height: 34rem; }
+}
+.programme-summary h3 { margin-top: 0; }
+.programme-summary { padding: 0 1rem 1rem; }

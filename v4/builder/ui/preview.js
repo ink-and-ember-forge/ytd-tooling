@@ -58,6 +58,16 @@ const GLUE = `
 const lib = (v, kind) =>
   kind === "css" ? `<link rel="stylesheet" href="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"${v.referrerpolicy ? ` referrerpolicy="${v.referrerpolicy}"` : ""} />` : `<script src="${v.url}" integrity="${v.integrity}" crossorigin="anonymous"></script>`;
 
+// One card on its own, for the programme window: the page's styles and theme, no scripts. The window fills the grid.
+export function cardDocument(page) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><base href="${baseHref}" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="${dist("ytd-template.css")}" />
+${lib(VENDOR.bootstrapCss, "css")}
+${lib(VENDOR.fontAwesomeCss, "css")}
+<style>html,body{margin:0}#page-container{padding:8px}#page-container .card-grid{display:block}img[src=""]{visibility:hidden}</style>
+</head><body><div id="page-container" data-theme="${page.theme === "ytydysgu" ? "ytydysgu" : "gwella"}"><div class="card-grid"></div></div></body></html>`;
+}
+
 export function previewDocument(page, { scroll = 0, selected = "page", bodyHtml = null } = {}) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><base href="${baseHref}" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="stylesheet" href="${dist("ytd-template.css")}" />

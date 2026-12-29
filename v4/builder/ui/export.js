@@ -1,6 +1,6 @@
 // The Get code dialog: the code to paste into the platform, and what the page still needs before it is published.
 import { pageForPlatform } from "../core/serialize.js";
-import { checkPage } from "../core/checks.js";
+import { checkPage, stopsPublishing } from "../core/checks.js";
 import { findNode } from "../core/page.js";
 import { analyse, welshForPlatform } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
@@ -41,11 +41,12 @@ export function createExport(store, releases, onGo) {
       ? "Paste all of this into the Welsh version of the page in the platform. It is the same page with the Welsh swapped in. The platform looks after the language switcher."
       : "Paste all of this into the page in the platform. It has the page's style and behaviour tags, then the page itself.";
     const page = store.page;
-    const problems = welsh ? welshProblems(page) : checkPage(page);
+    const stops = stopsPublishing(page);
+    const problems = stops.length ? stops : welsh ? welshProblems(page) : checkPage(page);
     checks.replaceChildren();
     const h = document.createElement("p");
     h.className = problems.length ? "export-warn" : "export-ok";
-    h.textContent = problems.length ? `${problems.length} ${problems.length === 1 ? "thing needs" : "things need"} a look before you publish:` : welsh ? "Every sentence has Welsh. The Welsh page is ready to publish." : "Nothing needs a look. This page is ready to publish.";
+    h.textContent = stops.length ? `You can't get the code yet. Finish ${stops.length === 1 ? "this programme" : "these programmes"} first. Your work is still saved.` : problems.length ? `${problems.length} ${problems.length === 1 ? "thing needs" : "things need"} a look before you publish:` : welsh ? "Every sentence has Welsh. The Welsh page is ready to publish." : "Nothing needs a look. This page is ready to publish.";
     checks.append(h);
     if (problems.length) {
       const ul = document.createElement("ul");
@@ -55,12 +56,14 @@ export function createExport(store, releases, onGo) {
         b.type = "button";
         b.className = "link-button";
         b.textContent = p.message;
-        b.addEventListener("click", () => { dialog.close(); onGo(p.where === "page" || p.where === "translate" || findNode(page, p.where) ? p.where : "page"); });
+        b.addEventListener("click", () => { dialog.close(); onGo(p.where === "page" || p.where === "translate" || findNode(page, p.where) ? p.where : "page", { edit: stops.length > 0 }); });
         li.append(b);
         ul.append(li);
       }
       checks.append(ul);
     }
+    for (const el of dialog.querySelectorAll(".export-how, #export-code, .export-actions")) el.hidden = stops.length > 0;
+    if (stops.length) { area.value = ""; dialog.showModal(); return; }
     try { area.value = welsh ? welshForPlatform(page, releases, { parse: parseHtml }) : pageForPlatform(page, releases); } catch (e) { area.value = ""; checks.append(Object.assign(document.createElement("p"), { className: "export-warn", textContent: e.message })); }
     dialog.showModal();
   };
