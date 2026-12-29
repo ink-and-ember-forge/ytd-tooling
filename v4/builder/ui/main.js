@@ -19,6 +19,7 @@ import { createImport } from "./import.js";
 import { createProgrammeWindow } from "./programme-window.js";
 import { missingFromProgramme } from "../core/checks.js";
 import { setFooters } from "../core/footer.js";
+import { initDeveloperMode } from "../../../src/ui/developer.js";
 
 const releases = await (await fetch(new URL("../../releases.json", import.meta.url))).json();
 // The published footers, so that the preview and the code from "Get code" carry the current one.
@@ -32,6 +33,7 @@ await Promise.all(["gwella", "ytydysgu"].map(async (name) => {
 }));
 const store = createStore();
 const $ = (id) => document.getElementById(id);
+$("link-v3").hidden = !initDeveloperMode(); // version 3 is offered to developers only (?dev on the address)
 
 const library = createLibrary();
 // Back from the window: show the side panel afresh and put the keyboard on its button.

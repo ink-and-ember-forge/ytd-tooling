@@ -95,7 +95,7 @@ Every word the builder shows is written to [STYLEGUIDE.md](STYLEGUIDE.md) (plain
 | "How it works" pages | `src/blocks/<id>/how-it-works.html` |
 | Explain notes | `src/blocks/<id>/explain.json`, shared attribute notes in `src/explain/glossary.json` |
 | Tour steps | `src/ui/tours.js` |
-| Menus, confirmations, messages | `index.html`, `src/ui/topbar.js`, `src/ui/code-dialog.js`, `src/ui/toast.js` |
+| Menus, confirmations, messages | `v3.html`, `src/ui/topbar.js`, `src/ui/code-dialog.js`, `src/ui/toast.js` |
 | What's changed and What's new | `changelog/changelog.json` (the words), `src/ui/plain-labels.js` (plain names for types, actions and scopes) |
 
 ## Version and changelog
