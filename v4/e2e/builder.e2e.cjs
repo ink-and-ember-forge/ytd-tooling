@@ -597,7 +597,7 @@ const server = http.createServer((req, res) => {
     await live.goto(live.url() + "&framework=on");
     assert.equal(await live.getByLabel("Your organisation").inputValue(), "swansea-bay-uhb");
     assert.equal((await shown()).length, 3);
-    const across = () => live.locator(".card-grid--pathways").evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
+    const across = () => live.locator(".card-grid--pathways").first().evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
     assert.equal(await across(), 2);
     await live.getByRole("button", { name: "Hide filters" }).focus();
     await live.keyboard.press("Enter");
@@ -627,6 +627,80 @@ const server = http.createServer((req, res) => {
     assert.equal(await opener.innerText().then((t) => t.trim()), "Filters");
     assert.equal((await shown()).length, 4);
     await live.close();
+  });
+
+  await step("the framework: hidden until ?framework=on, then stages, what to develop, ordering and links all work", async () => {
+    const url = base.replace("builder/index.html", "pages/directory-pathways.html");
+    const open = async (query, size = { width: 1200, height: 900 }) => {
+      const live = await browser.newPage({ viewport: size });
+      live.on("pageerror", (e) => errors.push(e.message));
+      await live.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+      await live.goto(url + query);
+      await live.locator(".pathways__filters:not([hidden])").waitFor();
+      return live;
+    };
+    const titles = (live, grid = 0) => live.locator(".card-grid--pathways").nth(grid).locator(".card--pathway:visible h3").allTextContents();
+    const heading = (live) => live.locator(".pathways__results h2:visible").allTextContents();
+
+    const off = await open("?stage=3&develop=teams");
+    assert.equal(await off.locator("[data-framework]:visible").count(), 0, "nothing shows without the switch");
+    assert.equal((await titles(off)).length, 4, "and the framework filters are ignored");
+    assert.equal(await off.getByRole("button", { name: "Stage 3" }).count(), 0, "nor read out");
+    await off.close();
+
+    const live = await open("?framework=on&other=1");
+    assert.equal(await live.locator(".card__stages:visible").count(), 4);
+    assert.deepEqual(await heading(live), ["Complete structured learning"]);
+    // a stage: main-stage programmes first, then those for which it is an extra stage
+    await live.getByRole("button", { name: "Stage 3", exact: true }).focus();
+    await live.keyboard.press("Enter");
+    assert.deepEqual(await heading(live), ["Best fit for Stage 3", "Also suitable"]);
+    assert.deepEqual(await titles(live, 0), ["Medical leadership"]);
+    assert.deepEqual(await titles(live, 1), ["3D Programme"]);
+    assert.match(live.url(), /framework=on&other=1&stage=3$/);
+    // an extra stage lists only its own competencies
+    const third = live.locator(".card--pathway", { hasText: "3D Programme" });
+    await third.getByText("See competencies").click();
+    assert.equal(await third.getByText("Provide clear purpose, vision and deliverables").isVisible(), false);
+    assert.equal(await third.getByText("Manage conflict and sensitive conversations").isVisible(), true);
+    await live.getByRole("button", { name: "Any stage" }).click();
+    assert.equal(await third.getByText("Provide clear purpose, vision and deliverables").isVisible(), true);
+
+    // what to develop: any choice matches, most matches first, coverage counted
+    await live.locator('input[data-develop="teams"]').check();
+    await live.locator('input[data-develop="performance"]').check();
+    assert.deepEqual(await titles(live), ["3D Programme", "Emerging Leaders", "Medical leadership", "Autumn cohort (closed example)"]);
+    assert.equal(await third.locator(".card__covers").innerText(), "Covers 1 of your 2");
+    assert.match(await third.locator(".card__domains").innerText(), /^Performance and delivery: 2 of 3/);
+    assert.equal(await third.locator(".card__more").innerText(), "+ 1 more domains");
+    // competencies ticked inside a domain count instead of the domain
+    const perf = live.locator(".pathways__domain", { has: live.locator('input[data-develop="performance"]') });
+    await perf.locator("summary").click();
+    for (const id of ["performance-2", "performance-3"]) await live.locator(`input[data-develop="${id}"]`).check();
+    assert.equal(await third.locator(".card__covers").innerText(), "Covers 1 of your 3");
+    assert.deepEqual(await titles(live), ["Autumn cohort (closed example)", "3D Programme", "Emerging Leaders"], "two matches beat one, even when closed");
+    assert.match(live.url(), /develop=teams%2Cperformance%2Cperformance-2%2Cperformance-3/);
+    const shared = await open(new URL(live.url()).search);
+    assert.deepEqual(await titles(shared), await titles(live), "the link brings the same view");
+    await shared.close();
+    await live.locator("[data-clear-filters]:visible").first().click();
+    assert.equal(await live.locator(".card__coverage:visible").count(), 0);
+    assert.doesNotMatch(live.url(), /develop=/);
+    // nothing matches
+    await live.getByRole("button", { name: "Stage 4" }).click();
+    await live.locator('input[data-develop="teams"]').check();
+    assert.equal(await live.locator(".pathways__none").isVisible(), true);
+    await live.close();
+
+    // phone: the development list folds behind its own button
+    const phone = await open("?framework=on", { width: 375, height: 800 });
+    await phone.locator("[data-filters-open]").click();
+    assert.equal(await phone.locator(".pathways__develop-list").isVisible(), false);
+    await phone.getByRole("button", { name: "Choose what to develop (0 chosen)" }).click();
+    await phone.locator('input[data-develop="teams"]').check();
+    await phone.getByRole("button", { name: "Choose what to develop (1 chosen)" }).waitFor();
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "nothing runs off the side");
+    await phone.close();
   });
 
   await step("an organisation hub: fill in the top, remove and restore a section, and the live page holds up at every width", async () => {

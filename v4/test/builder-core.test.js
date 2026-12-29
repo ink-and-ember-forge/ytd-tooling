@@ -991,7 +991,22 @@ test("framework: unmapped programmes are one reminder and never stop publishing"
   const page = imp("directory-pathways.html").page;
   const done = { ...page, children: page.children.map((n) => ({ ...n, values: { ...n.values, url: "https://example.org/p" } })) };
   assert.deepEqual(stopsPublishing(done), []);
-  const reminders = checkPage(done).filter((c) => /framework/.test(c.message));
+  const unmapped = { ...done, children: done.children.map((n) => ({ ...n, values: { ...n.values, stagePrimary: "" } })) };
+  const reminders = checkPage(unmapped).filter((c) => /framework/.test(c.message));
   assert.equal(reminders.length, 1);
   assert.match(reminders[0].message, /^5 programmes have no framework stage/);
+});
+
+test("framework: the directory writes its framework parts hidden, keeps them on import, and every word is translatable", async () => {
+  const { renderPage } = await import("../builder/core/serialize.js");
+  const { analyse } = await import("../builder/translate/translate.js");
+  let page = newPage("directory-pathways");
+  page = addNode(page, null, "pathway", { values: { ...BLOCKS.pathway.defaults(), title: "One", stagePrimary: "2", competencies: ["teams-1", "quality-2"] } }).page;
+  const html = renderPage(page);
+  for (const part of ['class="pathways__stages" data-framework hidden', 'class="pathways__develop" data-framework hidden', 'class="card__framework" data-framework hidden', "Best fit for Fundamentals", "Also suitable", "<summary>See competencies</summary>"]) assert.ok(html.includes(part), part);
+  const back = importPage(parse(html).querySelector("#page-container"), { parse });
+  assert.ok(!back.page.children.some((n) => n.type === "raw-html"), "no custom code");
+  assert.equal(renderPage(back.page), html);
+  const words = JSON.stringify(analyse(page, { parse }));
+  for (const wanted of ["Best fit for Stage 3", "Also suitable", "See competencies", "Any stage", "Choose what to develop", "more domains", "of your", "Build engagement"]) assert.ok(words.includes(wanted), wanted);
 });

@@ -2,7 +2,7 @@
 // `page: "directory-pathways"` keeps it out of the block library and out of the importer on every other page.
 import { esc } from "./util.js";
 import { has, textOf } from "../core/dom.js";
-import { mapping, stageName, STAGES } from "../core/framework.js";
+import { mapping, stageName, STAGES, AREAS } from "../core/framework.js";
 import { STAFF_GROUPS, ORGANISATIONS, DELIVERY, isDate, dateText } from "../core/pathways.js";
 
 const icon = (name) => `<i class="fa-solid ${name}" aria-hidden="true"></i>`;
@@ -11,6 +11,16 @@ const options = (list) => list.map(([value, label]) => ({ value, label }));
 // Ticked values are written in the list's order, so the same choices always give the same page.
 const ticked = (list, chosen) => list.map(([value]) => value).filter((v) => (chosen ?? []).includes(v)).join(" ");
 const words = (el, name) => (el.getAttribute(name) ?? "").split(/\s+/).filter(Boolean);
+// What the programme develops: "See competencies", and the coverage the page's script shows while the reader filters by development
+// area. All the words are here, so they can be translated; the script only counts, hides and reorders.
+function developed(competencies) {
+  const domains = AREAS.flatMap((a) => a.domains)
+    .map((d) => ({ ...d, has: d.competencies.filter(([id]) => competencies.includes(id)) }))
+    .filter((d) => d.has.length);
+  const counts = domains.map((d) => `<li data-domain="${d.id}">${d.name}: <span data-n>${d.has.length}</span> of ${d.competencies.length}</li>`).join("");
+  const lists = domains.map((d) => `<div data-domain="${d.id}"><p><strong>${d.name}</strong></p><ul>${d.has.map(([id, text]) => `<li data-competency="${id}">${text}</li>`).join("")}</ul></div>`).join("");
+  return `<div class="card__framework" data-framework hidden><div class="card__coverage" hidden><p class="card__covers">Covers <strong data-covered></strong> of your <strong data-chosen></strong></p><ul class="card__domains">${counts}</ul><p class="card__more" hidden>+ <span data-more></span> more domains</p></div><details class="card__competencies"><summary>See competencies</summary>${lists}</details></div>`;
+}
 const factText = (card, name) => textOf(card.querySelector(`.card__facts i.${name}`)?.parentElement);
 
 export default {
@@ -64,7 +74,7 @@ export default {
     const framework = attr("stage-primary", m.primary) + attr("stage-secondary", m.secondary.join(" ")) + attr("competencies", m.competencies.join(" ")) + m.secondary.map((s) => attr(`competencies-stage-${s}`, m.stages[s].join(" "))).join("");
     const pill = (text, also = "") => `<span class="card__stage${also}">${text}</span>`;
     const pills = m.primary ? `<p class="card__stages" data-framework hidden>${[pill(stageName(m.primary)), ...m.secondary.map((s) => pill(`Also ${stageName(s)}`, " card__stage--also"))].join(" ")}</p>` : "";
-    return `<div class="card card--pathway" data-staff-group="${ticked(STAFF_GROUPS, v.staffGroups)}" data-organisation="${ticked(ORGANISATIONS, v.organisations)}" data-non-nhs-provider="${v.provider === "non-nhs"}" data-closes="${closes}"${framework}><img src="${esc(v.image)}" alt="" class="card__img card__img--banner" /><div class="card__body">${pills}<h3>${esc(v.title)}</h3><p class="card__desc">${esc(v.description)}</p><ul class="card__facts">${facts}</ul><a href="${esc(v.url)}" class="btn btn--block btn--sm">Find out more<span class="visually-hidden">: ${esc(v.title)}</span></a></div></div>`;
+    return `<div class="card card--pathway" data-staff-group="${ticked(STAFF_GROUPS, v.staffGroups)}" data-organisation="${ticked(ORGANISATIONS, v.organisations)}" data-non-nhs-provider="${v.provider === "non-nhs"}" data-closes="${closes}"${framework}><img src="${esc(v.image)}" alt="" class="card__img card__img--banner" /><div class="card__body">${pills}<h3>${esc(v.title)}</h3><p class="card__desc">${esc(v.description)}</p><ul class="card__facts">${facts}</ul>${m.competencies.length ? developed(m.competencies) : ""}<a href="${esc(v.url)}" class="btn btn--block btn--sm">Find out more<span class="visually-hidden">: ${esc(v.title)}</span></a></div></div>`;
   },
   match: (el) => has(el, "card--pathway"),
   parse: (el) => {
