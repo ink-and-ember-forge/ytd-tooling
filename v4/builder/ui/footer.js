@@ -1,7 +1,8 @@
-// The footer form. The shared footer is content, not part of any one page: this edits v4/footer/<theme>.json and hands back the
-// file to paste into GitHub. Changes are kept in this browser until the file on GitHub matches them.
-import { renderFields } from "./fields.js";
-import { MAX_GROUPS, blankGroup, blankLink, normaliseFooter, renderFooter, checkFooter } from "../core/footer.js";
+// The footer editor, a page of its own. The shared footer is content, not part of any one page: this edits v4/footer/<theme>.json and
+// hands back the file to paste into GitHub. Changes are kept in this browser until the file on GitHub matches them.
+// The English view lists every link on one line and opens one at a time. The Welsh view shows every Welsh box beside its English,
+// to be filled in one pass from the translation.
+import { MAX_GROUPS, blankGroup, blankLink, normaliseFooter, renderFooter, checkFooter, linkProblems } from "../core/footer.js";
 import { VENDOR } from "../core/vendor.js";
 import { toast } from "./toast.js";
 
@@ -11,125 +12,235 @@ const fileUrl = (theme) => new URL(`../../footer/${theme}.json`, import.meta.url
 const draftKey = (theme) => `ytd-v4-footer:${theme}`;
 const toFile = (data) => `${JSON.stringify(normaliseFooter(data), null, 2)}\n`;
 
-const link = [
-  { type: "text", id: "label", label: "Words" },
-  { type: "text", id: "labelCy", label: "Welsh words" },
-  { type: "text", id: "url", label: "Web address" },
-  { type: "text", id: "urlCy", label: "Welsh web address", help: "Leave blank to use the same address on Welsh pages." },
-  { type: "checkbox", id: "newTab", label: "Opens in a new tab" },
-];
-const links = (id, label) => ({ type: "list", id, label, item: link, itemLabel: "Link", addLabel: "+ Add a link", blank: blankLink });
-const FIELDS = [
-  { type: "heading", label: "Groups of links" },
-  { type: "text", id: "title", label: "Heading above the groups", help: "Type *asterisks* round words to highlight them. Leave blank for none." },
-  { type: "text", id: "titleCy", label: "Heading in Welsh" },
-  {
-    type: "list", id: "groups", label: "Groups", itemLabel: "Group", addLabel: "+ Add a group", max: MAX_GROUPS, blank: blankGroup,
-    item: [{ type: "text", id: "heading", label: "Group heading" }, { type: "text", id: "headingCy", label: "Group heading in Welsh" }, links("links", "Links")],
-  },
-  { type: "heading", label: "Bottom links" },
-  links("bar", "Links in the coloured bar"),
-  { type: "text", id: "barLabel", label: "Name of the bar for screen readers" },
-  { type: "text", id: "barLabelCy", label: "Name of the bar in Welsh" },
-];
+const $ = (s) => document.querySelector(s);
+const all = (s) => document.querySelectorAll(s);
+const tree = $("#footer-tree");
+const look = $(".footer-look");
+const stage = $(".footer-stage");
+const note = $(".footer-note");
 
-export function createFooterEditor({ onPublished }) {
-  const dialog = document.createElement("dialog");
-  dialog.className = "footer-editor";
-  dialog.setAttribute("aria-labelledby", "footer-title");
-  dialog.innerHTML = `
-    <form method="dialog" class="library-head"><h2 id="footer-title"></h2><button class="mini" value="close">Close</button></form>
-    <div>
-      <p class="help">This footer is at the bottom of every page with this theme. A change here reaches the pages only after you save it on GitHub.</p>
-      <p class="export-warn footer-note" role="status" hidden></p>
-      <div class="footer-form"></div>
-      <h3>How it looks</h3>
-      <div class="device-switch" role="group" aria-label="Language of the look">
-        <button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="cy" aria-pressed="false">Welsh</button>
-      </div>
-      <iframe class="footer-look" title="How the footer looks" sandbox=""></iframe>
-      <h3>Publish it</h3>
-      <div class="export-checks"></div>
-      <ol class="footer-steps">
-        <li><button type="button" class="btn-primary" data-act="copy">Copy the footer file</button></li>
-        <li><a data-act="github" target="_blank" rel="noopener">Open the file on GitHub (opens in a new tab)</a></li>
-        <li>Select everything in the box, paste, then choose <strong>Commit changes</strong>. Pages show the new footer after about ten minutes.</li>
-      </ol>
-      <div class="export-actions"><button type="button" class="btn-secondary" data-act="download">Download as a file</button><button type="button" class="btn-secondary" data-act="reset">Drop my changes</button></div>
-    </div>`;
-  const form = dialog.querySelector(".footer-form");
-  const look = dialog.querySelector(".footer-look");
-  const checks = dialog.querySelector(".export-checks");
-  const note = dialog.querySelector(".footer-note");
-  let theme = "gwella";
-  let data = null;
-  let published = null;
-  let lang = "en";
+let theme = new URLSearchParams(location.search).get("theme") === "ytydysgu" ? "ytydysgu" : "gwella";
+let lang = "en";
+let width = 1200;
+let data = normaliseFooter();
+let published = null;
+let openLink = null; // the one link being edited
+const openGroups = new Set([0]); // group numbers, and "bar" for the bottom links
+const openCyUrl = new Set(); // links whose Welsh address box is showing
+let refreshers = []; // bring the list's labels and warnings up to date without redrawing it, so typing keeps its place
 
-  const draw = () => {
-    look.srcdoc = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link rel="stylesheet" href="${new URL("../../dist/ytd-template.css", import.meta.url).href}" /><link rel="stylesheet" href="${VENDOR.bootstrapCss.url}" /><style>html,body{margin:0}</style></head><body><div id="page-container" data-theme="${theme}"><div class="site-footer">${renderFooter(data, lang)}</div></div></body></html>`;
-    const problems = checkFooter(data);
-    const h = Object.assign(document.createElement("p"), { className: problems.length ? "export-warn" : "export-ok", textContent: problems.length ? `${problems.length} ${problems.length === 1 ? "thing needs" : "things need"} a look before you publish:` : "Nothing needs a look." });
-    const ul = document.createElement("ul");
-    ul.append(...problems.map((textContent) => Object.assign(document.createElement("li"), { textContent })));
-    checks.replaceChildren(h, ul);
-  };
-
-  const keep = () => {
-    try {
-      if (published && toFile(data) === toFile(published)) localStorage.removeItem(draftKey(theme));
-      else localStorage.setItem(draftKey(theme), JSON.stringify({ data, from: published && toFile(published) }));
-    } catch { /* storage blocked: the changes are still on screen */ }
-  };
-
-  const drawForm = () => form.replaceChildren(renderFields(FIELDS, data, (next) => { data = next; keep(); draw(); }));
-
-  const say = (text) => { note.textContent = text; note.hidden = !text; };
-
-  const open = async (forTheme) => {
-    theme = forTheme;
-    if (!dialog.isConnected) document.body.append(dialog); // added when first used, so there is one frame on the page until then
-    dialog.querySelector("#footer-title").textContent = `Footer for ${NAMES[theme]}`;
-    dialog.querySelector('[data-act="github"]').href = `${EDIT_AT}${theme}.json`;
-    say("");
-    published = null;
-    try {
-      const response = await fetch(fileUrl(theme), { cache: "no-store" });
-      if (response.ok) published = normaliseFooter(await response.json());
-    } catch { /* offline or a broken file: said below */ }
-    if (published) onPublished(theme, published);
-    let draft = null;
-    try { draft = JSON.parse(localStorage.getItem(draftKey(theme))); } catch { /* none */ }
-    if (draft?.data && published && toFile(draft.data) === toFile(published)) draft = null;
-    data = normaliseFooter(draft?.data ?? published);
-    if (!published) say("The footer on GitHub could not be read. Check the file there before you paste over it.");
-    else if (draft) say(draft.from && draft.from !== toFile(published) ? "You have changes that are not published, and the footer on GitHub has changed since you made them. Drop your changes to start from the new one." : "You have changes that are not published yet.");
-    drawForm();
-    draw();
-    dialog.showModal();
-  };
-
-  dialog.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
-    lang = b.dataset.lang;
-    dialog.querySelectorAll("[data-lang]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    draw();
-  }));
-  dialog.querySelector('[data-act="copy"]').addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(toFile(data)); toast("Copied. Now paste it over the file on GitHub."); }
-    catch { toast("Your browser would not copy. Use Download as a file instead.", { timeout: 8000 }); }
-  });
-  dialog.querySelector('[data-act="download"]').addEventListener("click", () => {
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([toFile(data)], { type: "application/json" })), download: `${theme}.json` });
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
-  dialog.querySelector('[data-act="reset"]').addEventListener("click", () => {
-    if (!published) return;
-    data = normaliseFooter(published);
-    keep();
-    say("");
-    drawForm();
-    draw();
-  });
-  return { open };
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) if (k.includes("-")) node.setAttribute(k, v); else node[k] = v;
+  node.append(...kids.filter((k) => k != null));
+  return node;
 }
+
+// ---- preview --------------------------------------------------------------------------------------------------------------
+function fit() {
+  const room = stage.clientWidth - 32;
+  const scale = Math.min(1, room / width);
+  const body = look.contentDocument?.getElementById("page-container");
+  const height = body ? body.scrollHeight : 400;
+  look.style.width = `${width}px`;
+  look.style.height = `${height}px`;
+  look.style.transform = `scale(${scale})`;
+  look.style.marginLeft = `${Math.max(0, (room - width * scale) / 2)}px`;
+  look.style.marginBottom = `${height * (scale - 1)}px`;
+  look.style.marginRight = `${Math.min(0, room - width)}px`;
+}
+function drawPreview() {
+  const slot = look.contentDocument?.querySelector(".site-footer");
+  if (!slot) return;
+  slot.innerHTML = renderFooter(data, lang);
+  fit();
+}
+function loadPreview() {
+  look.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link rel="stylesheet" href="${new URL("../../dist/ytd-template.css", import.meta.url).href}" /><link rel="stylesheet" href="${VENDOR.bootstrapCss.url}" /><style>html,body{margin:0;overflow:hidden}#page-container{padding:0}</style></head><body><div id="page-container" data-theme="${theme}"><div class="site-footer"></div></div></body></html>`;
+}
+look.addEventListener("load", () => {
+  look.contentDocument.addEventListener("click", (e) => { if (e.target.closest("a")) e.preventDefault(); }); // nothing in a preview should navigate away
+  drawPreview();
+});
+new ResizeObserver(fit).observe(stage);
+
+// ---- keeping ----------------------------------------------------------------------------------------------------------------
+const say = (text) => { note.textContent = text; note.hidden = !text; };
+
+function keep() {
+  try {
+    if (published && toFile(data) === toFile(published)) localStorage.removeItem(draftKey(theme));
+    else localStorage.setItem(draftKey(theme), JSON.stringify({ data, from: published && toFile(published) }));
+  } catch { /* storage blocked: the changes are still on screen */ }
+}
+
+function summarise() {
+  const n = checkFooter(data).length;
+  $(".footer-count").textContent = n ? `${n} ${n === 1 ? "thing needs" : "things need"} a look before you publish. They are marked in the list.` : "Nothing needs a look.";
+  refreshers.forEach((fn) => fn());
+}
+
+// An edit to words or an address: keep it and bring the screen up to date, without redrawing the boxes.
+function changed() {
+  keep();
+  summarise();
+  drawPreview();
+}
+// Something added, removed, moved, opened or closed: redraw the list and put the keyboard back.
+function redraw(focus) {
+  drawTree();
+  drawPreview();
+  if (focus) tree.querySelector(`[data-k="${focus}"]`)?.focus();
+}
+function restructure(focus, fn) {
+  fn();
+  keep();
+  openCyUrl.clear();
+  redraw(focus);
+}
+
+// ---- the list ---------------------------------------------------------------------------------------------------------------
+function field(label, object, key, id) {
+  return el("label", {}, label, el("input", { type: "text", value: object[key], "data-k": id, oninput: (e) => { object[key] = e.target.value; changed(); } }));
+}
+const mini = (text, label, id, onclick, disabled = false) => el("button", { type: "button", className: "mini", textContent: text, "aria-label": label, "data-k": id, onclick, disabled });
+const move = (list, from, to) => list.splice(to, 0, ...list.splice(from, 1));
+
+function englishLink(links, i, group) {
+  const link = links[i];
+  const id = `${group}-${i}`;
+  const name = el("span", { className: "fl-name" });
+  const warn = el("span", { className: "fl-warn" });
+  refreshers.push(() => {
+    name.textContent = link.label || "(no words)";
+    const short = linkProblems(link).filter((p) => p.lang === "en").map((p) => p.short);
+    warn.textContent = short.length ? `⚠ ${short.join(". ")}` : "";
+  });
+  const open = openLink === link;
+  const box = el("div", { className: "fl" },
+    el("button", { type: "button", className: "fl-row", "aria-expanded": String(open), "data-k": `row-${id}`, onclick: () => { openLink = open ? null : link; redraw(`row-${id}`); } },
+      el("span", { textContent: open ? "▾" : "▸", "aria-hidden": "true" }), name, warn));
+  if (!open) return box;
+  const tick = el("input", { type: "checkbox", checked: link.newTab, onchange: (e) => { link.newTab = e.target.checked; changed(); } });
+  box.append(el("div", { className: "fl-edit" },
+    field("Words", link, "label", `label-${id}`),
+    field("Web address", link, "url", `url-${id}`),
+    el("label", { className: "check" }, tick, "Opens in a new tab"),
+    el("div", { className: "list-tools" },
+      mini("Up", `Move up: ${link.label}`, `up-${id}`, () => restructure(`row-${group}-${i - 1}`, () => move(links, i, i - 1)), i === 0),
+      mini("Down", `Move down: ${link.label}`, `down-${id}`, () => restructure(`row-${group}-${i + 1}`, () => move(links, i, i + 1)), i === links.length - 1),
+      mini("Remove", `Remove: ${link.label}`, `remove-${id}`, () => restructure(`add-${group}`, () => links.splice(i, 1))))));
+  return box;
+}
+
+function welshLink(links, i, group) {
+  const link = links[i];
+  const id = `${group}-${i}`;
+  const box = el("div", { className: "fl fl-cy" },
+    el("span", { className: "fl-english", textContent: `English: ${link.label || "(no words)"}` }),
+    field("Welsh words", link, "labelCy", `labelCy-${id}`));
+  if (link.urlCy || openCyUrl.has(link)) box.append(field("Welsh web address", link, "urlCy", `urlCy-${id}`), el("span", { className: "fl-english", textContent: "Leave blank to use the English address." }));
+  else box.append(el("div", {}, el("button", { type: "button", className: "link-button", textContent: "Use a different web address in Welsh", onclick: () => { openCyUrl.add(link); redraw(`urlCy-${id}`); } })));
+  return box;
+}
+
+// A group of links, or the bottom links (group "bar").
+function section(group, links, title, head) {
+  const open = lang === "cy" || openGroups.has(group);
+  const name = el("span");
+  const count = el("small");
+  refreshers.push(() => {
+    name.textContent = title();
+    const problems = links.filter((l) => linkProblems(l).some((p) => p.lang === lang)).length;
+    count.textContent = `${links.length} ${links.length === 1 ? "link" : "links"}${problems ? ` · ⚠ ${problems}` : ""}`;
+  });
+  // The Welsh view has every group open, so its headings are not buttons.
+  const box = el("div", { className: "fg" }, lang === "cy"
+    ? el("h2", { className: "fg-toggle" }, name, count)
+    : el("button", { type: "button", className: "fg-toggle", "aria-expanded": String(open), "data-k": `group-${group}`, onclick: () => { openGroups.has(group) ? openGroups.delete(group) : openGroups.add(group); redraw(`group-${group}`); } }, name, count));
+  if (!open) return box;
+  const body = el("div", { className: "fg-body" }, head);
+  links.forEach((_, i) => body.append((lang === "cy" ? welshLink : englishLink)(links, i, group)));
+  if (lang === "en") body.append(el("button", { type: "button", className: "mini footer-add", textContent: "+ Add a link", "data-k": `add-${group}`, onclick: () => { const link = blankLink(); openLink = link; restructure(`label-${group}-${links.length}`, () => links.push(link)); } }));
+  box.append(body);
+  return box;
+}
+
+function drawTree() {
+  refreshers = [];
+  const cy = lang === "cy";
+  tree.replaceChildren();
+  const heading = cy
+    ? el("div", { className: "fl-cy" }, el("span", { className: "fl-english", textContent: `English: ${data.title || "(no heading)"}` }), field("Heading above the groups, in Welsh", data, "titleCy", "titleCy"))
+    : el("div", { className: "fl-cy" }, field("Heading above the groups", data, "title", "title"), el("span", { className: "fl-english", textContent: "Type *asterisks* round words to highlight them." }));
+  tree.append(heading);
+  data.groups.forEach((g, i) => {
+    const groups = data.groups;
+    const head = cy
+      ? el("div", { className: "fl-cy" }, el("span", { className: "fl-english", textContent: `English: ${g.heading}` }), field("Group heading in Welsh", g, "headingCy", `headingCy-${i}`))
+      : el("div", { className: "fg-head" }, field("Group heading", g, "heading", `heading-${i}`),
+        mini("Up", `Move group ${i + 1} up`, `gup-${i}`, () => restructure(`group-${i - 1}`, () => { move(groups, i, i - 1); openGroups.clear(); openGroups.add(i - 1); }), i === 0),
+        mini("Down", `Move group ${i + 1} down`, `gdown-${i}`, () => restructure(`group-${i + 1}`, () => { move(groups, i, i + 1); openGroups.clear(); openGroups.add(i + 1); }), i === groups.length - 1),
+        mini("Remove", `Remove group ${i + 1} and its links`, `gremove-${i}`, () => {
+          if (!confirm(`Remove "${g.heading.replace(/\*/g, "") || "this group"}" and its ${g.links.length} links?`)) return;
+          restructure("add-group", () => { groups.splice(i, 1); openGroups.clear(); });
+        }));
+    tree.append(section(i, g.links, () => (cy ? g.headingCy || g.heading : g.heading).replace(/\*/g, "") || `Group ${i + 1}`, head));
+  });
+  if (!cy && data.groups.length < MAX_GROUPS) tree.append(el("p", {}, el("button", { type: "button", className: "btn-secondary", textContent: "+ Add a group", "data-k": "add-group", onclick: () => { const i = data.groups.length; openGroups.add(i); restructure(`heading-${i}`, () => data.groups.push(blankGroup())); } })));
+  const barName = el("div", { className: "fl-cy" }, field(cy ? "Name of the bar for screen readers, in Welsh" : "Name of the bar for screen readers", data, cy ? "barLabelCy" : "barLabel", "barLabel"));
+  tree.append(section("bar", data.bar, () => "Bottom links", barName));
+  summarise();
+}
+
+// ---- loading and the buttons ------------------------------------------------------------------------------------------------
+async function load() {
+  document.documentElement.dataset.theme = theme;
+  all("[data-theme-choice]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === theme)));
+  $('[data-act="github"]').href = `${EDIT_AT}${theme}.json`;
+  say("");
+  const wanted = theme;
+  let next = null;
+  try {
+    const response = await fetch(fileUrl(wanted), { cache: "no-store" });
+    if (response.ok) next = normaliseFooter(await response.json());
+  } catch { /* offline or a broken file: said below */ }
+  if (wanted !== theme) return; // the other theme was chosen while this one was loading
+  published = next;
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(draftKey(theme))); } catch { /* none */ }
+  if (draft?.data && published && toFile(draft.data) === toFile(published)) draft = null;
+  data = normaliseFooter(draft?.data ?? published);
+  if (!published) say("The footer on GitHub could not be read. Check the file there before you paste over it.");
+  else if (draft) say(draft.from && draft.from !== toFile(published) ? "You have changes that are not published, and the footer on GitHub has changed since you made them. Drop your changes to start from the new one." : "You have changes that are not published yet.");
+  openLink = null;
+  openGroups.clear();
+  openGroups.add(data.groups.length ? 0 : "bar");
+  drawTree();
+  loadPreview();
+}
+
+const press = (selector, pick) => all(selector).forEach((b) => b.addEventListener("click", () => {
+  pick(b);
+  all(selector).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+}));
+press("[data-theme-choice]", (b) => { theme = b.dataset.themeChoice; history.replaceState(null, "", `?theme=${theme}`); load(); });
+press("[data-lang]", (b) => { lang = b.dataset.lang; redraw(); });
+press("[data-width]", (b) => { width = Number(b.dataset.width); fit(); });
+
+$('[data-act="copy"]').addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(toFile(data)); toast(`Copied the ${NAMES[theme]} footer. Now paste it over the file on GitHub.`); }
+  catch { toast("Your browser would not copy. Use Download instead.", { timeout: 8000 }); }
+});
+$('[data-act="download"]').addEventListener("click", () => {
+  const a = el("a", { href: URL.createObjectURL(new Blob([toFile(data)], { type: "application/json" })), download: `${theme}.json` });
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$('[data-act="reset"]').addEventListener("click", () => {
+  if (!published || toFile(data) === toFile(published) || !confirm("Drop your changes and go back to the footer on GitHub?")) return;
+  try { localStorage.removeItem(draftKey(theme)); } catch { /* blocked */ }
+  load();
+});
+
+load();

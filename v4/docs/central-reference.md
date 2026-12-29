@@ -237,7 +237,7 @@ A page opts in with one line, just inside the end of `#page-container`:
 <div class="site-footer" data-ytd-footer></div>
 ```
 
-The script fetches `v4/footer/<theme>.json` from GitHub Pages and draws it, in Welsh when the address starts `/cy/`. Whatever is already inside the line stays if the file can't be read. Edit the file with **Footer** in the builder. It is content: no release. `builder/core/footer.js` and `src/js/67-footer.js` write the same markup, so change them together.
+The script fetches `v4/footer/<theme>.json` from GitHub Pages and draws it, in Welsh when the address starts `/cy/`. Whatever is already inside the line stays if the file can't be read. Edit the file with **Edit the footer** in the builder (`builder/footer.html`). It is content: no release. `builder/core/footer.js` and `src/js/67-footer.js` write the same markup, so change them together.
 
 | Class | What it is |
 |---|---|

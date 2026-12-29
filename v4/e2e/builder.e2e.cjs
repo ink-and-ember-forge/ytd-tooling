@@ -849,19 +849,29 @@ const server = http.createServer((req, res) => {
   });
   await step("the shared footer: edit it, copy the file, and pages show what is in the file, in Welsh under /cy/", async () => {
     await page.locator('[data-theme-choice="gwella"]').click();
-    await page.getByRole("button", { name: "Footer", exact: true }).click();
-    const dialog = page.locator("dialog.footer-editor");
-    await dialog.getByLabel("Words", { exact: true }).first().fill("A new link");
-    await dialog.getByLabel("Web address", { exact: true }).first().fill("/new-link");
-    assert.match(await page.frameLocator(".footer-look").locator("body").innerText(), /A new link/);
-    await dialog.getByRole("button", { name: "Close" }).click();
-    await page.getByRole("button", { name: "Footer", exact: true }).click();
-    await dialog.locator(".footer-note", { hasText: "not published yet" }).waitFor(); // changes are kept
+    await page.getByRole("link", { name: "Edit the footer" }).click();
+    await page.locator("#footer-tree .fl-row").first().waitFor();
+    assert.equal(await page.locator("#footer-tree input[type=text]").count(), 2, "links are one line each until opened: only the two headings have boxes");
+    await page.locator("#footer-tree .fl-row").first().click();
+    await page.getByLabel("Words", { exact: true }).fill("A new link");
+    await page.getByLabel("Web address", { exact: true }).fill("/new-link");
+    await page.frameLocator(".footer-look").getByRole("link", { name: "A new link" }).waitFor();
+    await page.reload();
+    await page.locator(".footer-note", { hasText: "not published yet" }).waitFor(); // changes are kept
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-    await dialog.getByRole("button", { name: "Copy the footer file" }).click();
+    await page.getByRole("button", { name: "Copy the footer file" }).click();
     assert.equal(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).groups[0].links[0].url, "/new-link");
-    await dialog.getByRole("button", { name: "Drop my changes" }).click();
-    await dialog.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Welsh", exact: true }).click();
+    await page.getByLabel("Welsh words").first().fill("Dolen newydd");
+    await page.frameLocator(".footer-look").getByRole("link", { name: "Dolen newydd" }).waitFor();
+    await page.getByRole("button", { name: "English", exact: true }).click();
+    await page.getByRole("button", { name: "+ Add a link" }).first().click();
+    assert.equal(await page.getByLabel("Words", { exact: true }).evaluate((e) => e === document.activeElement), true, "a new link opens ready to type");
+    await page.getByRole("button", { name: /^Remove:/ }).click();
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Drop my changes" }).click();
+    await page.locator(".footer-note").waitFor({ state: "hidden" });
+    await page.getByRole("link", { name: "Page builder" }).click();
 
     const live = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     live.on("pageerror", (e) => errors.push(e.message));
