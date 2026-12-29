@@ -1036,7 +1036,7 @@ const homeReadBack = (page) => {
 
 test("homepage: a new page has its sections in order, one h1, then h2 and h3", () => {
   const page = newPage("homepage");
-  assert.deepEqual(page.children.map((n) => n.type), ["home-links", "home-links", "home-programmes", "home-recent", "home-journey", "home-bar"]);
+  assert.deepEqual(page.children.map((n) => n.type), ["home-links", "home-links", "home-programmes", "home-recent"]);
   const html = renderPage(page);
   const levels = [...parse(html).querySelectorAll("h1, h2, h3, h4")].map((h) => Number(h.tagName[1]));
   assert.equal(levels.filter((l) => l === 1).length, 1);
@@ -1089,5 +1089,62 @@ test("homepage: Before you publish flags placeholder links, missing pictures and
   assert.match(said, /"New programme" needs a closing date/);
   assert.match(said, /"Old" is not shown, because its closing date has passed/);
   assert.match(said, /picture at the top has no web address/);
-  assert.match(said, /Link bar: the link "About" has no real web address/);
+});
+
+// ---- shared footer -----------------------------------------------------------------------------------------------------
+const footerFile = (theme) => JSON.parse(fs.readFileSync(new URL(`../footer/${theme}.json`, import.meta.url), "utf8"));
+
+test("footer: the files are complete in shape, so a slip made on GitHub is caught", async () => {
+  const { normaliseFooter } = await import("../builder/core/footer.js");
+  for (const theme of ["gwella", "ytydysgu"]) assert.deepEqual(footerFile(theme), normaliseFooter(footerFile(theme)), theme);
+});
+
+test("footer: the builder and the page script write the same footer, in both languages", async () => {
+  const { renderFooter } = await import("../builder/core/footer.js");
+  const source = fs.readFileSync(new URL("../src/js/67-footer.js", import.meta.url), "utf8");
+  const footerHtml = new Function("ready", `${source}; return footerHtml;`)(() => {});
+  const data = footerFile("gwella");
+  data.titleCy = "Parhewch <â> *thaith*";
+  data.groups[0].links[0] = { label: 'Say "hello" & more', labelCy: "Helo", url: "https://example.org/a?b=1&c=2", urlCy: "https://example.org/cy", newTab: true };
+  data.groups[0].links[1] = { label: "Bad", labelCy: "", url: "javascript:alert(1)", urlCy: "", newTab: false };
+  data.bar[0] = { label: "Own", labelCy: "", url: "/about", urlCy: "", newTab: true };
+  for (const lang of ["en", "cy"]) assert.equal(footerHtml(data, lang), renderFooter(data, lang), lang);
+  assert.doesNotMatch(renderFooter(data), /javascript:/);
+});
+
+test("footer: a new page carries it, it can be turned off, and it reads back from the code", async () => {
+  const { setFooters } = await import("../builder/core/footer.js");
+  setFooters({ gwella: footerFile("gwella") });
+  for (const preset of ["information", "homepage"]) {
+    const page = newPage(preset);
+    const html = renderPage(page);
+    assert.equal(parse(html).querySelectorAll("#page-container > [data-ytd-footer] .site-footer__bar").length, 1, preset);
+    const back = importPage(parse(html).firstElementChild, { parse });
+    assert.equal(back.page.footer, true, preset);
+    assert.equal(renderPage(back.page), html, preset);
+    const without = renderPage({ ...page, footer: false });
+    assert.doesNotMatch(without, /site-footer/);
+    assert.equal(importPage(parse(without).firstElementChild, { parse }).page.footer, false, preset);
+  }
+  setFooters({});
+});
+
+test("footer: a saved Homepage with the old sections opens with the footer instead", async () => {
+  const { upgrade } = await import("../builder/ui/store.js");
+  const page = newPage("homepage");
+  const old = { ...page, footer: undefined, children: [...page.children, { uid: 90, type: "home-journey", values: {} }, { uid: 91, type: "home-bar", values: {} }] };
+  assert.deepEqual(upgrade(old).children, page.children);
+  assert.equal(upgrade(old).footer, true);
+});
+
+test("footer: it is left out of the Welsh list and the Welsh page shows the Welsh footer", async () => {
+  const { setFooters } = await import("../builder/core/footer.js");
+  const { analyse, welshPageHtml } = await import("../builder/translate/translate.js");
+  const data = footerFile("gwella");
+  data.bar[0].labelCy = "Amdanom ni";
+  setFooters({ gwella: data });
+  const page = newPage("homepage");
+  assert.ok(analyse(page, { parse }).rows.every((r) => r.source !== "About"));
+  assert.match(welshPageHtml(page, { parse }), />Amdanom ni<\/a>/);
+  setFooters({});
 });

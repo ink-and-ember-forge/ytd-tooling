@@ -19,7 +19,26 @@ import { readAnchor } from "../blocks/home.js";
 //     "custom" (keep its code exactly, the default here so that nothing changes unless asked) or "leave" (for one of the fixed
 //     sections of the Programme page: the template's blank section; for anything else: leave it out);
 //   - a part the template has no block for ("unreadable"): "custom" (the default) or "leave" (leave it out).
-export function importPage(original, { parse, registry = BLOCKS, choices = {} } = {}) {
+export function importPage(original, options = {}) {
+  // The shared footer is not the page's own content: note that the page has it, and read the page without it.
+  const slot = original.querySelector("[data-ytd-footer]");
+  if (!slot) {
+    const result = importContent(original, options);
+    if (result.ok) result.page.footer = false;
+    return result;
+  }
+  const [parent, after] = [slot.parentNode, slot.nextSibling];
+  slot.remove();
+  try {
+    const result = importContent(original, options);
+    if (result.ok) result.page.footer = true;
+    return result;
+  } finally {
+    parent.insertBefore(slot, after); // the caller's page is left as it was
+  }
+}
+
+function importContent(original, { parse, registry = BLOCKS, choices = {} } = {}) {
   const stats = { blocks: {}, raw: [] };
   const problems = [];
   let accepted = 0; // changes accepted by a choice: a part that holds one is not also a difference of its own

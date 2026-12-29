@@ -4,6 +4,7 @@ import { BLOCKS } from "../blocks/index.js";
 import { renderPage, assetTags } from "../core/serialize.js";
 import { translateRoot } from "./segments.js";
 import { TERMS } from "./terms.js";
+import { renderFooter, footerFor } from "../core/footer.js";
 
 export const emptyTranslations = () => ({ memory: {}, whole: {} });
 export const translationsOf = (page) => page.translations ?? emptyTranslations();
@@ -44,6 +45,8 @@ function welshRoot(page, parse, registry) {
   const holder = parse(renderPage(page, registry)); // no preview markers: this is the real page
   const root = holder.querySelector("#page-container");
   const rows = translateRoot(root, lookupFor(page), { whole: translationsOf(page).whole });
+  const slot = root.querySelector("[data-ytd-footer]");
+  if (slot) slot.innerHTML = renderFooter(footerFor(page.theme), "cy");
   return { root, rows };
 }
 

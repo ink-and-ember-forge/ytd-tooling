@@ -87,6 +87,7 @@ test("every piece of text on every template and every test page is found", () =>
     pages.push([`new ${preset}`, container(renderPage(p))]);
   }
   for (const [name, c] of pages) {
+    c.querySelector("[data-ytd-footer]")?.remove(); // the shared footer brings its own Welsh
     translateRoot(c, toX);
     assert.deepEqual(lettersOutsideX(c), [], `${name}: text that was not found`);
   }

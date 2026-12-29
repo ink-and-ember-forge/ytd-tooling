@@ -121,8 +121,6 @@ A tile directory page can open with `.media-text--intro` in place of the banner:
 | `.home-links`, `.home-card` | Grey panel: one picture (written once, moved below the cards on phones) and link cards with an icon |
 | `.home-programmes`, `.home-programme` | Theme-colour band of programme cards, two across; one left over is centred. `data-closes` as on pathway cards |
 | `.home-recent` | One item: picture a third, words two thirds |
-| `.home-journey` | Four groups of links, two by two |
-| `.home-bar` | Row of links on the theme colour, two by two on small phones |
 
 ## Behaviour compass
 
@@ -230,3 +228,19 @@ There is no theme code in the JS.
 | `.pathway-info-toggle`, `.pathway-info-callout` | `.info-toggle`, `.info-callout` |
 | `.pathway-filters__*`, `.pathway-filter-field` | `.filters__*` |
 | `.contact-card__details`, `.slim-rows` | `.data-list` (`.slim-rows` was unused) |
+
+## Shared footer
+
+A page opts in with one line, just inside the end of `#page-container`:
+
+```html
+<div class="site-footer" data-ytd-footer></div>
+```
+
+The script fetches `v4/footer/<theme>.json` from GitHub Pages and draws it, in Welsh when the address starts `/cy/`. Whatever is already inside the line stays if the file can't be read. Edit the file with **Footer** in the builder. It is content: no release. `builder/core/footer.js` and `src/js/67-footer.js` write the same markup, so change them together.
+
+| Class | What it is |
+|---|---|
+| `.site-footer` | The whole footer |
+| `.site-footer__journey`, `__inner`, `__grid`, `__group` | The groups of links on the grey band, two across |
+| `.site-footer__bar` | The row of links on the theme colour, two by two on small phones |

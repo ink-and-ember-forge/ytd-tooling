@@ -170,7 +170,7 @@ export function scan(root, { whole = {} } = {}) {
         if (!run) { run = { type: "run", nodes: [], section: place() }; units.push(run); }
         run.nodes.push(child);
       } else if (child.nodeType === 1) {
-        if (SKIP.has(tag(child))) continue;
+        if (SKIP.has(tag(child)) || child.hasAttribute("data-ytd-footer")) continue; // the shared footer has its own Welsh
         // Each button in a group is a phrase of its own, not one sentence with its neighbours.
         // So are the parts of a cohort, so that "Date:" and "Location:" each have one Welsh, whatever the date and place are.
         const cohort = !!el.closest?.(".cohorts");
