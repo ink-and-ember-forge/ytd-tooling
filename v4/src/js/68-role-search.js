@@ -15,12 +15,14 @@ ready(() => {
   const words = (el) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
   const links = [...root.querySelectorAll(".roles__links a")];
 
-  // What can be searched for, in page order: each group (by its heading or the name in the list of groups), then its professions.
+  // What can be searched for, in page order: each group (by its heading, the name in the list of groups, or one of the other
+  // words given for it in data-filter, separated by commas), then its professions.
   const items = [];
   content.querySelectorAll(".roles__group").forEach((group) => {
     const label = words(group.querySelector(":scope > h2"));
     const link = links.find((a) => a.getAttribute("href") === `#${group.id}`);
-    items.push({ label, names: [label, words(link)], source: group });
+    const others = (group.dataset.filter ?? "").split(",").map((word) => word.trim());
+    items.push({ label, names: [label, words(link), ...others], source: group });
     group.querySelectorAll(".accordion-button[data-searchable]").forEach((button) => {
       const name = words(button);
       items.push({ label: name, names: [name], source: button.closest(".roles__profession") });

@@ -27,23 +27,24 @@ export const roleGroup = {
   fields: [
     { type: "text", id: "title", label: "Group heading" },
     { type: "text", id: "linkName", label: "Name in the list of groups", help: "Leave blank to use the heading." },
+    { type: "text", id: "searchWords", label: "Other words that find this group", help: "Not shown on the page. Put commas between them, for example nurses, nurse." },
     { type: "text", id: "id", label: "Link name", help: "Made from the heading. Only change it if other pages link here." },
   ],
-  defaults: () => ({ title: "New profession group", linkName: "", id: "" }),
+  defaults: () => ({ title: "New profession group", linkName: "", searchWords: "", id: "" }),
   resolve: (node, ctx) => {
     const v = node.values;
     const id = ctx.ids.claim(v.id || `${slugify(v.title) || "group"}-section`);
     ctx.toc.push({ id, label: v.linkName || v.title });
     return { id };
   },
-  generateHTML: (v, ctx, children, info) => `<section class="roles__group" id="${info.id}"><h2>${esc(v.title)}</h2>${addFileSizes(children)}</section>`,
+  generateHTML: (v, ctx, children, info) => `<section class="roles__group" id="${info.id}"${v.searchWords ? ` data-filter="${esc(v.searchWords)}"` : ""}><h2>${esc(v.title)}</h2>${addFileSizes(children)}</section>`,
   match: (el) => el.tagName === "SECTION" && has(el, "roles__group") && el.firstElementChild?.tagName === "H2",
   parse: (el, ctx) => {
     const [h2, ...rest] = kidsOf(el);
     const title = textOf(h2);
     const label = ctx.tocLabels?.get(el.id);
     // Loose text loses the wrapping round file sizes here; a profession takes it off its own guidance.
-    return { values: { title, linkName: label && label !== title ? label : "", id: el.id }, childEls: rest.map((e) => (has(e, "roles__profession") ? e : withoutFileSizes(e))) };
+    return { values: { title, linkName: label && label !== title ? label : "", searchWords: el.getAttribute("data-filter") ?? "", id: el.id }, childEls: rest.map((e) => (has(e, "roles__profession") ? e : withoutFileSizes(e))) };
   },
 };
 

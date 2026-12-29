@@ -239,7 +239,7 @@ There is no theme code in the JS.
 | `.roles__panel`, `.roles__links` | The list of links to the groups, three across (two up to 768px, one up to 480px) |
 | `.roles__search`, `__box`, `__input`, `__suggestions`, `__option` | The search box and its suggestions. Starts `hidden`; the script shows it |
 | `.roles__result` | Where the picked group or profession is shown |
-| `.roles__group`, `.roles__profession` | A group, and one profession's panel. `data-searchable` on its button puts it in the search |
+| `.roles__group`, `.roles__profession` | A group, and one profession's panel. `data-searchable` on its button puts it in the search. `data-filter` on a group holds other words that find it, separated by commas |
 | `.pdf-size` | A file size after a link |
 
 ## Shared footer

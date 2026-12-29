@@ -1186,5 +1186,9 @@ test("profession guidance: a new profession gets a panel and is searchable; the 
   assert.match(html, /<a href="#dental-professions-section">Dental Professions<\/a>/);
   assert.match(html, /id="art-therapist".*data-searchable/);
   assert.ok(canContain(added.page, added.page.children[0].uid, "text"));
+  const worded = updateValues(added.page, added.page.children[0].uid, { searchWords: "dentists, teeth" });
+  assert.match(renderPage(worded), /data-filter="dentists, teeth"/);
+  const read = importPage(parse(renderPage(worded)).firstElementChild, { parse });
+  assert.equal(read.page.children[0].values.searchWords, "dentists, teeth");
   assert.ok(!canContain(added.page, null, "role"));
 });
