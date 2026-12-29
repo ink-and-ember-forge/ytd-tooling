@@ -56,6 +56,18 @@ export const TERMS = [
 ];
 
 TERMS.push(
+  t("Profession guidance page", "Profession Groups", "Heading of the list of links to the groups"),
+  t("Profession guidance page", "Specific Profession", "Heading above the search box"),
+  t("Profession guidance page", "Search your profession...", "Grey hint inside the search box"),
+  t("Profession guidance page", "Profession suggestions", "Name of the list of search suggestions, read out by screen readers"),
+  t("Profession guidance page", "No matching professions", "Shown when the search finds nothing"),
+  t("Profession guidance page", "Suggestions available:", "Read out while searching, before the number of suggestions"),
+  t("Profession guidance page", "Use the up and down arrows to browse.", "Read out after the number of suggestions"),
+  t("Profession guidance page", "Showing guidance for:", "Read out after a suggestion is picked, before its name"),
+  t("Profession guidance page", "selected profession", "Read out in place of a name, if there is none"),
+);
+
+TERMS.push(
   t("Homepage", "Find out more", "Button shape on each programme card"),
   t("Homepage", "Open for applications all year", "A programme card with no closing date"),
   t("Homepage", "More about this site", "Name of the link bar at the bottom, read out by screen readers"),

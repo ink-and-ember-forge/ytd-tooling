@@ -53,7 +53,19 @@ export function homepageFields(releases) {
   ];
 }
 
+export function roleFields(releases) {
+  const all = settingsFields(releases);
+  return [
+    ...all.slice(0, all.findIndex((f) => f.label === "The top of the page")),
+    { type: "heading", label: "The top of the page" },
+    { type: "picture", id: "banner", label: "Banner picture" },
+    { type: "rich-text", id: "gIntro", label: "Introduction", paragraphs: true, help: "Shown under the title, above the list of groups." },
+    ...all.slice(all.findIndex((f) => f.label === "Publishing")),
+  ];
+}
+
 const FIXED_FORMS = {
+  "role-guidance": { fields: roleFields, note: "This layout is fixed, so you can't change it to another template. Add your profession groups in the list on the left. The links to them and the search box are made for you." },
   homepage: { fields: homepageFields, note: "This layout is fixed, so you can't change it to another template. Fill in each section." },
   programme: { fields: programmeFields, note: "The Programme layout is fixed, so you can't change it to another template. Fill in each section." },
   "directory-pathways": { fields: pathwaysFields, note: "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left." },

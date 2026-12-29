@@ -26,7 +26,7 @@ const imp = (file) => importPage(containerOf(file), { parse });
 
 // ---- the importer never changes a page --------------------------------------------------------------------------------
 
-const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "homepage", "hub-home", "information", "organisation-hub", "policy", "resources-full", "resources-minimal"];
+const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "homepage", "hub-home", "information", "organisation-hub", "policy", "profession-guidance", "resources-full", "resources-minimal"];
 
 for (const name of SUPPORTED) {
   test(`${name}: opening the test page and exporting it again gives the same page`, () => {
@@ -80,7 +80,7 @@ test("a block the importer can't reproduce exactly is kept as custom code, with 
 test("every block has what the builder needs", () => {
   for (const b of BLOCK_LIST) {
     for (const key of ["id", "label", "description", "group", "placement", "uses", "fields", "defaults", "generateHTML", "match", "parse"]) assert.ok(key in b, `${b.id} lacks ${key}`);
-    assert.ok(["content", "internal", "programme", "pathways", "hub", "home"].includes(b.placement), b.id);
+    assert.ok(["content", "internal", "programme", "pathways", "hub", "home", "role"].includes(b.placement), b.id);
     assert.ok(b.accepts === null || b.accepts === "content" || b.accepts.every((id) => BLOCKS[id]), `${b.id} accepts an unknown block`);
     const ids = b.fields.map((f) => f.id);
     for (const k of Object.keys(b.defaults())) assert.ok(ids.includes(k), `${b.id}: default "${k}" has no field`);
@@ -1147,4 +1147,44 @@ test("footer: it is left out of the Welsh list and the Welsh page shows the Wels
   assert.ok(analyse(page, { parse }).rows.every((r) => r.source !== "About"));
   assert.match(welshPageHtml(page, { parse }), />Amdanom ni<\/a>/);
   setFooters({});
+});
+
+// ---- profession guidance ------------------------------------------------------------------------------------------------
+
+const referenceRoles = () => importPage(parse(fs.readFileSync(new URL("./fixtures/supervision-role.html", import.meta.url), "utf8")).firstElementChild, { parse });
+
+test("profession guidance: the hand-written page imports with its words, links and anchor ids", () => {
+  const r = referenceRoles();
+  assert.ok(r.ok, r.reason);
+  assert.deepEqual(r.lost, []);
+  assert.equal(r.page.footer, true);
+  assert.equal(r.page.children.length, 18);
+  const roles = r.page.children.flatMap((g) => g.children.filter((n) => n.type === "role"));
+  assert.equal(roles.length, 35);
+  assert.deepEqual(roles.filter((n) => !n.values.search).map((n) => n.values.id), ["practitioner-psychologist"]);
+  assert.equal(r.page.children[0].values.linkName, "Allied Health Professionals");
+  assert.ok(roles.some((n) => n.values.id === "dietitian"));
+  assert.ok(r.page.children.some((g) => g.values.id === "nursing-section"));
+});
+
+test("profession guidance: what is written reads back as the same blocks, with no inline script or style", () => {
+  const { page } = referenceRoles();
+  const html = renderPage(page);
+  assert.ok(!/<script|<style| style=/.test(html));
+  assert.equal((html.match(/class="pdf-size"/g) || []).length, 15);
+  const again = importPage(parse(html).firstElementChild, { parse });
+  assert.ok(again.ok && again.same, again.reason);
+  assert.deepEqual(again.raw, []);
+  assert.deepEqual(again.page, page);
+});
+
+test("profession guidance: a new profession gets a panel and is searchable; the group links come from the blocks", () => {
+  let page = newPage("role-guidance");
+  page = updateValues(page, page.children[0].uid, { title: "Dental Professions" });
+  const added = addNode(page, page.children[0].uid, "role", { values: { title: "Art Therapist" } });
+  const html = renderPage(added.page);
+  assert.match(html, /<a href="#dental-professions-section">Dental Professions<\/a>/);
+  assert.match(html, /id="art-therapist".*data-searchable/);
+  assert.ok(canContain(added.page, added.page.children[0].uid, "text"));
+  assert.ok(!canContain(added.page, null, "role"));
 });

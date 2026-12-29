@@ -1,0 +1,152 @@
+/* Profession guidance page: the list of group links, the search box and its suggestions, and the groups. Everything is under
+   .roles, so that an older page carrying its own styles for the same ids is left as it was. */
+/* As wide as the page was before the builder made it (860px of text, 750px on smaller screens, plus 16px each side),
+   with its heading sizes. */
+#page-container .main-grid.main-grid--roles {
+  max-width: 892px;
+
+  @media (max-width: 1200px) {
+    max-width: 782px;
+  }
+
+  > .content-column {
+    grid-column: 1 / -1;
+    max-width: none;
+    width: 100%;
+  }
+
+  #header-h1 {
+    font-size: 1.625rem;
+  }
+
+  h2 {
+    font-size: 1.375rem;
+    margin-bottom: 1.5rem;
+  }
+}
+
+#page-container .roles {
+  .roles__panel {
+    background-color: var(--panel-background);
+    border-radius: 20px;
+    padding: 1rem;
+
+    > h2:first-child {
+      margin-top: 0;
+    }
+  }
+
+  .roles__links {
+    column-count: 3;
+    column-gap: 1em;
+
+    > a {
+      display: block;
+      break-inside: avoid;
+      line-height: 1.5;
+      padding-block: 0.4em;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      column-count: 2;
+    }
+
+    @media (max-width: 480px) {
+      column-count: 1;
+    }
+  }
+
+  .roles__box {
+    border: 1px solid var(--primary-colour);
+    border-radius: 15px;
+    width: 100%;
+    overflow: hidden;
+
+    label {
+      display: flex;
+      align-items: center;
+      border: 2px solid transparent;
+      border-radius: 15px;
+      padding: 6px 12px;
+      margin: 0;
+      cursor: text;
+
+      &:focus-within {
+        border-color: var(--focus-ring-colour);
+      }
+    }
+
+    .fa-magnifying-glass {
+      color: var(--primary-colour);
+      font-size: 1.4em;
+    }
+  }
+
+  .roles__input {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    margin-left: 0.5rem;
+    border: none;
+    outline: none;
+
+    &::placeholder {
+      font-size: 1rem;
+    }
+  }
+
+  .roles__suggestions {
+    margin: 0;
+    padding: 0;
+  }
+
+  .roles__option {
+    list-style: none;
+    margin: 0;
+    padding: 0.6em 1em;
+    border-bottom: 1px solid var(--hover-background);
+    color: #302f2f;
+    cursor: pointer;
+
+    &:hover,
+    &.is-active {
+      background-color: var(--hover-background);
+    }
+
+    &.is-active {
+      outline: 2px solid var(--focus-ring-colour);
+      outline-offset: -2px;
+    }
+
+    &.roles__option--none {
+      cursor: default;
+      color: var(--secondary-text-colour);
+      font-style: italic;
+      background-color: transparent;
+    }
+  }
+
+  /* Each profession is its own accordion: together they read as one list. */
+  .roles__profession {
+    margin-block: 0;
+  }
+
+  .roles__profession:not(.roles__profession + .roles__profession) {
+    margin-top: 1rem;
+  }
+
+  .roles__profession:not(:has(+ .roles__profession)) {
+    margin-bottom: 1.5rem;
+  }
+
+  .roles__group {
+    scroll-margin-top: calc(var(--anchor-section-offset, 145px) + 0.5rem);
+  }
+
+  .pdf-size {
+    color: var(--secondary-text-colour);
+    font-size: 0.95em;
+    font-weight: normal;
+  }
+}

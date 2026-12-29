@@ -138,6 +138,20 @@ These are written by the page's script while the page runs, in English. The Tran
 | `N resources shown` | Resource filter: the count under the search box (the script writes it in English) | |
 | `Show filters / Hide filters` | Filter panel button (a page can set its own words with data-label-show and data-label-hide, which the Translate view does list) | |
 
+## Profession guidance page
+
+| English | Where it appears | Welsh |
+|---|---|---|
+| `Profession Groups` | Heading of the list of links to the groups | |
+| `Specific Profession` | Heading above the search box | |
+| `Search your profession...` | Grey hint inside the search box | |
+| `Profession suggestions` | Name of the list of suggestions, read out by screen readers | |
+| `No matching professions` | Shown when the search finds nothing | |
+| `Suggestions available:` | Read out while searching, before the number of suggestions | |
+| `Use the up and down arrows to browse.` | Read out after the number of suggestions | |
+| `Showing guidance for:` | Read out after a suggestion is picked, before its name | |
+| `selected profession` | Read out in place of a name, if there is none | |
+
 ## Homepage
 
 | English | Where it appears | Welsh |

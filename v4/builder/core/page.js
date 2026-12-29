@@ -34,6 +34,7 @@ function blankPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
   if (preset === "directory-pathways") return newPathways({ theme, baseVersion });
   if (preset === "organisation-hub") return newHub({ theme, baseVersion });
   if (preset === "homepage") return newHomepage({ theme, baseVersion });
+  if (preset === "role-guidance") return newRoleGuidance({ theme, baseVersion });
   const s = SHELLS[preset];
   if (!s) throw new Error(`Unknown page shell "${preset}"`);
   const { nodes, nextUid } = makeNodes(s.needs ? [{ type: s.needs }] : [], BLOCKS, 1);
@@ -80,6 +81,23 @@ function newHomepage({ theme, baseVersion }) {
     subnav: null,
     atAGlance: null,
     home: { intro: "", button1: blankButton("Find your pathway"), button2: blankButton("Sign up"), image: { src: "", alt: "" } },
+    children: nodes,
+    nextUid,
+  };
+}
+
+function newRoleGuidance({ theme, baseVersion }) {
+  const { nodes, nextUid } = makeNodes([{ type: "role-group", children: [{ type: "role" }] }], BLOCKS, 1);
+  return {
+    schema: SCHEMA,
+    baseVersion,
+    theme,
+    shell: { preset: "role-guidance", fixed: true, top: "banner", toc: false, width: "standard", subnav: false, glance: false },
+    meta: { title: "", updated: "[date]" },
+    banner: { src: "", alt: "" },
+    subnav: null,
+    atAGlance: null,
+    guide: { intro: "" },
     children: nodes,
     nextUid,
   };

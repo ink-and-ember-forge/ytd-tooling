@@ -229,6 +229,19 @@ There is no theme code in the JS.
 | `.pathway-filters__*`, `.pathway-filter-field` | `.filters__*` |
 | `.contact-card__details`, `.slim-rows` | `.data-list` (`.slim-rows` was unused) |
 
+## Profession guidance
+
+`97-roles.css` and `68-role-search.js`, all under `.roles` and acting only on `[data-ytd-role-search]`, so a page that carries its own search script is untouched.
+
+| Class or attribute | What it is |
+|---|---|
+| `data-ytd-role-search` | Marks the content the search works on |
+| `.roles__panel`, `.roles__links` | The list of links to the groups, three across (two up to 768px, one up to 480px) |
+| `.roles__search`, `__box`, `__input`, `__suggestions`, `__option` | The search box and its suggestions. Starts `hidden`; the script shows it |
+| `.roles__result` | Where the picked group or profession is shown |
+| `.roles__group`, `.roles__profession` | A group, and one profession's panel. `data-searchable` on its button puts it in the search |
+| `.pdf-size` | A file size after a link |
+
 ## Shared footer
 
 A page opts in with one line, just inside the end of `#page-container`:

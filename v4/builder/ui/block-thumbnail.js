@@ -31,6 +31,7 @@ const DRAW = {
   "icon-tabs": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 66}" y="18" width="60" height="36" rx="6" fill="${PALE}"${i ? "" : ` stroke="${c}" stroke-width="3"`}/><circle cx="${44 + i * 66}" cy="36" r="9" fill="${c}"/>`).join("") + `<rect x="14" y="62" width="192" height="46" rx="6" fill="none" stroke="${c}" stroke-width="2"/>` + lines(26, 76, 150, 3),
   "info-cards": (c) => [0, 1, 2].map((i) => `<rect x="${14 + i * 66}" y="18" width="60" height="90" rx="4" fill="${PALE}"/>${bar(14 + i * 66, 18, 60, 4, c)}<circle cx="${44 + i * 66}" cy="44" r="13" fill="${c}"/>${bar(22 + i * 66, 66, 44, 5, GREY)}${lines(22 + i * 66, 78, 44, 3)}`).join(""),
   compass: (c) => `<circle cx="36" cy="62" r="20" fill="none" stroke="${c}" stroke-width="3"/><path d="M36 48 l5 14 l-5 14 l-5 -14z" fill="${c}"/>` + [["#a3195b", 68, 18], ["#00917f", 130, 18], ["#325083", 68, 66], ["#489cc9", 130, 66]].map(([col, x, y]) => `<rect x="${x}" y="${y}" width="56" height="40" rx="4" fill="#fff" stroke="${col}" stroke-width="2"/>${bar(x + 8, y + 8, 30, 5, GREY)}${lines(x + 8, y + 19, 40, 2)}`).join(""),
+  role: (c) => [0, 1].map((i) => `<path d="M16 ${20 + i * 66} l12 7 l-12 7z" fill="${c}"/>${bar(36, 22 + i * 66, 70, 7, c)}`).join("") + lines(36, 42, 150, 4),
   html: (c) => `<rect x="14" y="14" width="172" height="96" rx="4" fill="#2b2f3a"/>` + `<path d="M34 50 l-10 10 l10 10 M166 50 l10 10 l-10 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` + `<path d="M108 42 l-16 36" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
 };
 

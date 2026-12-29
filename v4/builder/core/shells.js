@@ -34,6 +34,8 @@ export const FIXED = {
   homepage: { label: "Homepage", use: "The front page of the whole site.", blocks: ["home-links", "home-programmes", "home-recent"], optional: ["home-recent"], order: ["home-links", "home-programmes", "home-recent"] },
 };
 
+FIXED["role-guidance"] = { label: "Profession guidance page", use: "Help someone find the guidance for their profession.", adds: "role-group", blocks: ["role-group", "role", "text"] };
+
 export const COMING_SOON = [];
 
 export const isFixed = (page) => !!page.shell.fixed;

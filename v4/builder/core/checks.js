@@ -50,6 +50,10 @@ export function checkPage(page, registry = BLOCKS) {
     if (!h.image.src.trim()) add("page", "The picture at the top has no web address yet.");
     [h.button1, h.button2].forEach((b) => b.label && unfinished(b.url) && add("page", `The button "${b.label}" has no real web address yet.`));
   }
+  if (page.guide) {
+    if (!String(page.guide.intro).replace(/<[^>]*>/g, "").trim()) add("page", "The introduction under the title is empty.");
+    if (!page.children.length) add("page", "There are no profession groups yet. Add one.");
+  }
   if (page.hub) {
     const h = page.hub;
     if (!h.name.trim()) add("page", "The organisation has no name yet.");
@@ -78,7 +82,7 @@ export function checkPage(page, registry = BLOCKS) {
     const name = registry[node.type].label;
     const here = (m) => add(node.uid, `${name}: ${m}`);
     if (!allowedOn(page, node.type)) here("this template does not use this block. Remove it, or change the template.");
-    if ((node.type === "section" || node.type === "accordion-item" || node.type === "action-item") && !String(v.title).trim()) here("it has no heading yet.");
+    if (["section", "accordion-item", "action-item", "role-group", "role"].includes(node.type) && !String(v.title).trim()) here("it has no heading yet.");
     if (node.type === "buttons" || node.type === "action-item") v.items.forEach((b) => unfinished(b.url) && here(`the button "${b.label || "(no text)"}" has no real web address yet.`));
     if (node.type === "resource-cards") {
       v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || "(no title)"}" has no real web address yet.`));
