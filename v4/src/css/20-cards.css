@@ -488,3 +488,27 @@
 #page-container .card-grid:has(> .card--accent.card--tint:not(.card--link, .card--action) > .card__body) > .card > .card__icon--plain img {
   border-radius: 10px;
 }
+
+/* Framework stage pills on a programme card: solid for the primary stage, tinted for each secondary. The words say which is which. */
+#page-container .card__stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+#page-container .card__stages[hidden] {
+  display: none;
+}
+#page-container .card__stage {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--primary-colour);
+  border-radius: 99px;
+  background: var(--primary-colour);
+  color: var(--text-on-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+#page-container .card__stage--also {
+  background: var(--secondary-colour);
+  color: var(--primary-colour);
+}

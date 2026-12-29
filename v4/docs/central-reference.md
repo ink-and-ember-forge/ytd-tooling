@@ -103,7 +103,7 @@ A tile directory page can open with `.media-text--intro` in place of the banner:
 
 ## Pathways directory
 
-`.pathways` holds `section.filters.pathways__filters` (hidden until the script runs) and `.pathways__results`, with `.card-grid.card-grid--pathways` of `.card.card--pathway`. Each card carries `data-staff-group`, `data-organisation` (space-separated values), `data-non-nhs-provider` and `data-closes` (a date, `open` or `later`). The filters are read from and kept in the address (`?staff-group=dental&organisation=swansea-bay-uhb&non-nhs=on`), so a filtered link can be shared. Two cards across with the filters showing, three without. On phones the filters start closed behind a "Filters" button and the intro picture is hidden. The builder writes all of it: see `builder/core/serialize.js`.
+`.pathways` holds `section.filters.pathways__filters` (hidden until the script runs) and `.pathways__results`, with `.card-grid.card-grid--pathways` of `.card.card--pathway`. Each card carries `data-staff-group`, `data-organisation` (space-separated values), `data-non-nhs-provider` and `data-closes` (a date, `open`, `later` or `closed`). The filters are read from and kept in the address (`?staff-group=dental&organisation=swansea-bay-uhb&non-nhs=on`), so a filtered link can be shared. Two cards across with the filters showing, three without. On phones the filters start closed behind a "Filters" button and the intro picture is hidden. The builder writes all of it: see `builder/core/serialize.js`.
 
 ## Organisation hub
 

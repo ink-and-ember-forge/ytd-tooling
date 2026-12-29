@@ -516,7 +516,7 @@ const server = http.createServer((req, res) => {
     await page.frameLocator("dialog.programme-window iframe").getByRole("heading", { name: "Second programme" }).waitFor();
     await page.keyboard.press("Escape");
     assert.equal(await win.isVisible(), false);
-    assert.equal(await page.locator("#edit-programme").evaluate((b) => b === document.activeElement), true);
+    await page.waitForFunction(() => document.activeElement?.id === "edit-programme", null, { timeout: 3000 }); // the close event follows the window
 
     // unfinished programmes stop the code, by name, and the list opens the window
     await page.getByRole("button", { name: "Get code" }).click();
@@ -541,6 +541,26 @@ const server = http.createServer((req, res) => {
       assert.equal(await win.locator(".programme-window-missing").innerText(), "Everything needed is filled in.");
     };
     await fill("First programme");
+
+    // the framework mapping: optional, stages in one run, secondaries take away only
+    const stage = (group, name) => win.getByRole("group", { name: group }).getByRole("button", { name, exact: true });
+    await stage("Primary stage", "Stage 2").click();
+    assert.ok(await stage("Secondary stages (up to two)", "Stage 4").isDisabled());
+    await win.getByRole("button", { name: "Performance and delivery" }).focus();
+    await page.keyboard.press("Enter");
+    for (const c of ["Provide clear purpose, vision and deliverables", "Manage and measure performance"]) await win.getByRole("checkbox", { name: `${c}: Stage 2` }).check();
+    await stage("Secondary stages (up to two)", "Stage 3").click();
+    assert.ok(await stage("Secondary stages (up to two)", "Stage 4").isEnabled());
+    assert.match(await win.locator(".mapping-grid").innerText(), /Performance and delivery\s+2 of 3\s+2 of 3/);
+    await win.getByRole("checkbox", { name: "Manage and measure performance: Stage 3" }).uncheck();
+    assert.ok(await win.getByRole("checkbox", { name: "Provide clear purpose, vision and deliverables: Stage 3" }).isDisabled(), "the last one stays");
+    assert.equal(await win.getByRole("checkbox", { name: "Manage conflict and sensitive conversations: Stage 3" }).count(), 0, "not in the primary stage");
+    await page.frameLocator("dialog.programme-window iframe").getByText("Also Stage 3").waitFor();
+    await win.getByLabel("Duration").fill("7 months"); // typing afterwards does not lose the mapping
+    assert.equal(await stage("Primary stage", "Stage 2").getAttribute("aria-pressed"), "true");
+    page.once("dialog", (d) => d.dismiss());
+    await stage("Primary stage", "Stage 1").click();
+    assert.equal(await stage("Secondary stages (up to two)", "Stage 3").getAttribute("aria-pressed"), "true", "kept when the warning is refused");
     await win.getByRole("button", { name: "Done" }).click();
     await page.locator("#outline button.outline-item", { hasText: "Second programme" }).click();
     await page.getByRole("button", { name: "Edit programme" }).click();
@@ -553,6 +573,7 @@ const server = http.createServer((req, res) => {
     await win.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Get code" }).click();
     const code = await page.locator("dialog.export textarea").first().inputValue();
+    assert.ok(code.includes('data-stage-primary="2"') && code.includes('data-competencies-stage-3="performance-1"') && code.includes("data-framework hidden"));
     assert.ok(code.includes('data-non-nhs-provider="true"') && code.includes('data-closes="open"') && code.includes("allied-health-professional"));
     await page.keyboard.press("Escape");
 
@@ -637,6 +658,17 @@ const server = http.createServer((req, res) => {
     assert.deepEqual(await live.locator(".card--pathway h3").allTextContents(), ["Ignite: Managers Induction", "Inspire", "Ignite: Manager Essentials"], "closed goes last");
     assert.equal(await live.locator("[data-closed]:visible").count(), 1);
     assert.deepEqual(await live.locator("#page-container h1, #page-container h2, #page-container h3").evaluateAll((all) => all.map((h) => h.tagName)), ["H1", "H2", "H3", "H3", "H3", "H2", "H2"]);
+    // closed with no date: it says so and goes to the end, like one whose date has passed
+    const closedNow = await browser.newPage();
+    closedNow.on("pageerror", (e) => errors.push(e.message));
+    await closedNow.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    await closedNow.route(/organisation-hub\.html/, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace('data-closes="open"', 'data-closes="closed"') });
+    });
+    await closedNow.goto(base.replace("builder/index.html", "pages/organisation-hub.html"));
+    assert.equal((await closedNow.locator(".card--pathway h3").allTextContents())[0], "Inspire");
+    await closedNow.close();
     // 1, 2, 3 and 7 cards: centred rows of up to three, every card the same width, one column on a phone
     for (const theme of ["gwella", "ytydysgu"]) {
       for (const count of [1, 2, 3, 7]) {

@@ -5,12 +5,13 @@
 //   <section class="pathways__filters" hidden>   hidden until this runs, so without JavaScript every programme simply shows
 //   <select data-filter-by="staff-group">        matched against each card's data-staff-group (or data-organisation)
 //   <input type="checkbox" data-filter-non-nhs>  programmes with data-non-nhs-provider="true" are hidden unless ticked
-//   data-closes="2027-03-14", "open" or "later"  a date closes after the end of that day, UK time
+//   data-closes="2027-03-14", "open", "later"    a date closes after the end of that day, UK time
+//               or "closed"                      closed now, with no new date yet
 //   ?staff-group=dental&organisation=...&non-nhs=on   the filters are read from the address and kept in it, so a filtered link works
 // Closed programmes say so, and go after the open ones; otherwise the order the page was written in.
 ready(() => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const isClosed = (card) => /^\d{4}-\d{2}-\d{2}$/.test(card.dataset.closes) && today > card.dataset.closes;
+  const isClosed = (card) => card.dataset.closes === "closed" || (/^\d{4}-\d{2}-\d{2}$/.test(card.dataset.closes) && today > card.dataset.closes);
   const cards = [...document.querySelectorAll(".card--pathway")];
   cards.filter(isClosed).forEach((card) => {
     card.querySelector("[data-until]")?.setAttribute("hidden", "");

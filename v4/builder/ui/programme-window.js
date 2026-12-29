@@ -5,6 +5,7 @@ import { missingFromProgramme } from "../core/checks.js";
 import { BLOCKS } from "../blocks/index.js";
 import { renderFields } from "./fields.js";
 import { cardDocument } from "./preview.js";
+import { mappingSection } from "./mapping.js";
 
 const GROUPS = [
   { label: "The programme", ids: ["title", "description", "image", "url"] },
@@ -45,7 +46,9 @@ export function createProgrammeWindow(store, { onClose = () => {} } = {}) {
     if (missing.textContent !== text) missing.textContent = text; // so it is only read out when it changes
     missing.classList.toggle("is-complete", !list.length);
     const grid = frame?.contentDocument?.querySelector(".card-grid");
-    if (grid) grid.innerHTML = BLOCKS.pathway.generateHTML(n.values);
+    if (!grid) return;
+    grid.innerHTML = BLOCKS.pathway.generateHTML(n.values);
+    grid.querySelector("[data-framework]")?.removeAttribute("hidden"); // the editor sees the stages the public page is still hiding
   };
 
   dialog.querySelector('[data-act="done"]').addEventListener("click", () => dialog.close());
@@ -55,10 +58,16 @@ export function createProgrammeWindow(store, { onClose = () => {} } = {}) {
     open(next) {
       uid = next;
       const n = node();
-      form.replaceChildren(renderFields(windowFields(store.page.shell.preset), n.values, (values) => {
-        store.apply((p) => updateValues(p, next, values), { key: `block-${next}`, source: "form" });
+      const fields = windowFields(store.page.shell.preset);
+      const save = (patch) => {
+        store.apply((p) => updateValues(p, next, patch), { key: `block-${next}`, source: "form" });
         paint();
-      }));
+      };
+      form.replaceChildren(
+        // Only the form's own values are saved from it, so it can't undo what the mapping below has set.
+        renderFields(fields, n.values, (values) => save(Object.fromEntries(fields.filter((f) => f.id).map((f) => [f.id, values[f.id]])))),
+        mappingSection(() => node().values, save),
+      );
       frame = Object.assign(document.createElement("iframe"), { title: "How the card looks", tabIndex: -1, srcdoc: cardDocument(store.page) });
       frame.setAttribute("sandbox", "allow-same-origin");
       frame.addEventListener("load", paint);
