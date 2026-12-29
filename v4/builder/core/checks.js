@@ -18,6 +18,7 @@ export function missingFromProgramme(v, { hub = false } = {}) {
   if (!hub && !v.organisations.length) missing.push("an organisation");
   if (v.applications === "date" && !v.closes) missing.push("a closing date (or another choice under Applications)");
   if (v.applications === "later" && !String(v.opensText).trim()) missing.push("a line saying when applications open");
+  if (!hub && !isMapped(v)) missing.push("a framework stage and competencies");
   return missing;
 }
 
@@ -58,11 +59,11 @@ export function checkPage(page, registry = BLOCKS) {
   if (shell?.needs && !hasBlock(page, shell.needs)) add("page", `This template needs at least one ${registry[shell.needs].label} block. Add one.`);
   if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
 
-  // The framework is optional for now, so this is one reminder, not a fault in each programme.
-  const unmapped = [...walk(page.children)].filter(([n]) => n.type === "pathway" && !isMapped(n.values));
+  // On a hub the framework is optional, so this is one reminder. (The directory needs it: see missingFromProgramme.)
+  const unmapped = page.hub ? [...walk(page.children)].filter(([n]) => n.type === "pathway" && !isMapped(n.values)) : [];
   if (unmapped.length) {
     const many = unmapped.length > 1;
-    add(unmapped[0][0].uid, `${unmapped.length} ${many ? "programmes have" : "programme has"} no framework stage and competencies yet. That is fine for now. When the framework is switched on, ${many ? "they" : "it"} ${page.hub ? "will show no stage" : "won't be found by stage or by what to develop"}.`);
+    add(unmapped[0][0].uid, `${unmapped.length} ${many ? "programmes have" : "programme has"} no framework stage and competencies yet. That is fine for now. When the framework is switched on, ${many ? "they" : "it"} will show no stage.`);
   }
 
   for (const [node] of walk(page.children)) {

@@ -270,11 +270,12 @@ dialog.import { width: min(860px, 94vw); }
   .programme-window-form { overflow: visible; }
   .programme-window-card { border-left: 0; border-top: 1px solid var(--line); height: 34rem; }
 }
+.programme-window-actions { display: flex; gap: .5rem; flex: none; }
 .programme-summary h3 { margin-top: 0; }
 .programme-summary { padding: 0 1rem 1rem; }
 .stage-buttons { border: 0; padding: 0; margin: .75rem 0 .25rem; display: flex; flex-wrap: wrap; gap: .35rem; }
 .stage-buttons legend { font-weight: 600; margin-bottom: .35rem; }
-.stage-buttons button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--white); }
+.stage-buttons button[aria-pressed="true"], .stage-buttons button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--white); }
 .stage-buttons button:disabled { opacity: .45; cursor: default; }
 .mapping-grid { width: 100%; border-collapse: collapse; margin-top: .5rem; }
 .mapping-grid th, .mapping-grid td { border-bottom: 1px solid var(--line); padding: .3rem .4rem; text-align: center; }
