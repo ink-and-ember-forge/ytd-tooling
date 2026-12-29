@@ -538,13 +538,6 @@ const server = http.createServer((req, res) => {
       await win.getByLabel("Who can apply").fill("Open to all");
       await win.getByLabel("Applications", { exact: true }).selectOption("open");
       assert.equal(await win.getByLabel("Closing date").isVisible(), false);
-      assert.match(await win.locator(".programme-window-missing").innerText(), /^Still to add: a framework stage and competencies\.$|^Everything needed is filled in\.$/);
-    };
-    const mapIt = async () => {
-      await win.getByRole("button", { name: "Map to the framework" }).click();
-      await win.getByRole("group", { name: "Primary stage" }).getByRole("button", { name: "Stage 1", exact: true }).click();
-      await win.getByRole("button", { name: "Building teams" }).click();
-      await win.getByRole("checkbox", { name: "Build engagement: Stage 1" }).check();
       assert.equal(await win.locator(".programme-window-missing").innerText(), "Everything needed is filled in.");
     };
     await fill("First programme");
@@ -579,13 +572,14 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Edit programme" }).click();
     await fill("Second programme");
     await win.getByLabel("Provider").selectOption("non-nhs");
-    // everything else is filled in, but an unmapped programme still holds the code back
+    // an unmapped programme does not hold the code back (FRAMEWORK_REQUIRED is off for now)
     await win.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Get code" }).click();
-    assert.match(await exporting.innerText(), /"Second programme" still needs a framework stage and competencies/);
-    await exporting.getByRole("button", { name: /"Second programme" still needs/ }).click();
+    assert.ok((await page.locator("dialog.export textarea").first().inputValue()).includes("Second programme"));
+    assert.match(await exporting.innerText(), /no framework stage and competencies yet/);
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Edit programme" }).click();
     await win.waitFor();
-    await mapIt();
     // it fits a small laptop screen: Done and what is missing stay in view, and the form scrolls
     await page.setViewportSize({ width: 1280, height: 640 });
     const doneBox = await win.getByRole("button", { name: "Done" }).boundingBox();

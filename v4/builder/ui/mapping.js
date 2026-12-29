@@ -1,6 +1,6 @@
 // The second page of the programme window: primary stage, secondary stages, then one grid of competencies with a tick column
 // for each chosen stage. It is redrawn after every change, keeping what was open and where the keyboard was.
-import { STAGES, AREAS, stageName, mapping, canToggleSecondary } from "../core/framework.js";
+import { STAGES, AREAS, FRAMEWORK_REQUIRED, stageName, mapping, canToggleSecondary } from "../core/framework.js";
 
 const el = (tag, props = {}, ...kids) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -77,7 +77,7 @@ export function mappingSection(read, write, { hub = false } = {}) {
     const m = mapping(read());
     root.replaceChildren(
       el("h3", { className: "field-heading", textContent: "Framework mapping" }),
-      el("p", { className: "help", textContent: hub ? "You can leave this out on a hub. Without it, the card shows no stage when the framework is switched on." : "Every programme needs a primary stage and at least one competency before you can get the page's code. You can choose Done and come back to it." }),
+      el("p", { className: "help", textContent: hub || !FRAMEWORK_REQUIRED ? "You can leave this for now and choose Done. Until it is filled in, the card shows no stage when the framework is switched on." : "Every programme needs a primary stage and at least one competency before you can get the page's code. You can choose Done and come back to it." }),
       stageButtons("Primary stage", [["", "Not mapped yet"], ...STAGES], (id) => id === m.primary, () => false, choosePrimary),
     );
     if (m.primary) {

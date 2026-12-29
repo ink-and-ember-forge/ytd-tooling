@@ -3,13 +3,13 @@
 import { BLOCKS } from "../blocks/index.js";
 import { walk, allowedOn, hasBlock } from "./page.js";
 import { SHELLS } from "./shells.js";
-import { isMapped } from "./framework.js";
+import { isMapped, FRAMEWORK_REQUIRED } from "./framework.js";
 import { mapWords, MARKER } from "./refs.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
 
 // What one programme still needs, in the editor's words. A hub card has no filters to feed, and need not say who can apply.
-export function missingFromProgramme(v, { hub = false } = {}) {
+export function missingFromProgramme(v, { hub = false, framework = FRAMEWORK_REQUIRED } = {}) {
   const missing = [["title", "a title"], ["description", "a description"], ["image", "a picture"], ["audience", "who it is for"], ["duration", "a duration"], ["delivery", "how it is delivered"], ["eligibility", "who can apply"]]
     .filter(([k]) => !(hub && k === "eligibility") && !String(v[k]).trim())
     .map(([, words]) => words);
@@ -18,16 +18,16 @@ export function missingFromProgramme(v, { hub = false } = {}) {
   if (!hub && !v.organisations.length) missing.push("an organisation");
   if (v.applications === "date" && !v.closes) missing.push("a closing date (or another choice under Applications)");
   if (v.applications === "later" && !String(v.opensText).trim()) missing.push("a line saying when applications open");
-  if (!hub && !isMapped(v)) missing.push("a framework stage and competencies");
+  if (framework && !hub && !isMapped(v)) missing.push("a framework stage and competencies");
   return missing;
 }
 
 // The pathways directory can't be published with a programme unfinished: what stops it, as { where, message } (empty = go ahead).
-export function stopsPublishing(page) {
+export function stopsPublishing(page, options) {
   if (page.shell.preset !== "directory-pathways") return [];
   return page.children
-    .filter((n) => n.type === "pathway" && missingFromProgramme(n.values).length)
-    .map((n) => ({ where: n.uid, message: `${String(n.values.title).trim() ? `"${n.values.title}"` : "A programme with no title"} still needs ${missingFromProgramme(n.values).join(", ")}.` }));
+    .filter((n) => n.type === "pathway" && missingFromProgramme(n.values, options).length)
+    .map((n) => ({ where: n.uid, message: `${String(n.values.title).trim() ? `"${n.values.title}"` : "A programme with no title"} still needs ${missingFromProgramme(n.values, options).join(", ")}.` }));
 }
 
 export function checkPage(page, registry = BLOCKS) {
@@ -59,11 +59,11 @@ export function checkPage(page, registry = BLOCKS) {
   if (shell?.needs && !hasBlock(page, shell.needs)) add("page", `This template needs at least one ${registry[shell.needs].label} block. Add one.`);
   if (page.shell.subnav && page.subnav) page.subnav.items.forEach((i) => unfinished(i.url) && add("page", `The page link "${i.label}" has no real web address yet.`));
 
-  // On a hub the framework is optional, so this is one reminder. (The directory needs it: see missingFromProgramme.)
-  const unmapped = page.hub ? [...walk(page.children)].filter(([n]) => n.type === "pathway" && !isMapped(n.values)) : [];
+  // Where the framework is optional, this is one reminder. (Where it is required, see missingFromProgramme.)
+  const unmapped = page.hub || !FRAMEWORK_REQUIRED ? [...walk(page.children)].filter(([n]) => n.type === "pathway" && !isMapped(n.values)) : [];
   if (unmapped.length) {
     const many = unmapped.length > 1;
-    add(unmapped[0][0].uid, `${unmapped.length} ${many ? "programmes have" : "programme has"} no framework stage and competencies yet. That is fine for now. When the framework is switched on, ${many ? "they" : "it"} will show no stage.`);
+    add(unmapped[0][0].uid, `${unmapped.length} ${many ? "programmes have" : "programme has"} no framework stage and competencies yet. That is fine for now. When the framework is switched on, ${many ? "they" : "it"} ${page.hub ? "will show no stage" : "won't be found by stage or by what to develop"}.`);
   }
 
   for (const [node] of walk(page.children)) {
