@@ -10,7 +10,7 @@ const el = (tag, props = {}, ...kids) => {
 const hidden = (text) => el("span", { className: "visually-hidden", textContent: text });
 
 // `read()` gives the programme's values now; `write(patch)` saves a change to them.
-export function mappingSection(read, write) {
+export function mappingSection(read, write, { hub = false } = {}) {
   const root = el("div", { className: "mapping" });
   const open = new Set(); // the domains opened in the grid
 
@@ -77,7 +77,7 @@ export function mappingSection(read, write) {
     const m = mapping(read());
     root.replaceChildren(
       el("h3", { className: "field-heading", textContent: "Framework mapping" }),
-      el("p", { className: "help", textContent: "You can leave this for now and choose Done. Until it is filled in, the programme has no stage to be filtered by when the framework is switched on." }),
+      el("p", { className: "help", textContent: hub ? "You can leave this out on a hub. Without it, the card shows no stage when the framework is switched on." : "Every programme needs a primary stage and at least one competency before you can get the page's code. You can choose Done and come back to it." }),
       stageButtons("Primary stage", [["", "Not mapped yet"], ...STAGES], (id) => id === m.primary, () => false, choosePrimary),
     );
     if (m.primary) {

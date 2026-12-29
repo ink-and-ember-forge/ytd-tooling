@@ -1,5 +1,5 @@
 // The programme window: everything about one programme, with its card drawn beside it and what is still missing underneath.
-// Two pages: the details, then the framework mapping (optional for now, so Done is on both).
+// Two pages: the details, then the framework mapping (Done is on both, so it can be left for later).
 // Changes are saved as they are typed (Done only closes it; Escape does the same), and Undo covers mistakes.
 import { findNode, updateValues } from "../core/page.js";
 import { missingFromProgramme } from "../core/checks.js";
@@ -84,7 +84,7 @@ export function createProgrammeWindow(store, { onClose = () => {} } = {}) {
         // Only the form's own values are saved from it, so it can't undo what the mapping below has set.
         renderFields(fields, n.values, (values) => save(Object.fromEntries(fields.filter((f) => f.id).map((f) => [f.id, values[f.id]])))),
       );
-      mapping.replaceChildren(mappingSection(() => node().values, save));
+      mapping.replaceChildren(mappingSection(() => node().values, save, { hub: !!store.page.hub }));
       show(false);
       frame = Object.assign(document.createElement("iframe"), { title: "How the card looks", tabIndex: -1, srcdoc: cardDocument(store.page) });
       frame.setAttribute("sandbox", "allow-same-origin");
