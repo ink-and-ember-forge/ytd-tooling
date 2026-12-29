@@ -16,13 +16,24 @@ import { welshPageHtml } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
 import { createImport } from "./import.js";
+import { createProgrammeWindow } from "./programme-window.js";
+import { missingFromProgramme } from "../core/checks.js";
 
 const releases = await (await fetch(new URL("../../releases.json", import.meta.url))).json();
 const store = createStore();
 const $ = (id) => document.getElementById(id);
 
 const library = createLibrary();
-const outline = createOutline($("outline"), store, library);
+// Back from the window: show the side panel afresh and put the keyboard on its button.
+const programmeWindow = createProgrammeWindow(store, {
+  onClose: (uid) => {
+    if (store.selection !== uid || mode !== "edit") return;
+    drawForm();
+    $("edit-programme")?.focus();
+  },
+});
+const editProgramme = (uid) => programmeWindow.open(uid);
+const outline = createOutline($("outline"), store, library, { onEditProgramme: editProgramme });
 let fromPreview = false;
 const selectFromPreview = (uid) => { fromPreview = true; store.select(uid); fromPreview = false; };
 const preview = createPreview($("preview"), store, selectFromPreview, {
@@ -36,14 +47,19 @@ $("popout-back").addEventListener("click", () => preview.bringBack());
 $("popout-focus").addEventListener("click", () => preview.focusWindow());
 document.querySelectorAll("[data-window-width]").forEach((b) => b.addEventListener("click", () => preview.resizeWindow(Number(b.dataset.windowWidth))));
 const pageImport = createImport(store, { onOpened: () => showWorkbench() });
-const exporter = createExport(store, releases, (where) => (where === "translate" ? setMode("translate") : (mode !== "edit" && setMode("edit"), store.select(where))));
+const exporter = createExport(store, releases, (where, { edit } = {}) => {
+  if (where === "translate") return setMode("translate");
+  if (mode !== "edit") setMode("edit");
+  store.select(where);
+  if (edit) editProgramme(where);
+});
 
 let mode = "edit"; // "edit" or "translate"
 // Typing in a box (the form, or a Welsh box) should not redraw the preview on every key: it redraws once, after a pause. Anything else
 // (adding, moving, choosing from a list, ticking a box, undo) still shows straight away.
 let lastKey = -Infinity;
 const isTextBox = (el) => el instanceof Element && (el.matches("textarea, [contenteditable], .ql-editor") || (el.matches("input") && !/^(checkbox|radio|button|range|color|file|submit)$/.test(el.type)));
-for (const type of ["keydown", "input"]) document.addEventListener(type, (e) => { if (isTextBox(e.target) && e.target.closest("#form, #translate")) lastKey = performance.now(); }, true);
+for (const type of ["keydown", "input"]) document.addEventListener(type, (e) => { if (isTextBox(e.target) && e.target.closest("#form, #translate, .programme-window")) lastKey = performance.now(); }, true);
 const typing = () => performance.now() - lastKey < 500;
 
 const welshImport = createWelshImport(store);
@@ -116,11 +132,24 @@ function drawForm() {
   const def = BLOCKS[node.type];
   $("form-title").textContent = def.label;
   $("form-desc").textContent = def.description;
-  form.append(renderFields(def.fields.filter((f) => !f.hideOn?.includes(store.page.shell.preset)), node.values, (values) => store.apply((p) => {
+  if (node.type === "pathway") return form.append(programmeSummary(node));
+  form.append(renderFields(def.fields, node.values, (values) => store.apply((p) => {
     // Moving or removing a reference moves the [1] markers in the text with it, as one change (so Undo puts both back).
     const moved = node.type === "references" ? numberChanges(findNode(p, node.uid).node.values.items, values.items) : null;
     return updateValues(moved ? renumberPage(p, moved) : p, node.uid, values);
   }, { key: `block-${node.uid}`, source: "form" })));
+}
+
+// A programme is edited in its own window; here is its name, what it still needs, and the way in.
+function programmeSummary(node) {
+  const missing = missingFromProgramme(node.values, { hub: !!store.page.hub });
+  const wrap = Object.assign(document.createElement("div"), { className: "programme-summary" });
+  wrap.append(
+    Object.assign(document.createElement("h3"), { textContent: node.values.title || "A programme with no title" }),
+    Object.assign(document.createElement("p"), { textContent: missing.length ? `Still to add: ${missing.join(", ")}.` : "Everything needed is filled in." }),
+    Object.assign(document.createElement("button"), { type: "button", id: "edit-programme", className: "btn-primary", textContent: "Edit programme", onclick: () => editProgramme(node.uid) }),
+  );
+  return wrap;
 }
 
 function paintTheme() {

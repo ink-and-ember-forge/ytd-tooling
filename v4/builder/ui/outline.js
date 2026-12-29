@@ -6,13 +6,14 @@ import { resolveDrop, outdent, indent } from "../core/drag.js";
 import { summarise } from "./summary.js";
 import { toast } from "./toast.js";
 
-export function createOutline(root, store, library) {
+export function createOutline(root, store, library, { onEditProgramme = () => {} } = {}) {
   const select = (uid) => store.select(uid);
 
   const add = (parentUid, type) => {
     let uid;
     store.apply((p) => { const r = addNode(p, parentUid, type, { values: parentUid === null ? undefined : BLOCKS[findNode(p, parentUid).node.type].addValues?.() }); uid = r.uid; return r.page; }, { source: "outline" });
     store.select(uid);
+    if (type === "pathway") onEditProgramme(uid);
   };
 
   const askAdd = (parentUid) => {
@@ -94,6 +95,7 @@ export function createOutline(root, store, library) {
         b.addEventListener("click", fn);
         tools.append(b);
       };
+      if (node.type === "pathway") tool("Edit", () => onEditProgramme(node.uid));
       const parent = findNode(store.page, node.uid).parent;
       const parentUid = parent ? parent.uid : null;
       if (!locked) tool("Move up", () => store.apply((p) => moveNode(p, node.uid, parentUid, index - 1), { source: "outline" }), index === 0);

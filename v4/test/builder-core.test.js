@@ -933,3 +933,17 @@ test("organisation hub: the page reads back from its own code, with and without 
     assert.deepEqual([r.page.shell.preset, r.page.hub.name, r.page.children[0].children.length], ["organisation-hub", "CTMUHB", count]);
   }
 });
+
+test("pathways: an unfinished programme stops publishing and is named; a hub only warns", async () => {
+  const { stopsPublishing, missingFromProgramme } = await import("../builder/core/checks.js");
+  const example = imp("directory-pathways.html").page; // its links are placeholders, which count as unfinished
+  const page = { ...example, children: example.children.map((n) => ({ ...n, values: { ...n.values, url: "https://example.org/p" } })) };
+  assert.deepEqual(stopsPublishing(page), []);
+  const [first] = page.children;
+  const broken = { ...page, children: [{ ...first, values: { ...first.values, description: "", closes: "" } }] };
+  const [stop] = stopsPublishing(broken);
+  assert.equal(stop.where, first.uid);
+  assert.match(stop.message, /"3D Programme" still needs a description, a closing date/);
+  assert.deepEqual(stopsPublishing(newPage("organisation-hub")), []);
+  assert.ok(missingFromProgramme({ ...BLOCKS.pathway.defaults() }, { hub: true }).every((m) => !/staff group|organisation|who can apply/.test(m)));
+});

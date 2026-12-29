@@ -1,10 +1,32 @@
-// "Before you publish": things a page still needs. Never blocks anything; the builder lists them. Written for editors, so plain words.
+// "Before you publish": things a page still needs. The builder lists them. Only an unfinished programme on the pathways directory stops the
+// code being taken (stopsPublishing). Written for editors, so plain words.
 import { BLOCKS } from "../blocks/index.js";
 import { walk, allowedOn, hasBlock } from "./page.js";
 import { SHELLS } from "./shells.js";
 import { mapWords, MARKER } from "./refs.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
+
+// What one programme still needs, in the editor's words. A hub card has no filters to feed, and need not say who can apply.
+export function missingFromProgramme(v, { hub = false } = {}) {
+  const missing = [["title", "a title"], ["description", "a description"], ["image", "a picture"], ["audience", "who it is for"], ["duration", "a duration"], ["delivery", "how it is delivered"], ["eligibility", "who can apply"]]
+    .filter(([k]) => !(hub && k === "eligibility") && !String(v[k]).trim())
+    .map(([, words]) => words);
+  if (unfinished(v.url)) missing.push("a real web address");
+  if (!hub && !v.staffGroups.length) missing.push("a staff group");
+  if (!hub && !v.organisations.length) missing.push("an organisation");
+  if (v.applications === "date" && !v.closes) missing.push("a closing date (or another choice under Applications)");
+  if (v.applications === "later" && !String(v.opensText).trim()) missing.push("a line saying when applications open");
+  return missing;
+}
+
+// The pathways directory can't be published with a programme unfinished: what stops it, as { where, message } (empty = go ahead).
+export function stopsPublishing(page) {
+  if (page.shell.preset !== "directory-pathways") return [];
+  return page.children
+    .filter((n) => n.type === "pathway" && missingFromProgramme(n.values).length)
+    .map((n) => ({ where: n.uid, message: `${String(n.values.title).trim() ? `"${n.values.title}"` : "A programme with no title"} still needs ${missingFromProgramme(n.values).join(", ")}.` }));
+}
 
 export function checkPage(page, registry = BLOCKS) {
   const out = [];
@@ -59,12 +81,7 @@ export function checkPage(page, registry = BLOCKS) {
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
     if (node.type === "pathway") {
       const which = String(v.title).trim() ? `"${v.title}"` : "a programme with no title";
-      const missing = [["title", "a title"], ["description", "a description"], ["image", "a picture"], ["audience", "who it is for"], ["duration", "a duration"], ["delivery", "how it is delivered"], ["eligibility", "who can apply"]].filter(([k]) => !(page.hub && k === "eligibility") && !String(v[k]).trim()).map(([, w]) => w);
-      if (unfinished(v.url)) missing.push("a real web address");
-      if (!page.hub && !v.staffGroups.length) missing.push("a staff group");
-      if (!page.hub && !v.organisations.length) missing.push("an organisation");
-      if (v.applications === "date" && !v.closes) missing.push("a closing date (or another choice under Applications)");
-      if (v.applications === "later" && !String(v.opensText).trim()) missing.push("a line saying when applications open");
+      const missing = missingFromProgramme(v, { hub: !!page.hub });
       if (missing.length) here(`${which} still needs ${missing.join(", ")}.`);
     }
     if (node.type === "nav-tiles") {

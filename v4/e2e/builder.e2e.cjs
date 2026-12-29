@@ -508,12 +508,49 @@ const server = http.createServer((req, res) => {
     await page.locator("#new-page").click();
     await page.locator("button.template-card", { hasText: "Directory page: pathways" }).click();
     await page.getByLabel("Page title").fill("Find your pathway");
+    const win = page.locator("dialog.programme-window");
     await page.getByRole("button", { name: "+ Add a programme" }).click();
-    await page.getByLabel("Title").fill("Second programme");
-    await page.getByLabel("Provider").selectOption("non-nhs");
-    await page.getByRole("group", { name: "Staff groups" }).getByRole("button", { name: "Select all" }).click();
-    await page.getByLabel("Applications", { exact: true }).selectOption("open");
-    assert.equal(await page.getByLabel("Closing date").isVisible(), false);
+    await win.waitFor();
+    assert.match(await win.locator(".programme-window-missing").innerText(), /Still to add: a description, a picture/);
+    await win.getByLabel("Title").fill("Second programme");
+    await page.frameLocator("dialog.programme-window iframe").getByRole("heading", { name: "Second programme" }).waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await win.isVisible(), false);
+    assert.equal(await page.locator("#edit-programme").evaluate((b) => b === document.activeElement), true);
+
+    // unfinished programmes stop the code, by name, and the list opens the window
+    await page.getByRole("button", { name: "Get code" }).click();
+    const exporting = page.locator("dialog.export");
+    assert.match(await exporting.innerText(), /can't get the code yet/);
+    assert.equal(await exporting.locator("textarea").isVisible(), false);
+    assert.equal(await exporting.getByRole("button", { name: "Copy the code" }).isVisible(), false);
+    await exporting.getByRole("button", { name: /"New programme" still needs/ }).click();
+    await win.waitFor();
+    const fill = async (title) => {
+      await win.getByLabel("Title").fill(title);
+      await win.getByLabel("Description").fill("What the programme is.");
+      await win.getByLabel("Picture web address").fill("picture.jpg");
+      await win.getByLabel("Web address of the programme's page").fill("https://example.org/p");
+      await win.getByLabel("Who it is for").fill("All staff");
+      for (const group of ["Staff groups", "Organisations"]) await win.getByRole("group", { name: group }).getByRole("button", { name: "Select all" }).click();
+      await win.getByLabel("Duration").fill("6 months");
+      await win.getByLabel("Delivery").selectOption("Hybrid");
+      await win.getByLabel("Who can apply").fill("Open to all");
+      await win.getByLabel("Applications", { exact: true }).selectOption("open");
+      assert.equal(await win.getByLabel("Closing date").isVisible(), false);
+      assert.equal(await win.locator(".programme-window-missing").innerText(), "Everything needed is filled in.");
+    };
+    await fill("First programme");
+    await win.getByRole("button", { name: "Done" }).click();
+    await page.locator("#outline button.outline-item", { hasText: "Second programme" }).click();
+    await page.getByRole("button", { name: "Edit programme" }).click();
+    await fill("Second programme");
+    await win.getByLabel("Provider").selectOption("non-nhs");
+    // it fits a small laptop screen: Done and what is missing stay in view, and the form scrolls
+    await page.setViewportSize({ width: 1280, height: 640 });
+    const doneBox = await win.getByRole("button", { name: "Done" }).boundingBox();
+    assert.ok(doneBox.y + doneBox.height <= 640);
+    await win.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Get code" }).click();
     const code = await page.locator("dialog.export textarea").first().inputValue();
     assert.ok(code.includes('data-non-nhs-provider="true"') && code.includes('data-closes="open"') && code.includes("allied-health-professional"));
@@ -580,10 +617,13 @@ const server = http.createServer((req, res) => {
     await page.getByRole("button", { name: "Remove", exact: true }).click();
     await page.getByRole("button", { name: "+ Add the All opportunities section" }).click();
     await page.locator("#outline button.outline-item", { hasText: "New programme" }).click();
-    assert.equal(await page.getByRole("group", { name: "Staff groups" }).count(), 0, "a hub has no staff group fields");
-    assert.equal(await page.getByLabel("Provider").count(), 0);
-    await page.getByLabel("Applications", { exact: true }).selectOption("later");
-    await page.getByLabel("When they open").fill("Nominations start Spring 2027");
+    await page.getByRole("button", { name: "Edit programme" }).click();
+    const win = page.locator("dialog.programme-window");
+    assert.equal(await win.getByRole("group", { name: "Staff groups" }).count(), 0, "a hub has no staff group fields");
+    assert.equal(await win.getByLabel("Provider").count(), 0);
+    await win.getByLabel("Applications", { exact: true }).selectOption("later");
+    await win.getByLabel("When they open").fill("Nominations start Spring 2027");
+    await win.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Get code" }).click();
     const code = await page.locator("dialog.export textarea").first().inputValue();
     assert.ok(code.includes("About CTMUHB") && code.includes("Nominations start Spring 2027") && code.indexOf('id="opportunities"') < code.indexOf('id="contact"'));
@@ -628,7 +668,8 @@ const server = http.createServer((req, res) => {
     for (const [name, id] of [["Programmes", "programmes"], ["Contact", "contact"], ["Opportunities", "opportunities"]]) {
       await live.locator(".subnav--sticky").getByRole("link", { name, exact: true }).focus();
       await live.keyboard.press("Enter");
-      await live.waitForTimeout(700);
+      // scrolling is smooth: wait until the page has stopped moving
+      await live.waitForFunction(() => new Promise((done) => { const y = window.scrollY; setTimeout(() => done(window.scrollY === y), 250); }), null, { timeout: 5000 });
       const gap = await live.evaluate((id) => document.querySelector(`#${id} h2`).getBoundingClientRect().top - document.querySelector(".subnav--sticky").getBoundingClientRect().bottom, id);
       assert.ok(gap >= -1, `${name}: the heading is ${gap}px under the bar`);
     }
