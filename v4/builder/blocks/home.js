@@ -1,10 +1,10 @@
 // The Homepage's own blocks. The page is a fixed layout (see core/shells.js): the hero is page settings (core/settings.js), and
-// below it two link bands, the programmes band, the recent item, the journey links and the link bar.
+// below it two link bands, the programmes band and the recent item. The journey links and link bar under them are the shared footer.
 //
 // Headings can highlight words: the editor types *asterisks* round them, and the page holds <strong>. In the Translate view that is a
 // pair of tags the Welsh can put round whichever words need it.
 import { esc, newTabAttrs, NEW_TAB_TAIL } from "./util.js";
-import { has, kidsOf, textOf } from "../core/dom.js";
+import { has, textOf } from "../core/dom.js";
 import { isDate, dateText, APPLICATIONS } from "../core/pathways.js";
 
 export const highlight = (text) => esc(text).replace(/\*([^*]+)\*/g, "<strong>$1</strong>");
@@ -39,12 +39,7 @@ export function readAnchor(a) {
   return { label: copy ? textOf(copy) : "", url: a?.getAttribute("href") ?? "", newTab: a?.getAttribute("target") === "_blank" };
 }
 
-const linkFields = [
-  { type: "text", id: "label", label: "Words on the link" },
-  { type: "text", id: "url", label: "Web address" },
-  { type: "checkbox", id: "newTab", label: "Open in a new tab" },
-];
-export const blankLink = (label = "") => ({ label, url: "#placeholder", newTab: false });
+export const blankButton = (label = "") => ({ label, url: "#placeholder", newTab: false });
 
 const base = { page: "homepage", group: "Homepage", placement: "home", accepts: null, uses: [] };
 const headingField = { type: "text", id: "title", label: "Heading", help: "Put *asterisks* round the words to highlight." };
@@ -205,59 +200,7 @@ export const homeRecent = {
   },
 };
 
-// ---- journey links -------------------------------------------------------------------------------------------------
-
-export const GROUPS = [1, 2, 3, 4];
-const linkList = (id, label) => ({ type: "list", id, label, itemLabel: "Link", addLabel: "+ Add a link", blank: blankLink, item: linkFields });
-const startGroups = ["Understand your *skills*", "Learn about *management and leadership*", "Progress your *career*", "Build your *workforce*"];
-
-export const homeJourney = {
-  ...base,
-  id: "home-journey",
-  label: "Journey links",
-  description: "Four groups of links.",
-  uses: ["home"],
-  fields: [
-    headingField,
-    ...GROUPS.flatMap((n) => [
-      { type: "heading", label: `Group ${n}` },
-      { type: "text", id: `heading${n}`, label: `Group ${n} heading`, help: "Put *asterisks* round the words to highlight." },
-      linkList(`links${n}`, `Group ${n} links`),
-    ]),
-  ],
-  defaults: () => Object.fromEntries([["title", "Continue your leadership journey"], ...GROUPS.flatMap((n) => [[`heading${n}`, startGroups[n - 1]], [`links${n}`, [blankLink("A link")]]])]),
-  generateHTML: (v) => {
-    const group = (n) => `<div class="home-journey__group"><h3>${highlight(v[`heading${n}`])}</h3><ul>${v[`links${n}`].map((l) => `<li>${anchor(l.url, esc(l.label), l.newTab)}</li>`).join("")}</ul></div>`;
-    return `<section class="home-journey"><div class="home-inner"><h2>${highlight(v.title)}</h2><div class="home-journey__grid">${GROUPS.map(group).join("")}</div></div></section>`;
-  },
-  match: (el) => has(el, "home-journey"),
-  parse: (el) => {
-    const groups = [...el.querySelectorAll(".home-journey__group")];
-    return {
-      values: Object.fromEntries([["title", typed(el.querySelector("h2"))], ...GROUPS.flatMap((n) => [
-        [`heading${n}`, typed(groups[n - 1]?.querySelector("h3"))],
-        [`links${n}`, [...(groups[n - 1]?.querySelectorAll("li a") ?? [])].map(readAnchor)],
-      ])]),
-    };
-  },
-};
-
-// ---- link bar ------------------------------------------------------------------------------------------------------
-
-export const homeBar = {
-  ...base,
-  id: "home-bar",
-  label: "Link bar",
-  description: "A short row of links across the bottom.",
-  uses: ["home"],
-  fields: [linkList("links", "Links")],
-  defaults: () => ({ links: ["About", "News", "Terms and privacy", "Contact"].map(blankLink) }),
-  generateHTML: (v) => `<nav class="home-bar" aria-label="More about this site"><ul>${v.links.map((l) => `<li>${anchor(l.url, esc(l.label), l.newTab)}</li>`).join("")}</ul></nav>`,
-  match: (el) => has(el, "home-bar"),
-  parse: (el) => ({ values: { links: kidsOf(el.querySelector("ul")).map((li) => readAnchor(li.querySelector("a"))) } }),
-};
-
-export const HOME_BLOCKS = [homeLinks, homeProgrammes, homeRecent, homeJourney, homeBar];
+export const HOME_BLOCKS = [homeLinks, homeProgrammes, homeRecent];
 
 // What a new homepage holds, in order.
 export const HOME_STARTER = [
@@ -265,6 +208,4 @@ export const HOME_STARTER = [
   { type: "home-links", values: { title: "Explore *development opportunities*" } },
   { type: "home-programmes" },
   { type: "home-recent" },
-  { type: "home-journey" },
-  { type: "home-bar" },
 ];

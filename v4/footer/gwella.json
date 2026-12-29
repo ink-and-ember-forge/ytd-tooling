@@ -1,0 +1,139 @@
+{
+  "title": "Continue your leadership journey",
+  "titleCy": "",
+  "groups": [
+    {
+      "heading": "Understand your *skills*",
+      "headingCy": "",
+      "links": [
+        {
+          "label": "Management and Leadership Framework Self-Assessment",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Compassionate Leadership Self-Assessment",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        }
+      ]
+    },
+    {
+      "heading": "Learn about *management and leadership*",
+      "headingCy": "",
+      "links": [
+        {
+          "label": "Management and Leadership Framework",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Compassionate Leadership",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        }
+      ]
+    },
+    {
+      "heading": "Progress your *career*",
+      "headingCy": "",
+      "links": [
+        {
+          "label": "Management and Leadership Programmes",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Employer-specific Opportunities",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Events",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Institute of Health and Social Care Leadership",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        }
+      ]
+    },
+    {
+      "heading": "Build your *workforce*",
+      "headingCy": "",
+      "links": [
+        {
+          "label": "Improving Retention Together",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Supervisors",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        },
+        {
+          "label": "Ward Managers",
+          "labelCy": "",
+          "url": "#placeholder",
+          "urlCy": "",
+          "newTab": false
+        }
+      ]
+    }
+  ],
+  "barLabel": "More about this site",
+  "barLabelCy": "",
+  "bar": [
+    {
+      "label": "About",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    },
+    {
+      "label": "News",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    },
+    {
+      "label": "Terms and privacy",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    },
+    {
+      "label": "Contact",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    }
+  ]
+}

@@ -9,7 +9,7 @@
 import { BLOCKS } from "../blocks/index.js";
 import { SHELLS, FIXED } from "./shells.js";
 import { PROGRAMME_STARTER } from "../blocks/programme.js";
-import { HOME_STARTER, blankLink } from "../blocks/home.js";
+import { HOME_STARTER, blankButton } from "../blocks/home.js";
 
 export const SCHEMA = 1;
 
@@ -26,7 +26,10 @@ function makeNodes(specs, registry, start) {
   return { nodes, nextUid };
 }
 
-export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
+// Every new page takes the shared footer.
+export const newPage = (preset, options) => ({ ...blankPage(preset, options), footer: true });
+
+function blankPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
   if (preset === "programme") return newProgramme({ theme, baseVersion });
   if (preset === "directory-pathways") return newPathways({ theme, baseVersion });
   if (preset === "organisation-hub") return newHub({ theme, baseVersion });
@@ -76,7 +79,7 @@ function newHomepage({ theme, baseVersion }) {
     banner: null,
     subnav: null,
     atAGlance: null,
-    home: { intro: "", button1: blankLink("Find your pathway"), button2: blankLink("Sign up"), image: { src: "", alt: "" } },
+    home: { intro: "", button1: blankButton("Find your pathway"), button2: blankButton("Sign up"), image: { src: "", alt: "" } },
     children: nodes,
     nextUid,
   };

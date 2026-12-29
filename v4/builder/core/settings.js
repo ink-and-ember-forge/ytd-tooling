@@ -25,6 +25,7 @@ export function settingsToValues(page) {
     glanceHeading: (page.atAGlance ?? blankGlance()).heading,
     glanceItems: [...(page.atAGlance ?? blankGlance()).items],
     baseVersion: page.baseVersion,
+    footer: !!page.footer,
     ...(page.hub && {
       hName: page.hub.name,
       hLogo: { ...page.hub.logo },
@@ -52,6 +53,7 @@ export function applySettings(page, v) {
   const common = {
     ...page,
     baseVersion: v.baseVersion,
+    footer: !!v.footer,
     meta: { ...page.meta, title: v.title, updated: v.updated },
   };
   // A fixed layout (Programme) has its own settings and none of the layout options.

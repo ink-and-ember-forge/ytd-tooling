@@ -5,7 +5,7 @@ import { walk, allowedOn, hasBlock } from "./page.js";
 import { SHELLS } from "./shells.js";
 import { isMapped, FRAMEWORK_REQUIRED } from "./framework.js";
 import { mapWords, MARKER } from "./refs.js";
-import { GROUPS, MAX_PROGRAMMES, neverShown } from "../blocks/home.js";
+import { MAX_PROGRAMMES, neverShown } from "../blocks/home.js";
 
 const unfinished = (url) => !url || url.trim() === "" || /^#placeholder$/.test(url.trim()) || url.trim() === "#";
 
@@ -154,8 +154,6 @@ function checkHomeBlock(v, type, here) {
     if (!v.itemTitle.trim()) here("it has no title yet.");
     link(v.url, "its link");
   }
-  const links = type === "home-bar" ? v.links : type === "home-journey" ? GROUPS.flatMap((n) => v[`links${n}`]) : [];
-  links.forEach((l) => link(l.url, `the link "${l.label || "(no words)"}"`));
 }
 
 function checkReferences(page, add, registry) {

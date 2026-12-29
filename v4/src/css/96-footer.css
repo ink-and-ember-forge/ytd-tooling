@@ -1,0 +1,79 @@
+/* The shared footer: journey links on a grey band, then the link bar on the theme colour. Written by 67-footer.js and the builder. */
+#page-container .site-footer__journey {
+  padding: 3rem 1rem;
+  background: var(--band-background);
+}
+#page-container .site-footer__inner {
+  max-width: 1140px;
+  margin-inline: auto;
+}
+#page-container .site-footer h2 {
+  margin-block: 0 1.5rem;
+  font-size: 2rem;
+  text-align: center;
+}
+#page-container .site-footer h3 {
+  margin-block: 0 1rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+#page-container .site-footer strong {
+  color: var(--primary-colour);
+}
+#page-container .site-footer__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.2rem;
+}
+#page-container .site-footer__group {
+  min-width: 0;
+}
+#page-container .site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#page-container .site-footer__group li {
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--band-divider);
+}
+#page-container .site-footer__bar {
+  --focus-ring-colour: var(--text-on-primary);
+  padding: 1rem 2rem;
+  background: var(--primary-colour);
+}
+#page-container .site-footer__bar ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 10rem;
+}
+#page-container .site-footer__bar a {
+  color: var(--text-on-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+#page-container .site-footer__bar a:hover,
+#page-container .site-footer__bar a:focus-visible {
+  text-decoration: underline;
+}
+@media (max-width: 768px) {
+  #page-container .site-footer__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The space the page leaves for the back to top button is inside the link bar, so its colour runs to the bottom. */
+  #page-container:has(.site-footer__bar) {
+    padding-bottom: 0;
+  }
+  #page-container .site-footer__bar {
+    padding-bottom: 5rem;
+  }
+}
+@media (max-width: 576px) {
+  #page-container .site-footer__bar ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 0.75rem 2rem;
+  }
+}

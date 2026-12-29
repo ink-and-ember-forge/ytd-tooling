@@ -1,0 +1,37 @@
+{
+  "title": "",
+  "titleCy": "",
+  "groups": [],
+  "barLabel": "More about this site",
+  "barLabelCy": "",
+  "bar": [
+    {
+      "label": "About",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    },
+    {
+      "label": "News",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    },
+    {
+      "label": "Terms and privacy",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    },
+    {
+      "label": "Contact",
+      "labelCy": "",
+      "url": "#placeholder",
+      "urlCy": "",
+      "newTab": false
+    }
+  ]
+}

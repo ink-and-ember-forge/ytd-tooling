@@ -77,7 +77,7 @@ ${lib(VENDOR.fontAwesomeCss, "css")}
 </head><body>
 <div class="public-site-header preview-chrome">The platform's own header (not part of your page)</div>
 ${lib(VENDOR.bootstrapJs, "js")}
-${bodyHtml ?? renderPage(page, BLOCKS, { mark: true })}
+${(bodyHtml ?? renderPage(page, BLOCKS, { mark: true })).replace(' data-ytd-footer=""', "") /* the preview shows the copy in the code, so its script has nothing to fetch */}
 <script src="${dist("ytd-template.js")}"></script>
 <script>window.__ytdScroll=${Number(scroll) || 0};window.__ytdSelected=${JSON.stringify(selected)};${GLUE}</script>
 </body></html>`;

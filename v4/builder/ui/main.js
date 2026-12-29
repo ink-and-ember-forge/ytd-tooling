@@ -18,8 +18,19 @@ import { toast } from "./toast.js";
 import { createImport } from "./import.js";
 import { createProgrammeWindow } from "./programme-window.js";
 import { missingFromProgramme } from "../core/checks.js";
+import { createFooterEditor } from "./footer.js";
+import { setFooters } from "../core/footer.js";
 
 const releases = await (await fetch(new URL("../../releases.json", import.meta.url))).json();
+// The published footers, so that the preview and the code from "Get code" carry the current one.
+const footers = {};
+const footerPublished = (name, data) => { footers[name] = data; setFooters(footers); };
+await Promise.all(["gwella", "ytydysgu"].map(async (name) => {
+  try {
+    const response = await fetch(new URL(`../../footer/${name}.json`, import.meta.url), { cache: "no-cache" });
+    if (response.ok) footerPublished(name, await response.json());
+  } catch { /* the pages fetch it themselves; only the copy inside the code is missing */ }
+}));
 const store = createStore();
 const $ = (id) => document.getElementById(id);
 
@@ -202,6 +213,8 @@ document.querySelectorAll("[data-theme-choice]").forEach((b) =>
 $("undo").addEventListener("click", () => store.undo());
 $("redo").addEventListener("click", () => store.redo());
 $("get-code").addEventListener("click", () => exporter.open());
+const footerEditor = createFooterEditor({ onPublished: footerPublished });
+$("edit-footer").addEventListener("click", () => footerEditor.open(theme()));
 document.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || !store.page) return;
   if (e.target.closest("input, textarea, select, [contenteditable]")) return; // those have their own undo

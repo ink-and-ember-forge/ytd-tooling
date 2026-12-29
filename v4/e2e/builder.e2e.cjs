@@ -26,6 +26,7 @@ const server = http.createServer((req, res) => {
   await step("picker shows templates with a thumbnail and a sentence each", async () => {
     await page.goto(base);
     const cards = page.locator(".template-card");
+    await cards.first().waitFor();
     assert.ok((await cards.count()) >= 8);
     assert.ok((await page.locator(".template-card svg").count()) >= 8);
     assert.equal(await page.locator("button.template-card:disabled").count(), 0, "every template is built");
@@ -37,6 +38,7 @@ const server = http.createServer((req, res) => {
   });
   await step("typing waits for a pause before the preview redraws (once), and does not lose focus", async () => {
     const title = page.getByLabel("Page title");
+    await page.waitForTimeout(800); // let the first drawing of the preview finish loading, so it is not counted
     const mark = () => page.evaluate(() => { window.__draws = 0; if (!window.__drawCounter) { window.__drawCounter = true; document.querySelector(".preview-frame").addEventListener("load", () => window.__draws++); } });
     await mark();
     await title.click();
@@ -92,7 +94,7 @@ const server = http.createServer((req, res) => {
   });
   await step("the page survives a reload", async () => {
     await page.reload();
-    assert.ok(await page.locator(".outline-item", { hasText: "New section" }).count());
+    await page.locator(".outline-item", { hasText: "New section" }).first().waitFor();
   });
   await step("get code shows checks and clean code", async () => {
     await page.getByRole("button", { name: "Get code" }).click();
@@ -804,7 +806,7 @@ const server = http.createServer((req, res) => {
     await page.locator("#outline button.outline-item", { hasText: "Recent section" }).click();
     await page.getByRole("button", { name: "Remove", exact: true }).click();
     await page.getByRole("button", { name: "+ Add the Recent section" }).click();
-    assert.deepEqual(await page.locator("#outline .outline-root .outline-kind").allTextContents(), ["Link band", "Link band", "Open programmes", "Recent section", "Journey links", "Link bar"]);
+    assert.deepEqual(await page.locator("#outline .outline-root .outline-kind").allTextContents(), ["Link band", "Link band", "Open programmes", "Recent section"]);
     await page.locator("#outline button.outline-item", { hasText: "Open programmes" }).click();
     const add = page.getByRole("button", { name: "+ Add a programme" });
     for (let i = 0; i < 3; i++) await add.click();
@@ -843,6 +845,48 @@ const server = http.createServer((req, res) => {
     await live.keyboard.press("Tab");
     await live.keyboard.press("Shift+Tab");
     assert.equal(await live.locator(".home-card").first().evaluate((c) => getComputedStyle(c).outlineStyle), "solid");
+    await live.close();
+  });
+  await step("the shared footer: edit it, copy the file, and pages show what is in the file, in Welsh under /cy/", async () => {
+    await page.locator('[data-theme-choice="gwella"]').click();
+    await page.getByRole("button", { name: "Footer", exact: true }).click();
+    const dialog = page.locator("dialog.footer-editor");
+    await dialog.getByLabel("Words", { exact: true }).first().fill("A new link");
+    await dialog.getByLabel("Web address", { exact: true }).first().fill("/new-link");
+    assert.match(await page.frameLocator(".footer-look").locator("body").innerText(), /A new link/);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await page.getByRole("button", { name: "Footer", exact: true }).click();
+    await dialog.locator(".footer-note", { hasText: "not published yet" }).waitFor(); // changes are kept
+    await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    await dialog.getByRole("button", { name: "Copy the footer file" }).click();
+    assert.equal(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).groups[0].links[0].url, "/new-link");
+    await dialog.getByRole("button", { name: "Drop my changes" }).click();
+    await dialog.getByRole("button", { name: "Close" }).click();
+
+    const live = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    live.on("pageerror", (e) => errors.push(e.message));
+    await live.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    const file = JSON.parse(fs.readFileSync(path.join(root, "v4/footer/gwella.json"), "utf8"));
+    file.bar[0] = { ...file.bar[0], label: "Changed on GitHub", labelCy: "Wedi newid" };
+    await live.route(/footer\/gwella\.json/, (r) => r.fulfill({ json: file }));
+    await live.goto(base.replace("builder/index.html", "pages/homepage.html"));
+    await live.getByRole("link", { name: "Changed on GitHub" }).waitFor();
+    for (const width of [1280, 390]) {
+      await live.setViewportSize({ width, height: 800 });
+      assert.equal(await live.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `no sideways scroll at ${width}`);
+    }
+    // a live page under /cy/ takes the Welsh
+    const html = fs.readFileSync(path.join(root, "v4/pages/homepage.html"), "utf8");
+    await live.route(/\/cy\/v4\/pages\/homepage\.html/, (r) => r.fulfill({ body: html, contentType: "text/html" }));
+    await live.route(/\/cy\/v4\/(dist|assets|footer)\//, (r) => r.continue({ url: r.request().url().replace("/cy/", "/") }));
+    await live.route(/\/cy\/v4\/footer\/gwella\.json/, (r) => r.fulfill({ json: file }));
+    await live.goto(base.replace("v4/builder/index.html", "cy/v4/pages/homepage.html"));
+    await live.getByRole("link", { name: "Wedi newid" }).waitFor();
+    // if the file can't be read, the copy in the page stays
+    await live.route(/footer\/gwella\.json/, (r) => r.abort());
+    await live.goto(base.replace("builder/index.html", "pages/homepage.html"));
+    await live.waitForTimeout(500);
+    assert.equal(await live.getByRole("link", { name: "About", exact: true }).count(), 1);
     await live.close();
   });
   assert.deepEqual(errors, []);

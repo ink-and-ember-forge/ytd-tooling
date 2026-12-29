@@ -5,6 +5,7 @@ import { createIds } from "./ids.js";
 import { esc, newTabAttrs, NEW_TAB_TAIL } from "../blocks/util.js";
 import { VENDOR, REPO } from "./vendor.js";
 import { linkReferences } from "./refs.js";
+import { footerSlot, footerFor } from "./footer.js";
 import { STAFF_GROUPS, ORGANISATIONS } from "./pathways.js";
 import { anchor } from "../blocks/home.js";
 
@@ -184,7 +185,14 @@ function renderPathways(page, registry, mark) {
 
 // Just the page: <div id="page-container"> ... </div>.
 export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
-  return linkReferences(writePage(page, registry, mark), referenceCount(page.children));
+  const html = linkReferences(writePage(page, registry, mark), referenceCount(page.children));
+  return page.footer ? withFooter(html, footerFor(page.theme)) : html;
+}
+
+// The shared footer goes at the bottom of the page, just before the back to top button.
+function withFooter(html, data) {
+  const at = html.lastIndexOf(BACK_TO_TOP);
+  return `${html.slice(0, at)}${footerSlot(data)}\n${html.slice(at)}`;
 }
 
 // How many references the page's first References block holds: [n] is a marker only up to this number.

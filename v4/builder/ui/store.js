@@ -2,6 +2,13 @@
 // (not the version 3 builder's), and can save to and load from a file.
 import { SCHEMA, findNode } from "../core/page.js";
 
+// The Homepage once had its own journey links and link bar. The shared footer replaces them.
+const OLD_FOOTER_BLOCKS = ["home-journey", "home-bar"];
+export function upgrade(page) {
+  if (!page.children.some((n) => OLD_FOOTER_BLOCKS.includes(n.type))) return page;
+  return { ...page, footer: true, children: page.children.filter((n) => !OLD_FOOTER_BLOCKS.includes(n.type)) };
+}
+
 export const STORAGE_KEY = "ytd-v4-builder:project";
 const MAX_UNDO = 100;
 const MERGE_MS = 1000; // typing in one field is one undo step, not one per letter
@@ -34,6 +41,7 @@ export function createStore(storage = globalThis.localStorage) {
 
     // Start from a page (a new one, a loaded file, or what was saved last time). Clears the undo history.
     open(next, sel = "page") {
+      next = upgrade(next);
       // Programmes saved before there were three kinds of Applications had a tick box for "open all year".
       next = { ...next, children: next.children.map((n) => (n.type === "pathway" && !n.values.applications ? { ...n, values: { ...n.values, applications: n.values.openAllYear ? "open" : "date" } } : n)) };
       page = next; selection = sel; past = []; future = []; lastKey = null;
