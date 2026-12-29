@@ -1,4 +1,5 @@
 // Page model in, HTML out. Pure: no DOM, so it runs the same in the browser and in Node.
+import { STAGES, AREAS } from "./framework.js";
 import { BLOCKS } from "../blocks/index.js";
 import { createIds } from "./ids.js";
 import { esc, newTabAttrs, NEW_TAB_TAIL } from "../blocks/util.js";
@@ -124,7 +125,12 @@ function renderHub(page, registry, mark) {
 
 // The filters are fixed. They start hidden: the page's script shows them, so without it nothing is offered that would not work.
 const filterSelect = (id, label, name, list) => `<div class="filters__field"><label for="${id}">${label}</label><select id="${id}" data-filter-by="${name}"><option value="">Any</option>${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>`;
-const pathwayFilters = `<section class="filters pathways__filters" aria-label="Filters" hidden><div class="filters__header"><h2>Filters</h2><button type="button" class="btn btn--ghost btn--sm" data-panel-toggle aria-expanded="true" aria-controls="pathway-filters-panel" data-label-show="Show filters" data-label-hide="Hide filters">Hide filters</button></div><button type="button" class="btn btn--outline pathways__open" data-filters-open aria-expanded="false" aria-controls="pathway-filters-panel"><span>Filters <span data-filters-count></span></span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="filters__panel" id="pathway-filters-panel">${filterSelect("filter-staff-group", "Your staff group", "staff-group", STAFF_GROUPS)}${filterSelect("filter-organisation", "Your organisation", "organisation", ORGANISATIONS)}<label class="filters__checkbox"><input type="checkbox" data-filter-non-nhs /> Include offers from non-NHS providers</label><button type="button" class="btn btn--sm btn--outline" data-clear-filters>Clear filters</button><button type="button" class="btn btn--block pathways__done" data-filters-done>Show programmes (<span data-results-count></span>)</button></div></section>`;
+// The framework parts of the directory, all written hidden: the page's script shows them when the address has ?framework=on.
+const stageChoice = (id, label) => `<button type="button" class="btn btn--sm btn--outline" data-stage="${id}" aria-pressed="${!id}">${label}</button>`;
+const stageBar = () => `<div class="pathways__stages" data-framework hidden><div class="pathways__stage-buttons" role="group" aria-label="Framework stage">${[["", "Any stage"], ...STAGES].map(([id, label]) => stageChoice(id, label)).join("")}</div><p><a href="https://heiw.nhs.wales/nhs-leadership-and-management-framework/" target="_blank" rel="noopener noreferrer">About the Leadership and Management Framework<span class="visually-hidden"> (opens in a new tab)</span></a></p></div>`;
+const developChoice = (id, text) => `<label class="filters__checkbox"><input type="checkbox" data-develop="${id}" /> ${text}</label>`;
+const developFilter = () => `<fieldset class="pathways__develop" data-framework hidden><legend>What do you want to develop?</legend><button type="button" class="btn btn--sm btn--outline pathways__develop-open" data-develop-open aria-expanded="false" aria-controls="pathway-develop">Choose what to develop (<span data-develop-count>0</span> chosen)</button><div class="pathways__develop-list" id="pathway-develop">${AREAS.map((a) => `<p class="pathways__area">${a.name}</p>${a.domains.map((d) => `<div class="pathways__domain">${developChoice(d.id, d.name)}<details><summary>Competencies<span class="visually-hidden">: ${d.name}</span></summary>${d.competencies.map(([id, text]) => developChoice(id, text)).join("")}</details></div>`).join("")}`).join("")}</div></fieldset>`;
+const pathwayFilters = () => `<section class="filters pathways__filters" aria-label="Filters" hidden><div class="filters__header"><h2>Filters</h2><button type="button" class="btn btn--ghost btn--sm" data-panel-toggle aria-expanded="true" aria-controls="pathway-filters-panel" data-label-show="Show filters" data-label-hide="Hide filters">Hide filters</button></div><button type="button" class="btn btn--outline pathways__open" data-filters-open aria-expanded="false" aria-controls="pathway-filters-panel"><span>Filters <span data-filters-count></span></span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="filters__panel" id="pathway-filters-panel">${filterSelect("filter-staff-group", "Your staff group", "staff-group", STAFF_GROUPS)}${filterSelect("filter-organisation", "Your organisation", "organisation", ORGANISATIONS)}<label class="filters__checkbox"><input type="checkbox" data-filter-non-nhs /> Include offers from non-NHS providers</label>${developFilter()}<button type="button" class="btn btn--sm btn--outline" data-clear-filters>Clear filters</button><button type="button" class="btn btn--block pathways__done" data-filters-done>Show programmes (<span data-results-count></span>)</button></div></section>`;
 
 // The pathways directory: title and intro beside a picture, filters in a side column, then the programme cards.
 function renderPathways(page, registry, mark) {
@@ -136,15 +142,19 @@ function renderPathways(page, registry, mark) {
     '<div class="main-grid main-grid--wide standard-container no-toc">',
     '<div class="content-column">',
     '<div class="content-body">',
+    stageBar(),
     '<div class="pathways">',
-    pathwayFilters,
+    pathwayFilters(),
     '<div class="pathways__results">',
     '<p class="pathways__still" hidden><strong>Still filtering by:</strong> <span></span> <button type="button" class="pathways__clear" data-clear-filters>Clear</button></p>',
     `<p class="pathways__status"><span>Programmes shown:</span> <span data-results-count>${page.children.length}</span></p>`,
-    "<h2>Complete structured learning</h2>",
+    '<h2 data-group="all">Complete structured learning</h2>',
+    ...STAGES.map(([id, label]) => `<h2 data-group="best" data-stage="${id}" hidden>Best fit for ${label}</h2>`),
     '<div class="card-grid card-grid--pathways">',
     cards,
     "</div>",
+    '<h2 data-group="also" hidden>Also suitable</h2>',
+    '<div class="card-grid card-grid--pathways card-grid--also" hidden></div>',
     '<p class="pathways__none" hidden>No programmes match your choices. Try removing one.</p>',
     "</div></div>",
     `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(page.meta.updated)}</span>.</p>`,

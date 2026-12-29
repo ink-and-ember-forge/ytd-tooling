@@ -78,6 +78,57 @@ How to read it:
 | `What happens after I enrol?`        |                                              | Beth sy'n digwydd ar ôl i mi gofrestru?  |
 | `Apply now`                          | Text of the application button               | Gwneud cais nawr                         |
 
+## Leadership and Management Framework names
+
+Stages, areas, domains and competencies (the English wording is still provisional).
+
+| English | What it is | Welsh |
+| --- | --- | --- |
+| `Fundamentals` | A stage of the framework | |
+| `Stage 1` | A stage of the framework | |
+| `Stage 2` | A stage of the framework | |
+| `Stage 3` | A stage of the framework | |
+| `Stage 4` | A stage of the framework | |
+| `Personal impact` | An area of the framework | |
+| `Personal productivity and wellbeing` | A domain of the framework | |
+| `Prioritise for personal productivity` | A competency of the framework | |
+| `Develop personal safety and wellbeing strategies` | A competency of the framework | |
+| `Commit to continuing professional development` | A competency of the framework | |
+| `Communicating well` | A domain of the framework | |
+| `Communicate with clarity and purpose` | A competency of the framework | |
+| `Encourage open dialogue and feedback` | A competency of the framework | |
+| `Influence, negotiate and manage upwards` | A competency of the framework | |
+| `Responsibility and integrity` | A domain of the framework | |
+| `Take accountability for my actions` | A competency of the framework | |
+| `Be visible, transparent and present` | A competency of the framework | |
+| `Manage with civility and compassion` | A competency of the framework | |
+| `Managing people and resources` | An area of the framework | |
+| `Building teams` | A domain of the framework | |
+| `Build engagement` | A competency of the framework | |
+| `Make sure people feel safe in the workplace` | A competency of the framework | |
+| `Manage challenges` | A competency of the framework | |
+| `Performance and delivery` | A domain of the framework | |
+| `Provide clear purpose, vision and deliverables` | A competency of the framework | |
+| `Manage and measure performance` | A competency of the framework | |
+| `Manage conflict and sensitive conversations` | A competency of the framework | |
+| `Efficiency and effectiveness` | A domain of the framework | |
+| `Allocate and optimise the use of resources` | A competency of the framework | |
+| `Maximise outputs and get best value for public money` | A competency of the framework | |
+| `Use data, evidence and critical thinking` | A competency of the framework | |
+| `Delivering across health and care` | An area of the framework | |
+| `Improving quality` | A domain of the framework | |
+| `Respond to safety concerns, needs and preferences` | A competency of the framework | |
+| `Personalise care` | A competency of the framework | |
+| `Implement policies and ensure good governance` | A competency of the framework | |
+| `Innovation and improvement` | A domain of the framework | |
+| `Drive continuous improvement and innovation` | A competency of the framework | |
+| `Transform through technology and innovation` | A competency of the framework | |
+| `Support others through change` | A competency of the framework | |
+| `Working collaboratively` | A domain of the framework | |
+| `Build relationships` | A competency of the framework | |
+| `Lead a collaborative team` | A competency of the framework | |
+| `Share good practice` | A competency of the framework | |
+
 ## Words the central script writes (not on the page)
 
 These are written by the page's script while the page runs, in English. The Translate view cannot reach them yet: the script needs a change (a new 4.x release) to read Welsh wording from the page. Please also give Welsh for these, so the change can be made.

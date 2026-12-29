@@ -2,6 +2,8 @@
 // agreed Welsh wording, used on every page. `en` is the English exactly as the page writes it, as the Translate view lists it.
 // `cy` is the approved Welsh from the Welsh translation team. An entry with no `cy` yet is treated like any other sentence: the
 // translator fills it in on the page. docs/welsh-terms.md is the list to send to the translation team.
+import { STAGES, AREAS } from "../core/framework.js";
+
 const t = (group, en, where, cy = "") => ({ group, en, where, cy });
 
 export const TERMS = [
@@ -52,6 +54,16 @@ export const TERMS = [
   t("Programme pages: section headings", "What happens after I enrol?", "", "Beth sy'n digwydd ar ôl i mi gofrestru?"),
   t("Programme pages: section headings", "Apply now", "Text of the application button", "Gwneud cais nawr"),
 ];
+
+// The framework's stage, area, domain and competency names. They need official Welsh from the translation team.
+for (const [, name] of STAGES) TERMS.push(t("Leadership and Management Framework", name, "A stage of the framework"));
+for (const area of AREAS) {
+  TERMS.push(t("Leadership and Management Framework", area.name, "An area of the framework"));
+  for (const domain of area.domains) {
+    TERMS.push(t("Leadership and Management Framework", domain.name, "A domain of the framework"));
+    for (const [, text] of domain.competencies) TERMS.push(t("Leadership and Management Framework", text, "A competency of the framework"));
+  }
+}
 
 // Words the central script writes while a page runs (not in the page's HTML). They cannot be translated from the Translate view yet.
 export const SCRIPT_WORDS = [

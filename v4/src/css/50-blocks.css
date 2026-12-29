@@ -432,6 +432,96 @@
   }
 }
 
+/* The framework, shown only when the address asks for it (?framework=on). */
+#page-container [data-framework][hidden],
+#page-container .pathways__results h2[hidden],
+#page-container .card-grid--also[hidden] {
+  display: none;
+}
+/* With competencies to open, one card can be much taller than its neighbour: each card's facts then stay under its description,
+   and only "Find out more" lines up along the bottom. */
+#page-container .card-grid:has(.card__framework:not([hidden])) .card--pathway .card__facts {
+  margin-top: 0;
+}
+#page-container .pathways__stages {
+  margin-bottom: 1rem;
+}
+#page-container .pathways__stage-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+#page-container .pathways__stage-buttons [aria-pressed="true"] {
+  background: var(--primary-colour);
+  color: var(--text-on-primary);
+}
+#page-container .pathways__develop {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+#page-container .pathways__develop legend {
+  font-size: 1rem;
+  font-weight: 600;
+}
+#page-container .pathways__develop-list[hidden] {
+  display: none;
+}
+#page-container .pathways__area {
+  font-weight: 700;
+  margin: 0.75rem 0 0.25rem;
+}
+#page-container .pathways__domain .filters__checkbox {
+  margin-bottom: 0.25rem;
+}
+#page-container .pathways__domain details {
+  margin: 0 0 0.5rem 1.6rem;
+  font-size: 0.9rem;
+}
+#page-container .btn.pathways__develop-open {
+  display: none;
+}
+#page-container .card__framework {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+#page-container .card__covers {
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+}
+#page-container .card__domains {
+  margin: 0 0 0.5rem;
+  padding-left: 1.1rem;
+}
+#page-container .card__domains li.is-matched {
+  font-weight: 700;
+}
+#page-container .card__domains li[hidden],
+#page-container .card__competencies [hidden],
+#page-container .card__coverage[hidden],
+#page-container .card__more[hidden] {
+  display: none;
+}
+#page-container .card__competencies summary {
+  color: var(--primary-colour);
+  text-decoration: underline;
+  cursor: pointer;
+}
+#page-container .card__competencies p {
+  margin: 0.5rem 0 0.25rem;
+}
+#page-container .card__competencies ul {
+  padding-left: 1.1rem;
+  margin: 0;
+}
+@media (max-width: 768px) {
+  #page-container .btn.pathways__develop-open {
+    display: block;
+    width: 100%;
+  }
+}
+
 /* Organisation hub: the programmes on a tinted band across the page, up to three cards in a row, centred. A lone card keeps
    the same width. One column on phones. */
 #page-container .hub-programmes {
