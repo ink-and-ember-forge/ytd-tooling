@@ -26,7 +26,7 @@ const imp = (file) => importPage(containerOf(file), { parse });
 
 // ---- the importer never changes a page --------------------------------------------------------------------------------
 
-const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "hub-home", "information", "policy", "resources-full", "resources-minimal"];
+const SUPPORTED = ["about", "directory-pathways", "directory-tiles", "directory-tiles-intro", "hub-home", "information", "organisation-hub", "policy", "resources-full", "resources-minimal"];
 
 for (const name of SUPPORTED) {
   test(`${name}: opening the test page and exporting it again gives the same page`, () => {
@@ -80,7 +80,7 @@ test("a block the importer can't reproduce exactly is kept as custom code, with 
 test("every block has what the builder needs", () => {
   for (const b of BLOCK_LIST) {
     for (const key of ["id", "label", "description", "group", "placement", "uses", "fields", "defaults", "generateHTML", "match", "parse"]) assert.ok(key in b, `${b.id} lacks ${key}`);
-    assert.ok(["content", "internal", "programme", "pathways"].includes(b.placement), b.id);
+    assert.ok(["content", "internal", "programme", "pathways", "hub"].includes(b.placement), b.id);
     assert.ok(b.accepts === null || b.accepts === "content" || b.accepts.every((id) => BLOCKS[id]), `${b.id} accepts an unknown block`);
     const ids = b.fields.map((f) => f.id);
     for (const k of Object.keys(b.defaults())) assert.ok(ids.includes(k), `${b.id}: default "${k}" has no field`);
@@ -857,9 +857,9 @@ test("pathways: the page imports as programmes with no custom code, and every fi
   assert.equal(r.page.shell.preset, "directory-pathways");
   assert.deepEqual(r.blocks, { pathway: 5 });
   const v = r.page.children[0].values;
-  assert.deepEqual([v.title, v.duration, v.delivery, v.closes, v.openAllYear, v.provider], ["3D Programme", "9 months", "Hybrid", "2027-05-04", false, "nhs"]);
+  assert.deepEqual([v.title, v.duration, v.delivery, v.closes, v.applications, v.provider], ["3D Programme", "9 months", "Hybrid", "2027-05-04", "date", "nhs"]);
   assert.ok(v.staffGroups.includes("doctors") && v.organisations.length === 15);
-  assert.equal(r.page.children[1].values.openAllYear, true);
+  assert.equal(r.page.children[1].values.applications, "open");
   assert.equal(r.page.children[3].values.provider, "non-nhs");
   const html = renderPage(r.page);
   assert.match(html, /<strong>Applications close 4 May 2027<\/strong>/);
@@ -881,4 +881,55 @@ test("pathways: a fixed layout where only programmes are added, moved, copied an
   page = removeNode(page, page.children[0].uid);
   assert.equal(page.children.length, 1);
   assert.match(checkPage(page).map((c) => c.message).join("\n"), /"New programme" still needs a description, a picture, .*a staff group, an organisation, a closing date/);
+});
+
+test("pathways: applications can open later, and an empty fact is not written", () => {
+  const def = BLOCKS.pathway;
+  const html = def.generateHTML({ ...def.defaults(), applications: "later", opensText: "Nominations start Spring 2027" });
+  assert.match(html, /data-closes="later"/);
+  assert.match(html, /fa-hourglass-start" aria-hidden="true"><\/i> <strong>Nominations start Spring 2027/);
+  assert.equal(html.match(/<li/g).length, 1);
+  const { values } = def.parse(parse(`<div>${html}</div>`).querySelector(".card"));
+  assert.deepEqual([values.applications, values.opensText, values.audience], ["later", "Nominations start Spring 2027", ""]);
+});
+
+test("organisation hub: fixed sections, programmes in the band, and only the opportunities section can go and come back", async () => {
+  const { canAdd, isLocked, isOptional, duplicateNode, addNode } = await import("../builder/core/page.js");
+  const { checkPage } = await import("../builder/core/checks.js");
+  let page = newPage("organisation-hub");
+  assert.deepEqual(page.children.map((n) => n.type), ["hub-programmes", "hub-opportunities", "hub-contact"]);
+  const [programmes, opportunities, contact] = page.children;
+  assert.ok(page.children.every((n) => isLocked(page, n, null)));
+  assert.ok(isOptional(page, "hub-opportunities") && !isOptional(page, "hub-contact"));
+  assert.ok(canAdd(page, programmes.uid, "pathway") && !canAdd(page, programmes.uid, "text"));
+  assert.ok(canAdd(page, contact.uid, "text") && !canAdd(page, contact.uid, "video"));
+  assert.ok(!canAdd(page, null, "hub-opportunities") && !canAdd(page, null, "pathway"));
+  page = duplicateNode(page, programmes.children[0].uid).page;
+  assert.equal(page.children[0].children.length, 2);
+  page = removeNode(page, opportunities.uid);
+  assert.ok(!renderPage(page).includes('href="#opportunities"'));
+  assert.ok(canAdd(page, null, "hub-opportunities"));
+  page = addNode(page, null, "hub-opportunities", { index: 1 }).page;
+  const messages = checkPage(page).map((c) => c.message).join("\n");
+  assert.match(messages, /logo is missing/);
+  assert.match(messages, /still needs a description/);
+  assert.match(messages, /has no real web address/);
+  assert.ok(!/staff group|organisation,|who can apply/.test(messages));
+});
+
+test("organisation hub: the page reads back from its own code, with and without the opportunities section", () => {
+  for (const count of [0, 1, 7]) {
+    let page = newPage("organisation-hub", { theme: "ytydysgu" });
+    const [programmes, opportunities] = page.children;
+    page = { ...page, meta: { title: "CTMUHB's Leadership Hub", updated: "[date]" }, hub: { name: "CTMUHB", logo: { src: "logo.svg", alt: "CTMUHB logo" }, intro: "<p>One.</p><p>Two.</p>", about: "https://example.org/about", image: { src: "photo.jpg", alt: "Two colleagues" } } };
+    page.children = [{ ...programmes, children: Array.from({ length: count }, (_, i) => ({ ...programmes.children[0], uid: 100 + i, values: { ...programmes.children[0].values, title: `Programme ${i}`, applications: "later", opensText: "Spring 2027" } })) }, ...page.children.slice(count === 1 ? 2 : 1)];
+    const html = renderPage(page);
+    const r = importPage(parse(html).querySelector("#page-container"), { parse });
+    assert.equal(r.ok, true, r.reason);
+    assert.deepEqual(r.raw, []);
+    assert.deepEqual(r.lost, []);
+    assert.equal(r.same, true);
+    assert.equal(renderPage(r.page), html);
+    assert.deepEqual([r.page.shell.preset, r.page.hub.name, r.page.children[0].children.length], ["organisation-hub", "CTMUHB", count]);
+  }
 });

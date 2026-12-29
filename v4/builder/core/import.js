@@ -6,7 +6,7 @@
 // and exporting it again gives the same page, and anything the library can't yet describe is visible as Custom code, not lost.
 import { BLOCKS, BLOCK_LIST } from "../blocks/index.js";
 import { TEXT_TAGS } from "../blocks/text.js";
-import { SHELLS } from "./shells.js";
+import { SHELLS, FIXED } from "./shells.js";
 import { SCHEMA } from "./page.js";
 import { unlinkReferences } from "./refs.js";
 import { canonicalTidy, canonicalSelfTidy, kidsOf, has, textOf } from "./dom.js";
@@ -27,7 +27,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
 
   let layout = "free";
   const ctx = { tocLabels: undefined };
-  const defsFor = () => BLOCK_LIST.filter((d) => d.match && (layout === "free" ? !d.page || d.anyPage : d.page === layout));
+  const defsFor = () => BLOCK_LIST.filter((d) => d.match && (layout === "free" ? !d.page || d.anyPage : d.page === layout || FIXED[layout].blocks?.includes(d.id)));
 
   const build = (el, def) => {
     const parsed = def.parse(el, ctx);
@@ -139,6 +139,7 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   const subnavEl = find((e) => e.tagName === "NAV" && has(e, "subnav"));
   const gridEl = find((e) => has(e, "main-grid"));
   const backEl = find((e) => has(e, "back-to-top"));
+  if (find((e) => has(e, "hub-programmes"))) return importHub();
   if (find((e) => e.tagName === "SECTION" && has(e, "hero"))) return importProgramme();
   const introEl = find((e) => has(e, "media-text--intro"));
   const pathwaysEl = container.querySelector(".pathways");
@@ -167,6 +168,56 @@ export function importPage(original, { parse, registry = BLOCKS, choices = {} } 
   // ---- the content -----------------------------------------------------------------------------------------------
   ctx.tocLabels = tocLabels;
   if (pathwaysEl) layout = "directory-pathways";
+
+  function importHub() {
+    layout = "organisation-hub";
+    const hero = find((e) => e.tagName === "SECTION" && has(e, "hero"));
+    const navEl = find((e) => e.tagName === "NAV" && has(e, "subnav"));
+    const band = find((e) => has(e, "hub-programmes"));
+    const mainEl = find((e) => has(e, "standard-container--narrow"));
+    if (!hero || !mainEl) return fail("It is missing the top or the lower part of an organisation hub.");
+    const known = new Set([crumbEl, hero, navEl, band, mainEl, backEl].filter(Boolean));
+    const stray = top.find((e) => !known.has(e));
+    if (stray) return fail(`It has something the organisation hub doesn't expect: <${stray.tagName.toLowerCase()}${stray.className ? ` class="${stray.className}"` : ""}>.`);
+
+    const pic = (img) => ({ src: img?.getAttribute("src") ?? "", alt: img?.getAttribute("alt") ?? "" });
+    const heroBody = hero.querySelector(".media-text__body > div");
+    const h1 = heroBody?.querySelector("h1");
+    const logo = heroBody?.querySelector("img.hero__logo");
+    const aboutEl = heroBody?.querySelector("p.hero__about");
+    const link = aboutEl?.querySelector("a");
+    if (!h1 || !link) return fail("The top of the page is missing its title or the link to the organisation's website.");
+    const name = [...link.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join("").trim().replace(/^About\s*/, "");
+    const stamp = kidsOf(mainEl).find((e) => e.tagName === "P" && has(e, "timestamp"));
+    const page = {
+      schema: SCHEMA,
+      baseVersion: container.getAttribute("data-base-version") ?? "4",
+      theme: container.getAttribute("data-theme") ?? "gwella",
+      shell: { preset: "organisation-hub", fixed: true, top: "none", toc: false, width: "wide", subnav: false, glance: false },
+      meta: { title: textOf(h1), updated: textOf(stamp?.querySelector(".timestamp__date")) },
+      banner: null,
+      subnav: null,
+      atAGlance: null,
+      hub: {
+        name,
+        logo: pic(logo),
+        intro: kidsOf(heroBody).filter((e) => e !== h1 && e !== logo && e !== aboutEl).map((e) => e.outerHTML).join(""),
+        about: link.getAttribute("href") ?? "",
+        image: pic(hero.querySelector(".media-text__media img")),
+      },
+      children: nodes([band, ...kidsOf(mainEl).filter((e) => e !== stamp)]),
+      nextUid: 1,
+    };
+    // The top is not a block, so it can't be kept as Custom code.
+    if (canonicalSelfTidy(parse(renderPage(page, registry)).querySelector("section.hero")) !== canonicalSelfTidy(hero))
+      return fail("The top of the page is written differently from the template, so it would be changed.");
+    let uid = 1;
+    const number = (list) => list.forEach((n) => { n.uid = uid++; stats.blocks[n.type] = (stats.blocks[n.type] ?? 0) + 1; number(n.children); });
+    number(page.children);
+    page.nextUid = uid;
+    const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
+    return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
+  }
 
   function importProgramme() {
     layout = "programme";

@@ -116,7 +116,7 @@ function drawForm() {
   const def = BLOCKS[node.type];
   $("form-title").textContent = def.label;
   $("form-desc").textContent = def.description;
-  form.append(renderFields(def.fields, node.values, (values) => store.apply((p) => {
+  form.append(renderFields(def.fields.filter((f) => !f.hideOn?.includes(store.page.shell.preset)), node.values, (values) => store.apply((p) => {
     // Moving or removing a reference moves the [1] markers in the text with it, as one change (so Undo puts both back).
     const moved = node.type === "references" ? numberChanges(findNode(p, node.uid).node.values.items, values.items) : null;
     return updateValues(moved ? renumberPage(p, moved) : p, node.uid, values);

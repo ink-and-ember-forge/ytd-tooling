@@ -21,6 +21,26 @@ export function programmeFields(releases) {
   ];
 }
 
+export function hubFields(releases) {
+  const all = settingsFields(releases);
+  return [
+    ...all.slice(0, all.findIndex((f) => f.label === "The top of the page")),
+    { type: "heading", label: "The top of the page" },
+    { type: "text", id: "hName", label: "Organisation name", help: "The short name, for example CTMUHB. The link to its website reads About and then this name." },
+    { type: "picture", id: "hLogo", label: "Organisation logo", help: "Shown above the title." },
+    { type: "rich-text", id: "hIntro", label: "Introduction", paragraphs: true, help: "One or two short paragraphs, under the page title." },
+    { type: "text", id: "hAbout", label: "Web address of the organisation's website", help: "It opens in a new tab." },
+    { type: "picture", id: "hImage", label: "Photo beside the title" },
+    ...all.slice(all.findIndex((f) => f.label === "Publishing")),
+  ];
+}
+
+const FIXED_FORMS = {
+  programme: { fields: programmeFields, note: "The Programme layout is fixed, so you can't change it to another template. Fill in each section." },
+  "directory-pathways": { fields: pathwaysFields, note: "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left." },
+  "organisation-hub": { fields: hubFields, note: "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left." },
+};
+
 export function pathwaysFields(releases) {
   const all = settingsFields(releases, "directory-tiles");
   const pick = (id) => ({ ...all.find((f) => f.id === id), showIf: undefined });
@@ -89,9 +109,9 @@ export function buildSettings(store, releases) {
   const fixed = store.page.shell.fixed;
   if (fixed) {
     select.replaceWith(Object.assign(document.createElement("p"), { id: "template-select", textContent: FIXED[store.page.shell.preset].label }));
-    note.textContent = store.page.shell.preset === "programme" ? "The Programme layout is fixed, so you can't change it to another template. Fill in each section." : "This layout is fixed, so you can't change it to another template. Add your programmes in the list on the left.";
+    note.textContent = FIXED_FORMS[store.page.shell.preset].note;
   }
-  const form = renderFields(fixed ? (store.page.shell.preset === "programme" ? programmeFields : pathwaysFields)(releases) : settingsFields(releases, store.page.shell.preset), settingsToValues(store.page), (values) =>
+  const form = renderFields(fixed ? FIXED_FORMS[store.page.shell.preset].fields(releases) : settingsFields(releases, store.page.shell.preset), settingsToValues(store.page), (values) =>
     store.apply((p) => applySettings(p, values), { key: "settings", source: "form" }),
   );
   wrap.append(intro, form);

@@ -28,6 +28,7 @@ function makeNodes(specs, registry, start) {
 export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
   if (preset === "programme") return newProgramme({ theme, baseVersion });
   if (preset === "directory-pathways") return newPathways({ theme, baseVersion });
+  if (preset === "organisation-hub") return newHub({ theme, baseVersion });
   const s = SHELLS[preset];
   if (!s) throw new Error(`Unknown page shell "${preset}"`);
   const { nodes, nextUid } = makeNodes(s.needs ? [{ type: s.needs }] : [], BLOCKS, 1);
@@ -40,6 +41,23 @@ export function newPage(preset, { theme = "gwella", baseVersion = "4" } = {}) {
     banner: s.top === "banner" ? { src: "", alt: "" } : null,
     subnav: s.subnav ? { label: "", items: [] } : null,
     atAGlance: s.atAGlance ? { heading: "At a glance", items: [] } : null,
+    children: nodes,
+    nextUid,
+  };
+}
+
+function newHub({ theme, baseVersion }) {
+  const { nodes, nextUid } = makeNodes([{ type: "hub-programmes", children: [{ type: "pathway" }] }, { type: "hub-opportunities" }, { type: "hub-contact" }], BLOCKS, 1);
+  return {
+    schema: SCHEMA,
+    baseVersion,
+    theme,
+    shell: { preset: "organisation-hub", fixed: true, top: "none", toc: false, width: "wide", subnav: false, glance: false },
+    meta: { title: "", updated: "[date]" },
+    banner: null,
+    subnav: null,
+    atAGlance: null,
+    hub: { name: "", logo: { src: "", alt: "" }, intro: "", about: "#placeholder", image: { src: "", alt: "" } },
     children: nodes,
     nextUid,
   };
@@ -62,8 +80,10 @@ function newPathways({ theme, baseVersion }) {
   };
 }
 
-// The sections of a fixed layout stay where they are; only the block it `adds` can be added, moved, copied or removed.
+// The sections of a fixed layout stay where they are; only the block it `adds` can be added, moved, copied or removed. An
+// `optional` section can also be removed, and put back.
 export const isLocked = (page, node, parent) => !!page.shell.fixed && !parent && FIXED[page.shell.preset].adds !== node.type;
+export const isOptional = (page, type) => !!FIXED[page.shell.preset]?.optional?.includes(type);
 
 function newProgramme({ theme, baseVersion }) {
   const { nodes, nextUid } = makeNodes(PROGRAMME_STARTER, BLOCKS, 1);
@@ -108,7 +128,7 @@ export function findNode(page, uid) {
 export function canContain(page, parentUid, type, registry = BLOCKS) {
   const child = registry[type];
   if (!child) return false;
-  if (parentUid === null) return page.shell.fixed ? FIXED[page.shell.preset].adds === type : child.placement === "content";
+  if (parentUid === null) return page.shell.fixed ? FIXED[page.shell.preset].adds === type || (isOptional(page, type) && !hasBlock(page, type)) : child.placement === "content";
   if (child.topLevel) return false;
   const found = findNode(page, parentUid);
   if (!found) return false;
@@ -119,7 +139,10 @@ export function canContain(page, parentUid, type, registry = BLOCKS) {
 
 // Some templates offer only some blocks. A page read from code, or moved to such a template, may already hold others: they stay (and
 // "Before you publish" lists them), but no more can be added.
-export const allowedOn = (page, type) => !SHELLS[page.shell.preset]?.blocks || SHELLS[page.shell.preset].blocks.includes(type);
+export const allowedOn = (page, type) => {
+  const blocks = (SHELLS[page.shell.preset] ?? FIXED[page.shell.preset])?.blocks;
+  return !blocks || blocks.includes(type);
+};
 export const canAdd = (page, parentUid, type, registry = BLOCKS) => allowedOn(page, type) && canContain(page, parentUid, type, registry);
 
 export const hasBlock = (page, type) => [...walk(page.children)].some(([n]) => n.type === type);

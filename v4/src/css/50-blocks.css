@@ -431,3 +431,45 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Organisation hub: the programmes on a tinted band across the page, up to three cards in a row, centred. A lone card keeps
+   the same width. One column on phones. */
+#page-container .hub-programmes {
+  padding: 1.5rem 0 2rem;
+  margin: 0;
+  background-color: var(--secondary-colour);
+}
+#page-container .hub-programmes .standard-container {
+  max-width: 960px;
+  padding-inline: 1rem;
+}
+#page-container .hub-programmes h2 {
+  margin-top: 0;
+  text-align: center;
+}
+#page-container .card-grid.card-grid--hub {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 1rem;
+  margin: 0;
+}
+#page-container .card-grid--hub > .card {
+  flex: 0 0 calc((100% - 2rem) / 3);
+  max-width: none;
+  margin: 0;
+}
+@media (max-width: 992px) {
+  #page-container .card-grid--hub > .card {
+    flex-basis: calc((100% - 1rem) / 2);
+  }
+}
+@media (max-width: 576px) {
+  #page-container .card-grid--hub > .card {
+    flex-basis: 100%;
+  }
+}
+#page-container .hero__about {
+  margin-top: 1rem;
+}

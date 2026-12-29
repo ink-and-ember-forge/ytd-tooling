@@ -98,6 +98,30 @@ function renderProgramme(page, registry, mark) {
     .join("\n");
 }
 
+// The organisation hub: logo, title, introduction and photo; a row of links to the sections; the programmes on a tinted band
+// across the page; then the other sections in a narrow column.
+function renderHub(page, registry, mark) {
+  const ctx = newContext({ mark });
+  const [band = "", ...rest] = page.children.map((n) => renderNode(n, ctx, registry));
+  const { hub, meta } = page;
+  const about = `<p class="hero__about"><a href="${esc(hub.about)}" target="_blank" rel="noopener noreferrer">About ${esc(hub.name)}${NEW_TAB_TAIL}</a></p>`;
+  const img = (i, cls = "") => `<img${cls} src="${esc(i.src)}" alt="${esc(i.alt)}" />`;
+  return [
+    `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
+    `<section class="hero"><div class="media-text media-text--hero"><div class="media-text__body"><div>${img(hub.logo, ' class="hero__logo"')}<h1>${esc(meta.title)}</h1>${hub.intro}${about}</div></div><div class="media-text__media">${img(hub.image)}</div></div></section>`,
+    `<nav class="subnav subnav--sticky" aria-label="sub navigation"><ul class="subnav__list standard-container">${ctx.toc.map((e) => li(`<a href="#${e.id}">${esc(e.label)}</a>`)).join("")}</ul></nav>`,
+    band,
+    '<div class="standard-container standard-container--narrow">',
+    ...rest,
+    `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(meta.updated)}</span>.</p>`,
+    "</div>",
+    BACK_TO_TOP,
+    "</div>",
+  ]
+    .filter((x) => x !== "")
+    .join("\n");
+}
+
 // The filters are fixed. They start hidden: the page's script shows them, so without it nothing is offered that would not work.
 const filterSelect = (id, label, name, list) => `<div class="filters__field"><label for="${id}">${label}</label><select id="${id}" data-filter-by="${name}"><option value="">Any</option>${list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>`;
 const pathwayFilters = `<section class="filters pathways__filters" aria-label="Filters" hidden><div class="filters__header"><h2>Filters</h2><button type="button" class="btn btn--ghost btn--sm" data-panel-toggle aria-expanded="true" aria-controls="pathway-filters-panel" data-label-show="Show filters" data-label-hide="Hide filters">Hide filters</button></div><button type="button" class="btn btn--outline pathways__open" data-filters-open aria-expanded="false" aria-controls="pathway-filters-panel"><span>Filters <span data-filters-count></span></span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button><div class="filters__panel" id="pathway-filters-panel">${filterSelect("filter-staff-group", "Your staff group", "staff-group", STAFF_GROUPS)}${filterSelect("filter-organisation", "Your organisation", "organisation", ORGANISATIONS)}<label class="filters__checkbox"><input type="checkbox" data-filter-non-nhs /> Include offers from non-NHS providers</label><button type="button" class="btn btn--sm btn--outline" data-clear-filters>Clear filters</button><button type="button" class="btn btn--block pathways__done" data-filters-done>Show programmes (<span data-results-count></span>)</button></div></section>`;
@@ -149,6 +173,7 @@ function referenceCount(nodes) {
 
 function writePage(page, registry, mark) {
   if (page.shell.preset === "directory-pathways") return renderPathways(page, registry, mark);
+  if (page.shell.preset === "organisation-hub") return renderHub(page, registry, mark);
   if (page.shell.fixed) return renderProgramme(page, registry, mark);
   const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list

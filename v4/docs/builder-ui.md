@@ -4,7 +4,7 @@ Open `v4/builder/index.html` from a web server (the gallery links to it). No bun
 
 ## Flow
 
-1. **Template picker** (`ui/picker.js`, thumbnails from `ui/thumbnail.js`): each template has a wireframe and one sentence. Programme and Directory (pathways) are fixed layouts. On the pathways one the only blocks are programmes: "+ Add a programme", then move, copy or remove them in the outline.
+1. **Template picker** (`ui/picker.js`, thumbnails from `ui/thumbnail.js`): each template has a wireframe and one sentence. Programme and Directory (pathways) are fixed layouts. On the organisation hub you add programmes to the band and text or buttons to the two sections; the All opportunities section can be removed and put back. On the pathways one the only blocks are programmes: "+ Add a programme", then move, copy or remove them in the outline.
 2. **Page settings** (`ui/settings.js`, logic in `core/settings.js`): template, title, last updated, banner, and the optional contents list, sub-navigation and "At a glance" box. Changing the template keeps the blocks.
 3. **Workbench**: outline (`ui/outline.js`), form for the selected item (`ui/fields.js`), live preview (`ui/preview.js`).
    - **Add block** opens the block library (`ui/library.js`), which lists only blocks allowed in that place.

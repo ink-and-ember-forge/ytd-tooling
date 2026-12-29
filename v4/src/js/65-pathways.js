@@ -1,10 +1,24 @@
+// Programme cards (pathways directory and organisation hubs): closed programmes say so and move to the end.
 // Pathways directory: the filters narrow the programme cards as they are changed, and closed programmes move to the end.
 // On phones the filters start closed, behind a "Filters (2)" button that says how many are applied.
 // Every word shown is already in the page's HTML (so it can be translated); this only shows, hides and reorders.
 //   <section class="pathways__filters" hidden>   hidden until this runs, so without JavaScript every programme simply shows
 //   <select data-filter-by="staff-group">        matched against each card's data-staff-group (or data-organisation)
 //   <input type="checkbox" data-filter-non-nhs>  programmes with data-non-nhs-provider="true" are hidden unless ticked
-//   data-closes="2027-03-14" or "open"           closed after the end of that day, UK time
+//   data-closes="2027-03-14", "open" or "later"  a date closes after the end of that day, UK time
+//   ?staff-group=dental&organisation=...&non-nhs=on   the filters are read from the address and kept in it, so a filtered link works
+// Closed programmes say so, and go after the open ones; otherwise the order the page was written in.
+ready(() => {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const isClosed = (card) => /^\d{4}-\d{2}-\d{2}$/.test(card.dataset.closes) && today > card.dataset.closes;
+  const cards = [...document.querySelectorAll(".card--pathway")];
+  cards.filter(isClosed).forEach((card) => {
+    card.querySelector("[data-until]")?.setAttribute("hidden", "");
+    card.querySelector("[data-closed]")?.removeAttribute("hidden");
+    card.parentElement.append(card);
+  });
+});
+
 ready(() => {
   const root = document.querySelector(".pathways");
   const filters = root?.querySelector(".pathways__filters");
@@ -22,15 +36,22 @@ ready(() => {
   const opener = filters.querySelector("[data-filters-open]");
   const toggle = filters.querySelector("[data-panel-toggle]");
 
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const isClosed = (card) => /^\d{4}-\d{2}-\d{2}$/.test(card.dataset.closes) && today > card.dataset.closes;
-  cards.forEach((card) => {
-    if (!isClosed(card)) return;
-    card.querySelector("[data-until]")?.setAttribute("hidden", "");
-    card.querySelector("[data-closed]")?.removeAttribute("hidden");
-  });
-  // Open before closed; otherwise the order the page was written in.
-  [...cards].sort((a, b) => isClosed(a) - isClosed(b)).forEach((card) => grid.append(card));
+  // Anything else in the address (the platform's own, or the framework switch) is left as it is.
+  const fromAddress = () => {
+    const query = new URLSearchParams(window.location.search);
+    selects.forEach((s) => {
+      const value = query.get(s.dataset.filterBy);
+      if ([...s.options].some((o) => o.value === value)) s.value = value;
+    });
+    nonNhs.checked = query.get("non-nhs") === "on";
+  };
+  const toAddress = () => {
+    const url = new URL(window.location.href);
+    const set = (name, value) => (value ? url.searchParams.set(name, value) : url.searchParams.delete(name));
+    selects.forEach((s) => set(s.dataset.filterBy, s.value));
+    set("non-nhs", nonNhs.checked ? "on" : "");
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url.href);
+  };
 
   const listed = (card, name, value) => (card.getAttribute(`data-${name}`) || "").split(" ").includes(value);
 
@@ -65,15 +86,21 @@ ready(() => {
     showStill();
   }
 
+  function changed() {
+    apply();
+    toAddress();
+  }
+
+  fromAddress();
   apply();
   status.setAttribute("role", "status"); // from here on, so that only the reader's own changes are announced
   filters.removeAttribute("hidden");
-  filters.addEventListener("change", apply);
+  filters.addEventListener("change", changed);
   root.querySelectorAll("[data-clear-filters]").forEach((button) =>
     button.addEventListener("click", () => {
       selects.forEach((s) => (s.value = ""));
       nonNhs.checked = false;
-      apply();
+      changed();
       if (button.closest(".pathways__still")) (isMobile() ? opener : toggle).focus(); // the line it was in has gone
     })
   );

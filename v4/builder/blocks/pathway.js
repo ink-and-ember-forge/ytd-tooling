@@ -27,27 +27,30 @@ export default {
     { type: "text", id: "image", label: "Picture web address", help: "The picture is decoration, so it has no description." },
     { type: "text", id: "url", label: "Web address of the programme's page" },
     { type: "text", id: "audience", label: "Who it is for", help: "A few words, for example Clinical staff." },
-    { type: "ticks", id: "staffGroups", label: "Staff groups", options: options(STAFF_GROUPS) },
-    { type: "ticks", id: "organisations", label: "Organisations", options: options(ORGANISATIONS) },
-    { type: "select", id: "provider", label: "Provider", options: [{ value: "nhs", label: "NHS" }, { value: "non-nhs", label: "Not NHS" }] },
+    { type: "ticks", id: "staffGroups", hideOn: ["organisation-hub"], label: "Staff groups", options: options(STAFF_GROUPS) },
+    { type: "ticks", id: "organisations", hideOn: ["organisation-hub"], label: "Organisations", options: options(ORGANISATIONS) },
+    { type: "select", id: "provider", hideOn: ["organisation-hub"], label: "Provider", options: [{ value: "nhs", label: "NHS" }, { value: "non-nhs", label: "Not NHS" }] },
     { type: "text", id: "duration", label: "Duration", help: "For example 9 months." },
     { type: "select", id: "delivery", label: "Delivery", options: [{ value: "", label: "Choose one" }, ...DELIVERY.map((d) => ({ value: d, label: d }))] },
     { type: "text", id: "eligibility", label: "Who can apply", help: "For example Open to NHS Wales and Social Care Wales." },
-    { type: "checkbox", id: "openAllYear", label: "Applications are open all year" },
-    { type: "date", id: "closes", label: "Closing date", help: "The page says Applications closed after the end of this day.", showIf: (v) => !v.openAllYear },
+    { type: "select", id: "applications", label: "Applications", options: [{ value: "date", label: "Open until a closing date" }, { value: "open", label: "Open all year" }, { value: "later", label: "Opens later" }] },
+    { type: "date", id: "closes", label: "Closing date", help: "The page says Applications closed after the end of this day.", showIf: (v) => v.applications === "date" },
+    { type: "text", id: "opensText", label: "When they open", help: "A short line, for example Nominations start Spring/Summer 2027.", showIf: (v) => v.applications === "later" },
   ],
-  defaults: () => ({ title: "New programme", description: "", image: "", url: "#placeholder", audience: "", staffGroups: [], organisations: [], provider: "nhs", duration: "", delivery: "", eligibility: "", openAllYear: false, closes: "" }),
+  defaults: () => ({ title: "New programme", description: "", image: "", url: "#placeholder", audience: "", staffGroups: [], organisations: [], provider: "nhs", duration: "", delivery: "", eligibility: "", applications: "date", closes: "", opensText: "" }),
   generateHTML: (v) => {
-    const closes = v.openAllYear ? "open" : isDate(v.closes) ? v.closes : "";
+    const closes = v.applications === "open" || v.applications === "later" ? v.applications : isDate(v.closes) ? v.closes : "";
+    const how = [v.duration, v.delivery].filter(Boolean).join(" · ");
     const facts = [
-      fact("fa-user-check", esc(v.audience)),
-      fact("fa-clock", esc([v.duration, v.delivery].filter(Boolean).join(" · "))),
-      fact("fa-briefcase", esc(v.eligibility)),
-      closes === "open" ? fact("fa-clipboard-check", "<strong>Open for applications all year</strong>") : "",
+      v.audience && fact("fa-user-check", esc(v.audience)),
+      how && fact("fa-clock", esc(how)),
+      v.eligibility && fact("fa-briefcase", esc(v.eligibility)),
+      closes === "open" && fact("fa-clipboard-check", "<strong>Open for applications all year</strong>"),
+      closes === "later" && v.opensText && fact("fa-hourglass-start", `<strong>${esc(v.opensText)}</strong>`),
       // Both are written, so both can be translated; the page's script shows the second once the date has passed.
-      isDate(closes) ? fact("fa-clipboard-check", `<strong>Applications close ${dateText(closes)}</strong>`, " data-until") : "",
-      isDate(closes) ? fact("fa-circle-xmark", "<strong>Applications closed</strong>", " data-closed hidden") : "",
-    ].join("");
+      isDate(closes) && fact("fa-clipboard-check", `<strong>Applications close ${dateText(closes)}</strong>`, " data-until"),
+      isDate(closes) && fact("fa-circle-xmark", "<strong>Applications closed</strong>", " data-closed hidden"),
+    ].filter(Boolean).join("");
     return `<div class="card card--pathway" data-staff-group="${ticked(STAFF_GROUPS, v.staffGroups)}" data-organisation="${ticked(ORGANISATIONS, v.organisations)}" data-non-nhs-provider="${v.provider === "non-nhs"}" data-closes="${closes}"><img src="${esc(v.image)}" alt="" class="card__img card__img--banner" /><div class="card__body"><h3>${esc(v.title)}</h3><p class="card__desc">${esc(v.description)}</p><ul class="card__facts">${facts}</ul><a href="${esc(v.url)}" class="btn btn--block btn--sm">Find out more<span class="visually-hidden">: ${esc(v.title)}</span></a></div></div>`;
   },
   match: (el) => has(el, "card--pathway"),
@@ -68,8 +71,9 @@ export default {
         duration: how.join(" · "),
         delivery,
         eligibility: factText(el, "fa-briefcase"),
-        openAllYear: closes === "open",
+        applications: closes === "open" || closes === "later" ? closes : "date",
         closes: isDate(closes) ? closes : "",
+        opensText: factText(el, "fa-hourglass-start"),
       },
     };
   },

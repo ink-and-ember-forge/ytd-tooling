@@ -19,6 +19,16 @@ export function checkPage(page, registry = BLOCKS) {
     if (!p.level.trim() || !p.eligibility.trim()) add("page", "One of the key facts (level, who can take part) is empty.");
     if (unfinished(p.levelUrl)) add("page", "The link to the Leadership and Management Framework has no real web address yet.");
   }
+  if (page.hub) {
+    const h = page.hub;
+    if (!h.name.trim()) add("page", "The organisation has no name yet.");
+    if (!h.logo.src.trim()) add("page", "The organisation's logo is missing. Add its web address.");
+    else if (!h.logo.alt.trim()) add("page", "The logo has no description. Screen readers say it.");
+    if (!h.image.src.trim()) add("page", "The photo beside the title has no web address yet.");
+    if (!String(h.intro).replace(/<[^>]*>/g, "").trim()) add("page", "The introduction under the title is empty.");
+    if (unfinished(h.about)) add("page", "The link to the organisation's own website has no real web address yet.");
+    if (![...walk(page.children)].some(([n]) => n.type === "pathway")) add("page", "There are no programmes yet. Add one.");
+  }
   if (page.shell.top === "banner" && !(page.banner?.src ?? "").trim()) add("page", "The banner picture has no web address yet.");
   if (page.shell.top === "intro" && !(page.intro?.image ?? "").trim()) add("page", "The picture beside the title has no web address yet.");
   const shell = SHELLS[page.shell.preset];
@@ -49,11 +59,12 @@ export function checkPage(page, registry = BLOCKS) {
     if (node.type === "nav-cards") v.cards.forEach((c) => unfinished(c.url) && here(`the card "${c.title || c.buttonLabel || "(no text)"}" has no real web address yet.`));
     if (node.type === "pathway") {
       const which = String(v.title).trim() ? `"${v.title}"` : "a programme with no title";
-      const missing = [["title", "a title"], ["description", "a description"], ["image", "a picture"], ["audience", "who it is for"], ["duration", "a duration"], ["delivery", "how it is delivered"], ["eligibility", "who can apply"]].filter(([k]) => !String(v[k]).trim()).map(([, w]) => w);
+      const missing = [["title", "a title"], ["description", "a description"], ["image", "a picture"], ["audience", "who it is for"], ["duration", "a duration"], ["delivery", "how it is delivered"], ["eligibility", "who can apply"]].filter(([k]) => !(page.hub && k === "eligibility") && !String(v[k]).trim()).map(([, w]) => w);
       if (unfinished(v.url)) missing.push("a real web address");
-      if (!v.staffGroups.length) missing.push("a staff group");
-      if (!v.organisations.length) missing.push("an organisation");
-      if (!v.openAllYear && !v.closes) missing.push("a closing date (or tick open all year)");
+      if (!page.hub && !v.staffGroups.length) missing.push("a staff group");
+      if (!page.hub && !v.organisations.length) missing.push("an organisation");
+      if (v.applications === "date" && !v.closes) missing.push("a closing date (or another choice under Applications)");
+      if (v.applications === "later" && !String(v.opensText).trim()) missing.push("a line saying when applications open");
       if (missing.length) here(`${which} still needs ${missing.join(", ")}.`);
     }
     if (node.type === "nav-tiles") {
