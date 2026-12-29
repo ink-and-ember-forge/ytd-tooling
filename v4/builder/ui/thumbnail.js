@@ -59,6 +59,13 @@ function fixedDrawing(id, c) {
       `<rect x="0" y="108" width="200" height="12" fill="${PALE}"/>` // the recent item, then the footer
     );
   }
+  if (id === "role-guidance") {
+    return (
+      `<rect x="0" y="8" width="200" height="22" fill="${c}" opacity=".85"/><rect x="52" y="36" width="70" height="6" rx="2" fill="${c}"/>` +
+      `<rect x="52" y="48" width="96" height="24" rx="4" fill="${PALE}"/>` + [0, 1, 2].map((i) => `${line(57 + i * 31, 54, 24, c)}${line(57 + i * 31, 62, 24, c)}`).join("") +
+      `<rect x="52" y="78" width="96" height="10" rx="4" fill="#fff" stroke="${c}"/><rect x="52" y="96" width="44" height="5" rx="2" fill="${c}"/>${lines(52, 106, 96, 2)}`
+    );
+  }
   if (id === "organisation-hub") {
     return (
       line(14, 8, 56) +

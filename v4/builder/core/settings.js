@@ -26,6 +26,7 @@ export function settingsToValues(page) {
     glanceItems: [...(page.atAGlance ?? blankGlance()).items],
     baseVersion: page.baseVersion,
     footer: !!page.footer,
+    ...(page.guide && { gIntro: page.guide.intro }),
     ...(page.hub && {
       hName: page.hub.name,
       hLogo: { ...page.hub.logo },
@@ -61,6 +62,7 @@ export function applySettings(page, v) {
     const button = (n) => ({ label: v[`m${n}label`], url: v[`m${n}url`], newTab: v[`m${n}newTab`] });
     return { ...common, home: { intro: v.mIntro, button1: button(1), button2: button(2), image: { ...v.mImage } } };
   }
+  if (page.guide) return { ...common, banner: { ...v.banner }, guide: { intro: v.gIntro } };
   if (page.hub) return { ...common, hub: { name: v.hName, logo: { ...v.hLogo }, intro: v.hIntro, about: v.hAbout, image: { ...v.hImage } } };
   if (page.shell.preset === "directory-pathways") return { ...common, intro: { html: v.introHtml, image: v.introImage } };
   if (page.shell.fixed) {

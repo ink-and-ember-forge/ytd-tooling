@@ -12,6 +12,7 @@ import { unlinkReferences } from "./refs.js";
 import { canonicalTidy, canonicalSelfTidy, kidsOf, has, textOf } from "./dom.js";
 import { newContext, renderNode, renderPage } from "./serialize.js";
 import { readAnchor } from "../blocks/home.js";
+import { isHandWrittenRoles, readHandWrittenRoles } from "./roles-import.js";
 
 // Reads a page into blocks. `choices` says what to do with each part that does not come back identical, by the id the part has in the
 // `problems` list this returns ("p1", "p2" ... in reading order, the same every time for the same page):
@@ -24,7 +25,8 @@ export function importPage(original, options = {}) {
   const slot = original.querySelector("[data-ytd-footer]");
   if (!slot) {
     const result = importContent(original, options);
-    if (result.ok) result.page.footer = false;
+    // The hand-written profession page gets the shared footer, like every page the builder makes.
+    if (result.ok) result.page.footer = !!result.handWritten;
     return result;
   }
   const [parent, after] = [slot.parentNode, slot.nextSibling];
@@ -160,6 +162,7 @@ function importContent(original, { parse, registry = BLOCKS, choices = {} } = {}
   const gridEl = find((e) => has(e, "main-grid"));
   const backEl = find((e) => has(e, "back-to-top"));
   if (find((e) => has(e, "home-hero"))) return importHomepage();
+  if (isHandWrittenRoles(container) || container.querySelector(".content-body.roles")) return importRoles();
   if (find((e) => has(e, "hub-programmes"))) return importHub();
   if (find((e) => e.tagName === "SECTION" && has(e, "hero"))) return importProgramme();
   const introEl = find((e) => has(e, "media-text--intro"));
@@ -223,6 +226,58 @@ function importContent(original, { parse, registry = BLOCKS, choices = {} } = {}
     page.nextUid = uid;
     const same = canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
     return { ok: true, page, same, raw: stats.raw, blocks: stats.blocks, problems, lost: lostParts(withoutCrumb(), parse(renderPage(page, registry))) };
+  }
+
+  // The Profession guidance page, as the builder writes it, or as it was first written by hand.
+  function importRoles() {
+    layout = "role-guidance";
+    const handWritten = isHandWrittenRoles(container);
+    let read;
+    if (handWritten) read = readHandWrittenRoles(container);
+    else {
+      const body = container.querySelector(".content-body.roles");
+      const content = body.querySelector(":scope > .roles__content");
+      const h1 = container.querySelector("#header-h1");
+      const img = container.querySelector("header.header img");
+      if (!content || !h1) return fail("It is missing the title or the profession groups.");
+      ctx.tocLabels = new Map([...body.querySelectorAll(".roles__links a")].map((a) => [(a.getAttribute("href") || "").replace(/^#/, ""), textOf(a)]));
+      const intro = [];
+      for (const el of kidsOf(body)) {
+        if (el.id === "profession-groups") break;
+        intro.push(el);
+      }
+      read = {
+        theme: container.getAttribute("data-theme") ?? "gwella",
+        title: textOf(h1),
+        updated: textOf(body.querySelector(":scope > .timestamp .timestamp__date")),
+        banner: { src: img?.getAttribute("src") ?? "", alt: img?.getAttribute("alt") ?? "" },
+        intro: intro.map((e) => e.outerHTML).join(""),
+        children: nodes(kidsOf(content)),
+      };
+    }
+    const page = {
+      schema: SCHEMA,
+      baseVersion: container.getAttribute("data-base-version") ?? "4",
+      theme: read.theme,
+      shell: { preset: "role-guidance", fixed: true, top: "banner", toc: false, width: "standard", subnav: false, glance: false },
+      meta: { title: read.title, updated: read.updated },
+      banner: read.banner,
+      subnav: null,
+      atAGlance: null,
+      guide: { intro: read.intro },
+      children: read.children,
+      nextUid: 1,
+    };
+    let uid = 1;
+    const number = (list) => list.forEach((n) => { n.uid = uid++; stats.blocks[n.type] = (stats.blocks[n.type] ?? 0) + 1; number(n.children); });
+    number(page.children);
+    page.nextUid = uid;
+    const written = parse(renderPage(page, registry));
+    const same = !handWritten && canonicalTidy(parse(renderPage(page, registry))) === canonicalSelfTidy(withoutCrumb());
+    // The date and its full stop are one word on the hand-written page and two pieces on the new one: not a loss.
+    const stop = `${page.meta.updated.split(" ").pop()}.`;
+    const lost = lostParts(withoutCrumb(), written).filter((w) => w !== stop);
+    return { ok: true, handWritten, page, same, raw: stats.raw, blocks: stats.blocks, problems, lost };
   }
 
   function importHub() {

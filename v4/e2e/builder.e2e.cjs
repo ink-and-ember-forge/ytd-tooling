@@ -899,6 +899,42 @@ const server = http.createServer((req, res) => {
     assert.equal(await live.getByRole("link", { name: "About", exact: true }).count(), 1);
     await live.close();
   });
+  await step("profession guidance: a profession added in the builder is searchable in the preview", async () => {
+    await page.goto(base);
+    await page.locator(".template-card:visible, #get-code:visible").first().waitFor(); // the picker, or the page kept from before
+    if (await page.locator("#get-code").isVisible()) await page.locator("#new-page").evaluate((b) => b.click()); // in a closed menu
+    await page.locator("button.template-card", { hasText: "Profession guidance page" }).click();
+    await page.getByRole("button", { name: /^\+ Add profession inside|^\+ Add block inside/ }).first().click();
+    await page.locator(".library").getByRole("button", { name: /A profession's name/ }).click();
+    await page.getByLabel("Profession name").fill("Art Therapist");
+    const frame = page.frameLocator("iframe.preview-frame");
+    await frame.locator("#art-therapist").waitFor();
+    await frame.locator("#search-input").fill("art ther");
+    await frame.getByRole("option", { name: "Art Therapist" }).click();
+    await frame.locator("#search-results-box #art-therapist-result").waitFor();
+  });
+  await step("profession guidance: groups and professions are searched by the words on the page, so a Welsh copy searches in Welsh", async () => {
+    const cy = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    cy.on("pageerror", (e) => errors.push(e.message));
+    await cy.route(/(cdnjs|cdn\.jsdelivr\.net)/, (r) => r.abort());
+    const html = fs.readFileSync(path.join(root, "v4/pages/profession-guidance.html"), "utf8")
+      .replace(">Podiatrist</span>", ">Podiatrydd</span>").replace("<h2>Dental Professions</h2>", "<h2>Proffesiynau Deintyddol</h2>")
+      .replace(">No matching professions</p>", ">Dim proffesiynau yn cyfateb</p>");
+    await cy.route(/pages\/profession-guidance\.html/, (r) => r.fulfill({ body: html, contentType: "text/html" }));
+    await cy.goto(base.replace("builder/index.html", "pages/profession-guidance.html"));
+    const input = cy.locator("#search-input"), options = () => cy.locator("#suggestion-results li").allTextContents();
+    await input.fill("podiatr");
+    assert.deepEqual(await options(), ["Podiatrydd"]);
+    await input.fill("deintydd");
+    assert.deepEqual(await options(), ["Proffesiynau Deintyddol"]);
+    await input.press("Enter");
+    assert.equal(await cy.locator("#search-results-box h2").textContent(), "Proffesiynau Deintyddol");
+    assert.equal(await cy.locator("#content-container").isHidden(), true);
+    await input.fill("zzz");
+    assert.deepEqual(await options(), ["Dim proffesiynau yn cyfateb"]);
+    assert.equal(await cy.locator("#content-container").isVisible(), true);
+    await cy.close();
+  });
   assert.deepEqual(errors, []);
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

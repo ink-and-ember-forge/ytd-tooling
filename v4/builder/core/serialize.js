@@ -183,6 +183,39 @@ function renderPathways(page, registry, mark) {
     .join("\n");
 }
 
+// The Profession guidance page: an introduction, a link to each group, a search box, then the groups. The search box starts
+// hidden: the page's script shows it, so without the script nothing is offered that would not work. Its messages are here, in
+// the page, so they can be translated.
+const SEARCH_MESSAGES = [["none", "No matching professions"], ["available", "Suggestions available:"], ["browse", "Use the up and down arrows to browse."], ["showing", "Showing guidance for:"], ["selected", "selected profession"]];
+const roleSearch = () =>
+  `<section class="roles__search" id="search-section" hidden><h2 id="search-heading">Specific Profession</h2><div class="roles__box"><label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="search-input" class="roles__input" placeholder="Search your profession..." aria-labelledby="search-heading" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestion-results" autocomplete="off" /></label><ul id="suggestion-results" class="roles__suggestions" role="listbox" aria-label="Profession suggestions"></ul></div><div id="search-status" class="visually-hidden" aria-live="polite"></div><div id="search-messages" hidden>${SEARCH_MESSAGES.map(([id, words]) => `<p data-search-message="${id}">${words}</p>`).join("")}</div></section>`;
+
+function renderRoles(page, registry, mark) {
+  const ctx = newContext({ mark });
+  const groups = page.children.map((n) => renderNode(n, ctx, registry)).join("\n");
+  return [
+    `<div id="page-container" data-theme="${esc(page.theme)}" data-base-version="${esc(page.baseVersion)}">`,
+    page.banner ? banner(page.banner) : "",
+    '<div class="main-grid main-grid--roles standard-container no-toc">',
+    '<div class="content-column">',
+    `<h1 id="header-h1">${esc(page.meta.title)}</h1>`,
+    '<div class="content-body roles" data-ytd-role-search="">',
+    page.guide.intro,
+    `<section class="roles__panel" id="profession-groups"><h2>Profession Groups</h2><div class="roles__links">${ctx.toc.map((e) => `<a href="#${e.id}">${esc(e.label)}</a>`).join("")}</div></section>`,
+    roleSearch(),
+    '<div id="search-results-box" class="roles__result"></div>',
+    '<div id="content-container" class="roles__content">',
+    groups,
+    "</div>",
+    `<p class="timestamp">Webpage last updated on <span class="timestamp__date">${esc(page.meta.updated)}</span>.</p>`,
+    "</div></div></div>",
+    BACK_TO_TOP,
+    "</div>",
+  ]
+    .filter((x) => x !== "")
+    .join("\n");
+}
+
 // Just the page: <div id="page-container"> ... </div>.
 export function renderPage(page, registry = BLOCKS, { mark = false } = {}) {
   const html = linkReferences(writePage(page, registry, mark), referenceCount(page.children));
@@ -209,6 +242,7 @@ function writePage(page, registry, mark) {
   if (page.shell.preset === "directory-pathways") return renderPathways(page, registry, mark);
   if (page.shell.preset === "homepage") return renderHomepage(page, registry, mark);
   if (page.shell.preset === "organisation-hub") return renderHub(page, registry, mark);
+  if (page.shell.preset === "role-guidance") return renderRoles(page, registry, mark);
   if (page.shell.fixed) return renderProgramme(page, registry, mark);
   const ctx = newContext({ mark });
   const content = page.children.map((n) => renderNode(n, ctx, registry)).join("\n"); // first: this is what fills the contents list
