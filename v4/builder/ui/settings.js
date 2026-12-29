@@ -99,7 +99,7 @@ export function settingsFields(releases, preset) {
     { type: "list", id: "glanceItems", label: "At a glance points", item: "text", itemLabel: "Point", addLabel: "+ Add a point", showIf: (v) => v.glance },
 
     { type: "heading", label: "Publishing" },
-    { type: "checkbox", id: "footer", label: "Show the shared footer", help: "The links at the bottom of every page. Change them with Footer, at the top of the screen." },
+    { type: "checkbox", id: "footer", label: "Show the shared footer", help: "The links at the bottom of every page. Change them with Edit the footer, at the top of the screen." },
     {
       type: "select", id: "baseVersion", label: "Version of the page code",
       options: [{ value: "4", label: "Latest version 4 (recommended)" }, ...versions.map((v) => ({ value: v, label: `Only version ${v}` }))],

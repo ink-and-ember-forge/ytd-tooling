@@ -56,18 +56,20 @@ let loaded = {};
 export const setFooters = (byTheme) => { loaded = byTheme; };
 export const footerFor = (theme) => loaded[theme] ?? null;
 
+// What one link still needs. An empty list means it is ready.
+export function linkProblems(l) {
+  if (!l.label.trim()) return [{ lang: "en", short: "No words, so it is left out", long: "is left out. Add its words, or remove it." }];
+  const out = [];
+  if (/^(#|#placeholder)?$/.test(l.url.trim()) || safeUrl(l.url) !== l.url) out.push({ lang: "en", short: "Needs a web address", long: "has no real web address. Add one." });
+  if (!l.labelCy.trim()) out.push({ lang: "cy", short: "No Welsh yet", long: "has no Welsh words, so Welsh pages show the English. Add them." });
+  return out;
+}
+
 // What the footer still needs, in the editor's words.
 export function checkFooter(data) {
   const d = normaliseFooter(data);
   const out = [];
-  const check = (l, where) => {
-    const name = `${where}: the link "${l.label || "(no words)"}"`;
-    if (!l.label.trim()) out.push(`${name} is left out. Add its words, or remove it.`);
-    else {
-      if (/^(#|#placeholder)?$/.test(l.url.trim()) || safeUrl(l.url) !== l.url) out.push(`${name} has no real web address. Add one.`);
-      if (!l.labelCy.trim()) out.push(`${name} has no Welsh words, so Welsh pages show the English. Add them.`);
-    }
-  };
+  const check = (l, where) => linkProblems(l).forEach((p) => out.push(`${where}: the link "${l.label || "(no words)"}" ${p.long}`));
   if (d.title.trim() && !d.titleCy.trim()) out.push("The heading has no Welsh. Add it.");
   if (d.groups.length > MAX_GROUPS) out.push(`Only the first ${MAX_GROUPS} groups show. Remove the others.`);
   d.groups.forEach((g, i) => {
