@@ -512,7 +512,7 @@ const server = http.createServer((req, res) => {
     await page.getByLabel("Title").fill("Second programme");
     await page.getByLabel("Provider").selectOption("non-nhs");
     await page.getByRole("group", { name: "Staff groups" }).getByRole("button", { name: "Select all" }).click();
-    await page.getByLabel("Applications are open all year").check();
+    await page.getByLabel("Applications", { exact: true }).selectOption("open");
     assert.equal(await page.getByLabel("Closing date").isVisible(), false);
     await page.getByRole("button", { name: "Get code" }).click();
     const code = await page.locator("dialog.export textarea").first().inputValue();
@@ -534,6 +534,11 @@ const server = http.createServer((req, res) => {
     assert.ok(!(await shown()).includes("3D Programme") && !(await shown()).includes("Medical leadership"));
     await live.getByLabel("Your organisation").selectOption("swansea-bay-uhb");
     assert.equal((await shown()).length, 3);
+    // the filters are kept in the address, and a link to it opens filtered
+    assert.match(live.url(), /staff-group=dental&organisation=swansea-bay-uhb/);
+    await live.goto(live.url() + "&framework=on");
+    assert.equal(await live.getByLabel("Your organisation").inputValue(), "swansea-bay-uhb");
+    assert.equal((await shown()).length, 3);
     const across = () => live.locator(".card-grid--pathways").evaluate((g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
     assert.equal(await across(), 2);
     await live.getByRole("button", { name: "Hide filters" }).focus();
@@ -544,6 +549,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await live.locator(".pathways__still").isVisible(), false);
     await live.getByRole("button", { name: "Clear filters" }).click();
     assert.equal((await shown()).length, 4);
+    assert.equal(new URL(live.url()).search, "?framework=on");
     await live.setViewportSize({ width: 375, height: 800 });
     assert.equal(await across(), 1);
     // on a phone the filters start closed, behind one button that says how many apply, and the intro picture is gone

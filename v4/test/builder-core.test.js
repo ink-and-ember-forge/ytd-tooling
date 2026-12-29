@@ -857,9 +857,9 @@ test("pathways: the page imports as programmes with no custom code, and every fi
   assert.equal(r.page.shell.preset, "directory-pathways");
   assert.deepEqual(r.blocks, { pathway: 5 });
   const v = r.page.children[0].values;
-  assert.deepEqual([v.title, v.duration, v.delivery, v.closes, v.openAllYear, v.provider], ["3D Programme", "9 months", "Hybrid", "2027-05-04", false, "nhs"]);
+  assert.deepEqual([v.title, v.duration, v.delivery, v.closes, v.applications, v.provider], ["3D Programme", "9 months", "Hybrid", "2027-05-04", "date", "nhs"]);
   assert.ok(v.staffGroups.includes("doctors") && v.organisations.length === 15);
-  assert.equal(r.page.children[1].values.openAllYear, true);
+  assert.equal(r.page.children[1].values.applications, "open");
   assert.equal(r.page.children[3].values.provider, "non-nhs");
   const html = renderPage(r.page);
   assert.match(html, /<strong>Applications close 4 May 2027<\/strong>/);
@@ -881,4 +881,14 @@ test("pathways: a fixed layout where only programmes are added, moved, copied an
   page = removeNode(page, page.children[0].uid);
   assert.equal(page.children.length, 1);
   assert.match(checkPage(page).map((c) => c.message).join("\n"), /"New programme" still needs a description, a picture, .*a staff group, an organisation, a closing date/);
+});
+
+test("pathways: applications can open later, and an empty fact is not written", () => {
+  const def = BLOCKS.pathway;
+  const html = def.generateHTML({ ...def.defaults(), applications: "later", opensText: "Nominations start Spring 2027" });
+  assert.match(html, /data-closes="later"/);
+  assert.match(html, /fa-hourglass-start" aria-hidden="true"><\/i> <strong>Nominations start Spring 2027/);
+  assert.equal(html.match(/<li/g).length, 1);
+  const { values } = def.parse(parse(`<div>${html}</div>`).querySelector(".card"));
+  assert.deepEqual([values.applications, values.opensText, values.audience], ["later", "Nominations start Spring 2027", ""]);
 });

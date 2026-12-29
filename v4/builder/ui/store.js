@@ -34,6 +34,8 @@ export function createStore(storage = globalThis.localStorage) {
 
     // Start from a page (a new one, a loaded file, or what was saved last time). Clears the undo history.
     open(next, sel = "page") {
+      // Programmes saved before there were three kinds of Applications had a tick box for "open all year".
+      next = { ...next, children: next.children.map((n) => (n.type === "pathway" && !n.values.applications ? { ...n, values: { ...n.values, applications: n.values.openAllYear ? "open" : "date" } } : n)) };
       page = next; selection = sel; past = []; future = []; lastKey = null;
       keepSelectionValid(); persist(); emit("page", { source: "open" }); emit("selection");
     },

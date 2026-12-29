@@ -53,7 +53,8 @@ export function checkPage(page, registry = BLOCKS) {
       if (unfinished(v.url)) missing.push("a real web address");
       if (!v.staffGroups.length) missing.push("a staff group");
       if (!v.organisations.length) missing.push("an organisation");
-      if (!v.openAllYear && !v.closes) missing.push("a closing date (or tick open all year)");
+      if (v.applications === "date" && !v.closes) missing.push("a closing date (or another choice under Applications)");
+      if (v.applications === "later" && !String(v.opensText).trim()) missing.push("a line saying when applications open");
       if (missing.length) here(`${which} still needs ${missing.join(", ")}.`);
     }
     if (node.type === "nav-tiles") {
