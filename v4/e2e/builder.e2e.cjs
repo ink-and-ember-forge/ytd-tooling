@@ -23,6 +23,24 @@ const server = http.createServer((req, res) => {
   await page.route(/(cdnjs|youtube|heiw|cdn\.jsdelivr\.net\/(npm\/bootstrap|gh))/, (r) => r.abort());
   const step = async (name, fn) => { await fn(); console.log("ok -", name); };
 
+  const clickup = [];
+  await page.route(/clickup\.com/, (r) => { clickup.push(r.request().url()); r.fulfill({ body: "", contentType: r.request().resourceType() === "script" ? "text/javascript" : "text/html" }); });
+  await step("Suggest an improvement opens the ClickUp form, on both builder screens", async () => {
+    for (const address of [base, base.replace("index.html", "footer.html")]) {
+      await page.goto(address);
+      const button = page.locator(".topbar-actions").getByRole("button", { name: "Suggest an improvement" });
+      await button.waitFor();
+      const before = clickup.length;
+      assert.equal(await page.locator(".feedback-dialog").count(), 0, "nothing is loaded before it is opened");
+      await button.click();
+      assert.match(await page.locator(".feedback-dialog[open] iframe").getAttribute("src"), /^https:\/\/forms\.clickup\.com\//);
+      await page.waitForTimeout(200);
+      assert.ok(clickup.length > before);
+      await page.keyboard.press("Escape");
+      assert.ok(await page.locator(".feedback-dialog").isHidden());
+    }
+  });
+
   await step("picker shows templates with a thumbnail and a sentence each", async () => {
     await page.goto(base);
     const cards = page.locator(".template-card");

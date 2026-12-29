@@ -24,7 +24,10 @@ const server = http.createServer((req, res) => {
 // A 1x1 transparent PNG, standing in for any image address typed into the forms (example.org).
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 
-const stubCdn = (ctx) => ctx.route(/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|example\.org/, (route) => {
+// Version 3 opens in developer mode only, so every context starts in it. Seeded once, so that a test can still turn it off.
+const developerMode = (ctx) => ctx.addInitScript(() => { try { if (!localStorage.getItem("e2e:seeded")) { localStorage.setItem("e2e:seeded", "1"); localStorage.setItem("gwella-builder:developer", "1"); } } catch (e) { /* no storage here */ } });
+const stubCdn = async (ctx) => { await developerMode(ctx); return stubRoutes(ctx); };
+const stubRoutes = (ctx) => ctx.route(/cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|example\.org/, (route) => {
   const u = route.request().url();
   if (u.includes("example.org")) return route.fulfill({ body: PIXEL, contentType: "image/png" });
   if (u.includes("quill.js")) return route.fulfill({ path: path.join(QUILL, "quill.js"), contentType: "text/javascript" });
@@ -45,8 +48,8 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   await stubCdn(ctx);
   // Pretend this browser has been here before and is up to date, so the first-visit tour offer and the
   // "what's new" lightbox stay out of the way of the tests below (section 12 tests them on their own).
-  // Developer mode is on too: the Upgrade and Validate views (sections 8-11) are hidden without it. Frames without storage (the sandboxed preview) are skipped.
-  await ctx.addInitScript(() => { try { if (!localStorage.getItem("gwella-builder:visit")) localStorage.setItem("gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })); localStorage.setItem("gwella-builder:developer", "1"); } catch (e) { /* no storage here */ } });
+  // Frames without storage (the sandboxed preview) are skipped. (Developer mode comes from stubCdn.)
+  await ctx.addInitScript(() => { try { if (!localStorage.getItem("gwella-builder:visit")) localStorage.setItem("gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })); } catch (e) { /* no storage here */ } });
   const page = await ctx.newPage();
   // The code lives in the Get code lightbox: open it (on a tab, if one is named) and close it again.
   const codeOpen = (panel) => page.$eval(`${panel} .code-dialog`, (d) => d.open);
@@ -58,7 +61,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const errors = [];
   page.on("pageerror", e => errors.push("pageerror: " + e.message));
   page.on("console", m => { if (m.type() === "error") errors.push("console: " + m.text()); });
-  await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
 
   // 1. no dead strip: header sits at the very top
   const top = await page.$eval("#topbar", e => e.getBoundingClientRect().top);
@@ -745,7 +748,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
 
   // ---- workbench round: collapsing lists, click-to-edit, pop-out, code collapse, rail, narrow --------
   await page.evaluate(() => localStorage.clear());
-  await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
   await page.click('#tabbar .tab-btn:has-text("Resource cards")');
   const card = (n) => `#panel-resource-cards .item-card:nth-child(${n})`;
   const isOpen = (sel) => page.$eval(sel, (e) => e.classList.contains("is-open"));
@@ -1004,7 +1007,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const mob = await browser.newContext({ viewport: { width: 390, height: 800 } });
   await stubCdn(mob);
   const m = await mob.newPage();
-  await m.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+  await m.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
   const overflow = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   ok("10 no horizontal page scroll at 390px", overflow <= 0, "overflow=" + overflow);
   await m.screenshot({ path: path.join(OUT, "ui-mobile.png") });
@@ -1120,10 +1123,10 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   const fresh = async (seed, query) => {
     const c = await browser.newContext({ viewport: { width: 1400, height: 900 } });
     await stubCdn(c);
-    if (seed) await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, [VISIT, JSON.stringify(seed)]);
+    if (seed) await c.addInitScript(([k, v]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, v); } catch (e) { /* the v4 preview is sandboxed: no storage */ } }, [VISIT, JSON.stringify(seed)]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror: " + e.message));
-    await p.goto(BASE + "/index.html" + (query || ""), { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html" + (query || ""), { waitUntil: "networkidle" });
     return { c, p };
   };
   const stored = (p) => p.evaluate((k) => JSON.parse(localStorage.getItem(k)), VISIT);
@@ -1198,25 +1201,22 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
   ok("13 developer mode (as seeded for these tests) shows all four views", (await modesOf(page)).join() === "build,upgrade,validate,changelog");
   ok("13 the header is still a single row in developer mode", (await page.$eval("#topbar", (e) => e.offsetHeight)) < 70, (await page.$eval("#topbar", (e) => e.offsetHeight)) + "px");
   v = await fresh({ lastSeenVersion: current, tours: { build: true } });
-  ok("13 a normal visitor sees only Build and What's changed, and no Upgrade or Validate panels", (await modesOf(v.p)).join() === "build,changelog" && (await v.p.$("#view-upgrade, #view-validate")) === null);
-  ok("13 the header is a single row for a normal visitor", (await v.p.$eval("#topbar", (e) => e.offsetHeight)) < 70);
-  await v.p.goto(BASE + "/index.html#upgrade", { waitUntil: "networkidle" });
-  ok("13 #upgrade does nothing without developer mode", await v.p.isVisible("#view-build"));
-  await v.p.click('.mode-btn[data-view="changelog"]');
-  await v.p.click("#tour-btn");
-  steps = 0; while (await v.p.$(".tour")) { steps++; await v.p.click(".tour-next"); }
-  ok("13 without developer mode the What's changed tour leaves out the Upgrade step", steps === 4, "steps=" + steps);
-  await v.p.goto(BASE + "/index.html?dev#validate", { waitUntil: "networkidle" });
-  ok("13 ?dev turns it on, tidies the address, and #validate then works", (await modesOf(v.p)).join() === "build,upgrade,validate,changelog" && !/dev/.test(new URL(v.p.url()).search) && await v.p.isVisible("#view-validate"));
-  await v.p.reload({ waitUntil: "networkidle" });
-  ok("13 and it is remembered on the next visit", (await modesOf(v.p)).length === 4);
+  const atBuilder = () => v.p.waitForURL(/\/v4\/builder\/$/);
   await v.p.click("#menu-project summary");
   await v.p.click("#dev-off-btn");
-  await v.p.waitForLoadState("networkidle");
-  ok("13 'Developer mode is on · turn off' (Project menu) turns it off again", (await modesOf(v.p)).join() === "build,changelog" && (await v.p.$("#dev-off-btn:not([hidden])")) === null);
-  await v.p.goto(BASE + "/index.html?dev=1", { waitUntil: "networkidle" });
-  await v.p.goto(BASE + "/index.html?dev=off", { waitUntil: "networkidle" });
-  ok("13 ?dev=off also turns it off", (await modesOf(v.p)).length === 2);
+  await atBuilder();
+  ok("13 'Developer mode is on · turn off' leaves version 3 for the current builder", await v.p.isHidden("#link-v3"));
+  for (const address of ["/v3.html", "/index.html", "/index.html#upgrade", "/v3.html?dev=off"]) {
+    await v.p.goto(BASE + address);
+    await v.p.waitForURL(/\/v4\/builder\/(#upgrade)?$/);
+  }
+  ok("13 without developer mode, every old address opens the current builder", await v.p.isHidden("#link-v3"));
+  await v.p.goto(BASE + "/index.html?dev#validate", { waitUntil: "networkidle" });
+  ok("13 ?dev with an old view opens version 3 there", /\/v3\.html#validate$/.test(v.p.url()) && await v.p.isVisible("#view-validate"), v.p.url());
+  await v.p.goto(BASE + "/index.html");
+  await v.p.waitForURL(/\/v4\/builder\/$/);
+  await v.p.waitForSelector("#link-v3:visible");
+  ok("13 in developer mode the front door still opens the current builder, with a link to version 3", true);
   await v.c.close();
 
 
@@ -1296,7 +1296,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (no editor): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     await p.click('#tabbar .tab-btn:has-text("Intro text")');
     ok("14 without the text editor, a plain box with an explanation stands in", await p.isVisible("#panel-hero-text .rich-fallback") && /couldn't load/.test(await p.textContent("#panel-hero-text .field-help")));
     await p.fill("#panel-hero-text .rich-fallback", "First paragraph\n\nSecond <b>one</b>");
@@ -1348,7 +1348,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (narrow): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     ok("14 on a narrow window the header is not pinned to the top", (await p.$eval("#topbar", (e) => getComputedStyle(e).position)) === "static");
     ok("14 and a Jump to preview button shows", await p.isVisible("#panel-section .jump-preview-btn"));
     await c.close();
@@ -1376,7 +1376,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
       }, ["gwella-builder:visit", JSON.stringify(SEED), "gwella-builder:v1", seedPrefs ? JSON.stringify({ blocks: {}, prefs: seedPrefs }) : ""]);
       const p = await c.newPage();
       p.on("pageerror", (e) => errors.push("pageerror (rail " + vw + "): " + e.message));
-      await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
       return { c, p };
     };
     const prefs = (p) => p.evaluate(() => (JSON.parse(localStorage.getItem("gwella-builder:v1") || "{}").prefs) || {});
@@ -1416,7 +1416,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
       const c = await browser.newContext({ viewport: { width: 390, height: 800 } });
       await stubCdn(c);
       const p = await c.newPage();
-      await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+      await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
       const box = await p.$eval(".toast", (t) => { const r = t.getBoundingClientRect(); return { w: r.width, h: r.height }; });
       ok("16 the first-visit tour message on a phone is wide and short", box.w > 250 && box.h < 90, JSON.stringify(box));
       await c.close();
@@ -1431,7 +1431,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (laptop " + vw + "): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     await p.click('#tabbar .tab-btn:has-text("Section")');
     await p.fill("#panel-section .text-field-input", "Laptop check");
     const m = await p.evaluate(() => { const r = (s) => document.querySelector("#panel-section " + s).getBoundingClientRect(); return { stage: Math.round(r(".preview-stage").height), copyBottom: Math.round(r(".copy-html-btn").bottom), codeBottom: Math.round(r(".get-code-btn").bottom), vh: innerHeight }; });
@@ -1450,7 +1450,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify(SEED)]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (stacked " + vw + "): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     await p.click('#tabbar .tab-btn:has-text("Section")');
     const pos = () => p.evaluate(() => { const t = (s) => document.querySelector("#panel-section " + s).getBoundingClientRect().top + scrollY; return { form: Math.round(t(".panel-form")), preview: Math.round(t(".preview-card")), field: Math.round(t(".panel-form input, .panel-form textarea")), vh: innerHeight, overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
     const m = await pos();
@@ -1485,7 +1485,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (feedback " + vw + "): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     const BTN = ".feedback-btn";
     const onScreen = () => p.$eval(BTN, (b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; });
     ok(`15 ${vw}px: the Suggest an improvement button is on screen`, await onScreen());
@@ -1517,7 +1517,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (polish): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     const tabCount = (await p.$$("#tabbar .tab-btn")).length;
     ok("19 every block has a picture in the block list, hidden from screen readers", (await p.$$('#tabbar .tab-btn svg.tab-icon[aria-hidden="true"]')).length === tabCount && tabCount === 13);
     ok("19 the pictures do not change a tab's name", (await p.$$eval("#tabbar .tab-btn", (b) => b.map((x) => x.textContent))).includes("Text around media"));
@@ -1543,7 +1543,7 @@ const ok = (name, cond, extra = "") => { if (!cond) failures++; console.log((con
     await c.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ["gwella-builder:visit", JSON.stringify({ lastSeenVersion: "999.0.0", tours: { build: true } })]);
     const p = await c.newPage();
     p.on("pageerror", (e) => errors.push("pageerror (css/js explain): " + e.message));
-    await p.goto(BASE + "/index.html", { waitUntil: "networkidle" });
+    await p.goto(BASE + "/v3.html", { waitUntil: "networkidle" });
     await p.click('#tabbar .tab-btn:has-text("Accordion")');
     await p.fill("#panel-accordion .text-field-input", "Demo group");
     const rows = await p.$$("#panel-accordion .bullet-row input");

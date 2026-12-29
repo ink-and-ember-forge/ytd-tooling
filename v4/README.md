@@ -1,6 +1,6 @@
 # Version 4: page templates and central CSS/JS
 
-Work in progress, built beside the v3 block builder (which is frozen at 3.7.0 and not touched by anything in this folder). When the v4 page builder is ready it will replace the v3 workflow.
+Version 4 is the main page builder: the repository's main address opens `v4/builder/`. The v3 block builder is frozen at 3.7.0, kept at `v3.html` for developers only (`?dev`).
 
 - **Test pages** (`index.html`, `pages/`, `library/`): placeholder pages for every page template and block, published on GitHub Pages at `/v4/`. They load `dist/` from the checkout, so a change to the central code can be checked here before it is released. Static mockups only, marked `noindex`.
 - **Central CSS and JS** (`src/` built into `dist/`): the source of truth for all v4 styling and behaviour. Live pages load a tagged release (`data-base-version` picks it), never these files from `main`.
