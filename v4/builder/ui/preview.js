@@ -68,10 +68,12 @@ ${lib(VENDOR.fontAwesomeCss, "css")}
 </head><body><div id="page-container" data-theme="${page.theme === "ytydysgu" ? "ytydysgu" : "gwella"}"><div class="card-grid"></div></div></body></html>`;
 }
 
-export function previewDocument(page, { scroll = 0, selected = "page", bodyHtml = null } = {}) {
+// `css` ({ template, bootstrap }) puts stylesheet text in the page instead of a link, so that "Explain this code" can change it.
+export function previewDocument(page, { scroll = 0, selected = "page", bodyHtml = null, css = {} } = {}) {
+  const sheet = (name, link) => (css[name] ? `<style id="ex-${name}">${css[name]}</style>` : link);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8" /><base href="${baseHref}" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="stylesheet" href="${dist("ytd-template.css")}" />
-${lib(VENDOR.bootstrapCss, "css")}
+${sheet("template", `<link rel="stylesheet" href="${dist("ytd-template.css")}" />`)}
+${sheet("bootstrap", lib(VENDOR.bootstrapCss, "css"))}
 ${lib(VENDOR.fontAwesomeCss, "css")}
 <style>html,body{margin:0}.preview-chrome{padding:10px 16px;background:#f1f1f1;border-bottom:1px solid #ddd;font:13px sans-serif;color:#555}.ytd-selected{outline:3px solid #0a7d6c;outline-offset:3px}.card--pathway.ytd-selected[hidden]{display:flex!important}</style>
 </head><body>

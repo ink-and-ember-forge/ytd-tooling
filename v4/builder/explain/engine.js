@@ -1,5 +1,5 @@
 // What "Explain this code" works from: the exact code of the page or of one block, split into lines, and the words for
-// each tag, attribute and class. Pure (no DOM).
+// each tag, attribute and class. Elements are numbered in the order the whole page writes them. Pure (no DOM).
 import { mapHTML } from "../../../src/lib/code-map.js";
 import { renderPage } from "../core/serialize.js";
 import { BLOCKS } from "../blocks/index.js";
@@ -40,29 +40,47 @@ function inside(nodes, out = []) {
   return out;
 }
 
-// -> { html, lines, note, shown } for the whole page (uid "page") or one block.
+const MARK = /^<!--(\/?)ytd:(\d+)-->$/;
+
+// The whole page once: its code, and for each element (by number) its tag, the box round it, and the block it belongs to.
+export function explainPage(page) {
+  const marked = renderPage(page, BLOCKS, { mark: true });
+  const map = mapHTML(marked);
+  const blocks = listBlocks(page);
+  const listed = new Set(blocks.map((b) => b.uid));
+  const stack = [];
+  const elements = [];
+  let body = "";
+  for (const t of map.tokens) {
+    const mark = t.type === "comment" ? MARK.exec(t.text) : null;
+    if (mark) mark[1] ? stack.pop() : stack.push(Number(mark[2]));
+    if (t.type === "open") {
+      const e = map.elements[t.el];
+      elements[t.el] = { tag: e.tag, classes: (e.attrs.class ?? "").split(/\s+/).filter(Boolean), parent: e.parent, uid: stack.findLast((u) => listed.has(u)) ?? "page" };
+      body += t.text.replace(/^<[\w-]+/, `$& data-ex="${t.el}"`); // so the preview can say which one was clicked
+    } else body += t.text;
+  }
+  return { marked, body, map, blocks, elements };
+}
+
+// -> { html, lines, note, label } for the whole page (uid "page") or one block.
 //   html:  the page or block as it will be pasted, with the preview's <!--ytd:n--> marks
 //   lines: [{ depth, kind: "open" | "close" | "text" | "block", el, tag, pieces, text, uid }]
-//   shown: the uids whose elements belong to these lines ([] for the page frame)
-export function explainTarget(page, uid = "page") {
-  const marked = renderPage(page, BLOCKS, { mark: true });
-  const blocks = listBlocks(page);
+export function explainTarget(page, uid = "page", whole = explainPage(page)) {
+  const { marked, map, blocks } = whole;
   const block = blocks.find((b) => b.uid === uid);
   const node = block?.node;
-  const within = block ? marked.slice(marked.indexOf(`<!--ytd:${uid}-->`), marked.indexOf(`<!--/ytd:${uid}-->`)) : marked;
-  const children = inside(node ? node.children : page.children);
-  const folded = new Map(children.map((c) => [c.uid, labelOf(c)]));
-  // the internal items of this block are part of it
-  const shown = new Set();
-  const own = (n) => { shown.add(n.uid); n.children.filter((c) => BLOCKS[c.type].placement === "internal").forEach(own); };
-  if (node) own(node);
-
-  const map = mapHTML(within);
+  const folded = new Map(inside(node ? node.children : page.children).map((c) => [c.uid, labelOf(c)]));
   const lines = [];
   let depth = 0;
+  let within = !node;
   let skipping = 0; // the uid of a folded block we are passing over
+  let html = node ? "" : marked;
   for (const t of map.tokens) {
-    const mark = t.type === "comment" ? /^<!--(\/?)ytd:(\d+)-->$/.exec(t.text) : null;
+    const mark = t.type === "comment" ? MARK.exec(t.text) : null;
+    if (node && mark && Number(mark[2]) === uid) { within = !mark[1]; if (within) html += t.text; continue; }
+    if (!within) continue;
+    if (node) html += t.text;
     if (mark) {
       const n = Number(mark[2]);
       if (!skipping && !mark[1] && folded.has(n)) { skipping = n; lines.push({ depth, kind: "block", uid: n, text: folded.get(n) }); }
@@ -71,14 +89,13 @@ export function explainTarget(page, uid = "page") {
     }
     if (skipping) continue;
     if (t.type === "open") {
-      const el = map.elements[t.el];
-      lines.push({ depth, kind: "open", el: t.el, tag: el.tag, pieces: t.pieces, text: t.text });
-      if (el.close !== null) depth++;
+      const e = map.elements[t.el];
+      lines.push({ depth, kind: "open", el: t.el, tag: e.tag, pieces: t.pieces, text: t.text });
+      if (e.close !== null) depth++;
     } else if (t.type === "close") {
       depth = Math.max(0, depth - 1);
       lines.push({ depth, kind: "close", el: t.el, tag: t.tag, text: t.text });
     } else if (t.text.trim()) lines.push({ depth, kind: "text", text: t.text.trim() });
   }
-  const type = node?.type ?? "page";
-  return { html: within, marked, lines, note: BLOCK_NOTES[type] ?? null, label: block?.label ?? "The whole page", shown: [...shown] };
+  return { html, lines, note: BLOCK_NOTES[node?.type ?? "page"] ?? null, label: block?.label ?? "The whole page" };
 }

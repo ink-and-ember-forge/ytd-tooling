@@ -5,8 +5,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { explainTarget, listBlocks, tagNote, attributeNote, classNote } from "../builder/explain/engine.js";
+import { explainPage, explainTarget, listBlocks, tagNote, attributeNote, classNote } from "../builder/explain/engine.js";
 import { TAGS, ATTRIBUTES, FAMILIES, SOME, CLASSES, BLOCK_NOTES, INTRO } from "../builder/explain/words.js";
+import { parseCss, selectorParts, writeCss, beaten, specificity } from "../builder/explain/css.js";
+import { PROPERTIES, propertyNote, INTERACTIONS } from "../builder/explain/styles.js";
 import { newPage, addNode } from "../builder/core/page.js";
 
 const pages = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../pages");
@@ -46,13 +48,45 @@ test("the whole page shows each block as one line, and a block shows its own ite
   const accordion = listBlocks(page).find((b) => b.type === "accordion");
   const target = explainTarget(page, accordion.uid);
   assert.equal(target.lines.filter((l) => l.tag === "button" && l.kind === "open").length, 2);
-  assert.equal(target.shown.length, 3);
+  assert.equal(explainPage(page).elements.filter((e) => e.uid === accordion.uid && e.classes.includes("accordion-item")).length, 2);
 });
 
 test("the words are short and have no em dashes", () => {
-  const entries = [...Object.values(TAGS), ...Object.values(ATTRIBUTES), ...Object.values(SOME), ...Object.values(CLASSES), ...FAMILIES.map((f) => f[1]), ...Object.values(BLOCK_NOTES), INTRO];
+  const entries = [...Object.values(TAGS), ...Object.values(ATTRIBUTES), ...Object.values(SOME), ...Object.values(CLASSES), ...FAMILIES.map((f) => f[1]), ...Object.values(BLOCK_NOTES), INTRO, ...INTERACTIONS.map(({ when, what, by }) => ({ when, what, by })), ...Object.values(PROPERTIES).map((what) => ({ what }))];
   for (const text of entries.flatMap((e) => Object.values(e))) {
     assert.ok(!text.includes("—"), text);
     for (const sentence of text.split(/(?<=[.?!])\s+/)) assert.ok(sentence.split(/\s+/).length <= 30, sentence);
   }
+});
+
+const sheet = fs.readFileSync(path.join(pages, "../dist/ytd-template.css"), "utf8");
+
+test("every style setting in the central style code has a note", () => {
+  const rules = parseCss(sheet);
+  assert.ok(rules.length > 300);
+  const missing = new Set(rules.flatMap((r) => r.declarations.map((d) => d.prop)).filter((p) => !p.startsWith("--") && !PROPERTIES[p]));
+  assert.deepEqual([...missing], []);
+  assert.match(propertyNote("--card-radius"), /named value/);
+});
+
+test("style rules are read with their nesting and screen widths, and one setting can be switched off", () => {
+  const css = `/* a { } */ .a { color: red; &:hover .b { text-decoration: none !important } @media (max-width: 9px) { margin: 0; } }`;
+  const rules = parseCss(css);
+  assert.deepEqual(rules.map((r) => [r.selector, r.media, r.declarations.map((d) => d.prop)]), [[".a", [], ["color"]], [".a:hover .b", [], ["text-decoration"]], [".a", ["(max-width: 9px)"], ["margin"]]]);
+  const without = writeCss(css, rules, new Set(["0:0"]));
+  assert.equal(parseCss(without).length, 2);
+  assert.match(writeCss(css, rules, new Set(), "hover"), /\.a\[data-ex-state\] \.b\{text-decoration:none!important\}/);
+  const [part] = selectorParts(".a:hover .b");
+  assert.deepEqual([part.state, part.plain, part.anchor], ["hover", ".a .b", ".a"]);
+  assert.equal(selectorParts(".card--link:hover")[0].anchor, null);
+  assert.equal(selectorParts(".x::before")[0].part, "before");
+});
+
+test("the stronger rule wins, and the other setting is marked as beaten", () => {
+  assert.ok(specificity("#page-container .a") > specificity(".a.b.c"));
+  const lost = beaten([
+    { key: "1", prop: "color", important: false, weight: 100, order: 2 },
+    { key: "2", prop: "color", important: false, weight: 200, order: 1 },
+  ]);
+  assert.deepEqual([...lost], ["1"]);
 });
