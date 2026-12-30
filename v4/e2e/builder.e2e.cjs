@@ -1008,6 +1008,37 @@ const server = http.createServer((req, res) => {
     assert.ok(await x.locator("#undo").isDisabled());
     await context.close();
   });
+  await step("on a new day it asks whether to carry on, offers a copy, and does not ask again that day", async () => {
+    const context = await browser.newContext({ viewport: { width: 1400, height: 850 }, acceptDownloads: true });
+    const w = await context.newPage();
+    w.on("pageerror", (e) => errors.push(e.message));
+    await w.route(/(cdnjs|youtube|heiw|jsdelivr)/, (r) => r.abort());
+    await w.goto(base);
+    const yesterday = () => w.evaluate(async () => {
+      const { newPage } = await import("./core/page.js");
+      const page = newPage("information");
+      page.meta.title = "Kept page";
+      localStorage.setItem("ytd-v4-builder:project", JSON.stringify({ app: "ytd-v4-builder", schema: 1, savedAt: Date.now() - 36 * 3600 * 1000, page }));
+    });
+    await yesterday();
+    await w.reload();
+    const ask = w.locator("#welcome");
+    assert.match(await ask.innerText(), /You were working on “Kept page”\. You last had it open on/);
+    const [download] = await Promise.all([w.waitForEvent("download"), ask.getByRole("button", { name: "Save a copy to a file" }).click()]);
+    assert.equal(download.suggestedFilename(), "kept-page.page.json");
+    await w.reload(); // not answered yet, so it asks again
+    await ask.getByRole("button", { name: "Carry on" }).click();
+    assert.equal(await w.locator("#form-title").textContent(), "Page settings");
+    await w.reload();
+    await w.locator("#form-title").waitFor();
+    assert.equal(await ask.count(), 0);
+    await yesterday();
+    await w.reload();
+    await ask.getByRole("button", { name: "Start a new page" }).click();
+    await w.locator('[data-act="cancel"]').click(); // the old page is still there to go back to
+    assert.equal(await w.getByLabel("Page title").inputValue(), "Kept page");
+    await context.close();
+  });
   await step("the Welsh round trip: set a Welsh link, download the document, upload it filled in, and undo in one step", async () => {
     const context = await browser.newContext({ viewport: { width: 1400, height: 850 }, acceptDownloads: true });
     const tr = await context.newPage();
