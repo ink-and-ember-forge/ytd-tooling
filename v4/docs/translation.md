@@ -22,7 +22,7 @@ Everything a reader or a screen reader meets, in page order:
 
 - the words on the page, split into sentences;
 - text only screen readers get (such as "(opens in a new tab)");
-- picture descriptions, screen reader labels, tooltips, hints, button words that change, and the search words that find a card;
+- picture descriptions, screen reader labels, tooltips, hints, button words that change, and the search words that find a profession group (not those on resource cards, which nothing on a built page searches);
 - the date after "Webpage last updated on" (give the date in Welsh form).
 
 Links, bold text and similar inside a sentence appear as numbered tags, `<1>policy</1>`, so the Welsh can put them where Welsh word order needs them. Each Welsh sentence must keep the same tags, closed in order; a sentence that doesn't is flagged "Needs checking" and stays in English until fixed.

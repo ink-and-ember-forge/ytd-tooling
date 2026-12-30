@@ -134,7 +134,8 @@ export function scan(root, { whole = {} } = {}) {
 
   const attrUnits = (el) => {
     for (const [name, kind] of ATTRIBUTES) {
-      const value = el.getAttribute?.(name);
+      // a resource card's search words are not listed: the builder's pages have no box that searches them
+      const value = name === "data-filter" && el.classList.contains("card") ? null : el.getAttribute?.(name);
       if (value && hasWords(value)) units.push({ type: "attr", section: place(), el, name, kind, context: tag(el), source: collapse(value).trim() });
     }
   };
