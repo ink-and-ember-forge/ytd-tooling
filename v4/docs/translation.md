@@ -4,7 +4,7 @@ The Welsh translation view (button at the top of the builder) follows the job: *
 
 ## The view
 
-Progress, three menus (**Download for translation**, **Bring back the Welsh**, **More**), then either **To check** or **All sentences**. To check lists only sentences with no Welsh, with tags that don't match, or marked **Please check** after an import, plus Welsh whose English was edited. When there is nothing, it says so. A page with no Welsh at all shows no list until All sentences is chosen.
+Progress, three menus (**Download for translation**, **Bring back the Welsh**, **More**), then either **To check** or **All sentences**. To check lists only sentences with no Welsh, with tags that don't match, or marked **Please check** after an import, plus Welsh whose English was edited. When there is nothing, it says so. A page with no Welsh at all shows no list until All sentences is chosen. In All sentences, every section starts closed (**Open all sections** and **Close all sections** work them together), and two tick boxes hide standard wording and sentences that already have Welsh. A sentence stays in the list while you type its Welsh.
 
 ## The round trip with the translation team
 

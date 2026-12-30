@@ -308,6 +308,7 @@ const server = http.createServer((req, res) => {
     assert.ok(await page.locator(".tr-empty").isVisible(), "a page with no Welsh shows no list until asked");
     assert.equal(await page.locator(".tr-row:visible").count(), 0);
     await page.getByRole("button", { name: "All sentences" }).click();
+    await page.getByRole("button", { name: "Open all sections" }).click();
     assert.ok((await page.locator(".tr-row").count()) > 10);
     const row = page.locator(".tr-row", { hasText: "Back to Top" }).first();
     await row.locator("textarea").fill("Yn ôl i'r brig");
@@ -1039,6 +1040,39 @@ const server = http.createServer((req, res) => {
     assert.equal(await w.getByLabel("Page title").inputValue(), "Kept page");
     await context.close();
   });
+  await step("All sentences: sections start closed, and standard wording and translated sentences can be hidden", async () => {
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const f = await context.newPage();
+    f.on("pageerror", (e) => errors.push(e.message));
+    await f.route(/(cdnjs|youtube|heiw|jsdelivr)/, (r) => r.abort());
+    await f.goto(base);
+    await f.locator('[data-template="information"]').click();
+    await f.getByLabel("Page title").fill("Filter me");
+    await f.getByRole("button", { name: "Welsh translation" }).click();
+    await f.getByRole("button", { name: "All sentences" }).click();
+    const seen = () => f.locator(".tr-row:visible").count();
+    assert.equal(await seen(), 0);
+    const first = f.locator(".tr-grouptoggle:visible").first();
+    await first.click();
+    assert.equal(await first.getAttribute("aria-expanded"), "true");
+    assert.ok(await seen());
+    await f.getByRole("button", { name: "Open all sections" }).click();
+    const all = await seen();
+    await f.getByLabel("Hide standard wording").check();
+    assert.ok((await seen()) < all);
+    assert.equal(await f.locator(".tr-row:visible .tr-badge", { hasText: "Standard wording" }).count(), 0);
+    await f.getByLabel("Hide sentences that have Welsh").check();
+    const row = f.locator(".tr-row:visible", { hasText: "Filter me" });
+    await row.locator("textarea").fill("Hidlo fi");
+    assert.equal(await row.count(), 1, "a row stays while its Welsh is typed");
+    await f.getByLabel("Hide sentences that have Welsh").uncheck();
+    await f.getByLabel("Hide sentences that have Welsh").check();
+    assert.equal(await row.count(), 0);
+    await f.getByRole("button", { name: "Close all sections" }).click();
+    assert.equal(await seen(), 0);
+    await f.screenshot({ path: process.env.FILTER_SHOT ?? "/dev/null", type: "png" });
+    await context.close();
+  });
   await step("the Welsh round trip: set a Welsh link, download the document, upload it filled in, and undo in one step", async () => {
     const context = await browser.newContext({ viewport: { width: 1400, height: 850 }, acceptDownloads: true });
     const tr = await context.newPage();
@@ -1058,6 +1092,7 @@ const server = http.createServer((req, res) => {
     await tr.reload();
     await tr.getByRole("button", { name: "Welsh translation" }).click();
     await tr.getByRole("button", { name: "All sentences" }).click();
+    await tr.getByRole("button", { name: "Open all sections" }).click();
     const row = tr.locator(".tr-row", { hasText: "Read the" });
     const rows = await tr.locator(".tr-row").count();
     // the Link control: closed to begin with, opened and filled from the keyboard
