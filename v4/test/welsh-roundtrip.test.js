@@ -132,3 +132,38 @@ test("tags are only put back when every one has its own formatted words", () => 
   assert.equal(restoreTags("<1>a</1> and <2>b</2>.", tags, { text: "x a y.", spans: [span(0, 1), span(4, 5)] }), "<1>x</1> a <2>y</2>.");
   assert.equal(restoreTags("Press <1/> now.", { 1: "img" }, { text: "Pwyswch nawr.", spans: [] }), null);
 });
+
+// a filled document with one row for each pair, each side a list of paragraphs
+const filledBack = (pairs) => readDocumentXml(`<w:tbl>${pairs.map((pair) => `<w:tr>${pair.map((lines) => `<w:tc>${lines.map((l) => `<w:p><w:r>${l}</w:r></w:p>`).join("")}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>`);
+const t = (text) => `<w:t xml:space="preserve">${text}</w:t>`;
+const pageWith = (html) => {
+  const page = addNode(newPage("information"), null, "text").page;
+  page.meta.title = "A title";
+  page.children[0].values.html = html;
+  return page;
+};
+
+test("a page sentence that reads like one of our labels is still filled", () => {
+  const page = pageWith("<p>Date:</p><p>Venue:</p>");
+  for (const english of [[t("Date:")], [t("PARAGRAPH:"), t("Date:")]]) {
+    const found = compareDocument(page, filledBack([[english, [t("Dyddiad:")]]]), opts);
+    assert.deepEqual(found.filled.map((f) => [f.english, f.welsh]), [["Date:", "Dyddiad:"]]);
+  }
+  // in one box with another line under it
+  const both = compareDocument(page, filledBack([[[t("PARAGRAPH:"), t("Date:"), t("Venue:")], [t("Dyddiad:"), t("Lleoliad:")]]]), opts);
+  assert.deepEqual(both.filled.map((f) => f.welsh), ["Dyddiad:", "Lleoliad:"]);
+  // our own label, left alone in the Welsh box, is not taken as Welsh
+  const bare = compareDocument(page, filledBack([[[t("PARAGRAPH:"), t("Date:")], [t("PARAGRAPH:")]]]), opts);
+  assert.equal(bare.filled.length, 0);
+  assert.equal(bare.empty, 1);
+});
+
+test("any kind of hyphen or dash matches, however the document wrote it", () => {
+  for (const mark of ["\u2010", "\u2011", "\u2012", "\u2015", "\u2212"]) {
+    const page = pageWith(`<p>A follow${mark}up meeting.</p>`);
+    for (const english of [t("A follow-up meeting."), `${t("A follow")}<w:noBreakHyphen/>${t("up meeting.")}`]) {
+      const found = compareDocument(page, filledBack([[[english], [t("Cyfarfod dilynol.")]]]), opts);
+      assert.deepEqual(found.filled.map((f) => f.welsh), ["Cyfarfod dilynol."], `U+${mark.codePointAt(0).toString(16)}`);
+    }
+  }
+});

@@ -1,0 +1,161 @@
+// What "Explain this code" says. Three things for each entry: what it does, how it works, and what goes wrong without it
+// (`without`). Written for someone who has never seen HTML. Plain words, short sentences (docs/STYLEGUIDE.md).
+
+const e = (name, what, how = "", without = "") => ({ name, what, how, without });
+
+export const INTRO = {
+  tag: "A web page is made of boxes inside boxes. Each box starts with an opening tag, such as <p>, and ends with a closing tag, such as </p>.",
+  attribute: "An attribute is an extra setting written inside an opening tag, as name=\"value\".",
+};
+
+export const TAGS = {
+  div: e("A plain box", "Groups things together. On its own it looks like nothing.", "Its class tells the style code how it should look.", "The things inside lose their shared layout."),
+  section: e("A part of the page", "Holds a heading and everything under it.", "Screen readers can move from section to section.", "The words still show, but the page loses its structure."),
+  header: e("The top of something", "Holds what comes first, such as the banner picture."),
+  nav: e("A set of links for moving around", "Holds links such as the contents list.", "Screen readers list it as navigation, so people can jump to it."),
+  h1: e("The page title", "The biggest heading.", "A page has only one.", "People and search engines can't tell what the page is about."),
+  h2: e("A section heading", "The heading for a main part of the page.", "Headings go in order: h2 under the title, h3 under an h2.", "Screen reader users can't skim the page."),
+  h3: e("A smaller heading", "A heading inside a section."),
+  h4: e("A heading inside an h3", "A smaller heading again."),
+  h5: e("A very small heading", "Used inside an h4."),
+  h6: e("The smallest heading", "Used inside an h5."),
+  p: e("A paragraph", "A block of text with space around it.", "A new paragraph starts on a new line.", "Text runs together."),
+  a: e("A link", "Takes people somewhere else when they choose it.", "The href inside says where.", "The words show, but nothing happens when you choose them."),
+  img: e("A picture", "Shows a picture.", "The src says which picture. It has no closing tag, because nothing goes inside it."),
+  ul: e("A bulleted list", "Holds list items in no particular order.", "Each item is an li.", "The items lose their bullets and screen readers don't say how many there are."),
+  ol: e("A numbered list", "Holds list items in order.", "Each item is an li. The numbers are added for you."),
+  li: e("A list item", "One line of a list.", "It only belongs inside a ul or an ol."),
+  span: e("A label for a few words", "Marks part of a line so it can be styled.", "It changes nothing by itself.", "Those words look like the rest of the line."),
+  strong: e("Important words", "Shows words in bold.", "Screen readers know the words matter."),
+  em: e("Stressed words", "Shows words in italics."),
+  br: e("A new line", "Starts a new line without starting a new paragraph."),
+  sup: e("Raised text", "Small text above the line, such as a reference number."),
+  small: e("Small print", "Words shown smaller than the rest."),
+  button: e("A button", "Something you choose that changes the page you are on.", "A link goes somewhere. A button does something here.", "People using a keyboard can't reach it."),
+  i: e("An icon", "Shows a small symbol.", "The class names pick the symbol from an icon set called Font Awesome. It is empty on purpose."),
+  table: e("A table", "Information in rows and columns."),
+  thead: e("The heading rows of a table", "Holds the rows that name the columns."),
+  tbody: e("The main rows of a table", "Holds the rows of information."),
+  tr: e("A table row", "One row, holding its cells."),
+  th: e("A heading cell", "Names a column or a row.", "Screen readers read it with each cell it names."),
+  td: e("A table cell", "One box of information."),
+  caption: e("The name of a table", "Says what the table shows."),
+  blockquote: e("A quotation", "Words that someone else said or wrote."),
+  figure: e("A picture with its own words", "Keeps a picture and its caption together."),
+  figcaption: e("A caption", "The words that go with a picture."),
+  dl: e("A list of terms", "Pairs of a name and what it means."),
+  dt: e("A term", "The name being explained."),
+  dd: e("The meaning", "What the term before it means."),
+  details: e("A box that opens", "Hides words until someone chooses the summary line.", "The browser does this itself. No code is needed."),
+  summary: e("The line that opens a box", "The part you can see and choose."),
+  input: e("A box or tick box to fill in", "Takes what someone types or chooses.", "It has no closing tag."),
+  label: e("The name of a form field", "Says what to type or choose.", "Choosing the label chooses the field.", "Screen reader users don't know what the field is for."),
+  select: e("A list to choose from", "A drop-down list."),
+  option: e("One choice", "A single choice in a drop-down list."),
+  fieldset: e("A group of choices", "Keeps related tick boxes together."),
+  legend: e("The name of a group", "Says what a group of choices is about."),
+  script: e("Code that does something", "Holds instructions for the browser."),
+  iframe: e("A page inside the page", "Shows something from another website, such as a video."),
+  video: e("A video", "Plays a video file."),
+  source: e("A file to play", "Says where a video or sound file is."),
+  track: e("Subtitles", "Gives a video its captions."),
+};
+
+export const ATTRIBUTES = {
+  id: e("A name for this one box", "No two boxes on a page may share it.", "Links and other code use it to find this box. A link to #name jumps to it.", "Links that point here stop working."),
+  class: e("What kind of box this is", "The style code finds boxes by their class and decides how they look.", "One box can have several, with spaces between them.", "The box shows with no styling."),
+  href: e("Where the link goes", "A web address, or # and a name to jump to somewhere on this page.", "", "The link does nothing."),
+  src: e("Which file to show", "The web address of a picture, video or code file.", "", "A broken picture, or nothing at all."),
+  alt: e("The picture in words", "A short description for people who can't see the picture.", "Leave it empty (alt=\"\") if the picture is only decoration.", "Screen readers may read out the file name."),
+  target: e("Where the link opens", "_blank means a new tab."),
+  rel: e("A safety setting for links", "noopener noreferrer stops the new tab reaching back into your page."),
+  type: e("What kind of button or field", "For example, button means it does not send a form."),
+  style: e("Styling on this box only", "Sets how this one box looks.", "Classes are usually better, because they change every box at once."),
+  role: e("What this box acts as", "Tells screen readers how to treat it."),
+  tabindex: e("Keyboard order", "0 lets people reach this box with the Tab key."),
+  download: e("Save, don't open", "The link downloads the file."),
+  hidden: e("Not shown", "The box is hidden until code removes this."),
+  width: e("How wide", "Sets the width."),
+  height: e("How tall", "Sets the height."),
+  value: e("The value of a choice", "What the code reads when this is chosen."),
+  placeholder: e("Grey hint text", "Shows in an empty field. It is not a label."),
+  for: e("Which field a label names", "Matches the id of a field."),
+  autocomplete: e("Browser suggestions", "off stops the browser suggesting what to type."),
+  scope: e("What a heading cell names", "col names a column. row names a row."),
+  open: e("Starts open", "The box is already open when the page loads."),
+};
+
+// Attributes by the start of their name.
+export const FAMILIES = [
+  ["aria-", e("A note for screen readers", "Says something that sighted people can see, such as whether a box is open.", "It changes nothing on screen.", "Screen reader users lose that information.")],
+  ["data-bs-", e("An instruction for Bootstrap", "Bootstrap is ready-made code the page borrows. It reads this to know what to open or close.", "", "Choosing the button does nothing.")],
+  ["data-", e("A note for the page's code", "Stores something our own code reads. It changes nothing on screen.", "", "The feature that reads it may stop working.")],
+];
+
+export const SOME = {
+  "aria-expanded": e("Is it open?", "false means closed. true means open.", "The code changes it each time you open or close the box."),
+  "aria-controls": e("Which box this opens", "Matches the id of the box that opens."),
+  "aria-labelledby": e("Which words name this box", "Matches the id of a heading."),
+  "aria-label": e("A name you can't see", "Read out by screen readers in place of visible words."),
+  "aria-hidden": e("Skip this", "Screen readers ignore it, because it is only decoration."),
+  "data-bs-toggle": e("What kind of opening", "collapse means a box that slides open and shut."),
+  "data-bs-target": e("Which box to open", "# then the id of the hidden box."),
+  "data-bs-parent": e("One open at a time", "Every item names the same accordion. Opening one closes the others."),
+  "data-theme": e("Which brand", "Sets the colours: gwella or ytydysgu."),
+  "data-base-version": e("Which version of the design", "4 means the newest version 4."),
+  "data-ytd-footer": e("Put the shared footer here", "The page's code fills this box with the footer that every page shares."),
+  "data-filter": e("Words to search by", "The page's search box matches what people type against these."),
+};
+
+export const CLASSES = {
+  "standard-container": e("Keeps the page a sensible width", "Stops content stretching right across a wide screen."),
+  header: e("The banner area", "Holds the picture at the top."),
+  "main-grid": e("The page layout", "Places the contents list beside the main part on wide screens."),
+  "content-column": e("The main column", "Holds the title, contents list and main part."),
+  "content-body": e("The main part of your page", "Your blocks go in here."),
+  "toc-link": e("A contents list link", "Styles each link in the contents list."),
+  timestamp: e("The last updated line", "Small text at the end of the page."),
+  timestamp__date: e("The date", "Marks the date inside that line."),
+  "site-footer": e("The shared footer", "Marks where the footer goes."),
+  "back-to-top": e("The back to top button", "Appears after you scroll down. Choosing it returns you to the top."),
+  "visually-hidden": e("Read out, but not seen", "Hides words from sight while screen readers still read them."),
+  accordion: e("An accordion", "Holds the titles that open and close."),
+  "accordion-item": e("One item", "Keeps a title and its hidden box together."),
+  "accordion-header": e("The title's heading", "Makes the title a real heading."),
+  "accordion-button": e("The clickable title", "Gives the title its button look and arrow."),
+  collapsed: e("Closed for now", "Points the arrow the closed way. The code removes it when the item opens."),
+  "accordion-button-text": e("The title words", "Holds the words you typed as the title."),
+  "accordion-collapse": e("The part that slides", "Wraps the hidden words so they can open and close."),
+  collapse: e("Hidden until opened", "Bootstrap hides this box. It adds show when you open it."),
+  "accordion-body": e("The inside of the item", "Your blocks for this item go here."),
+  "btn-group": e("A row of buttons", "Lines the buttons up, centred."),
+  "btn-group--start": e("Buttons on the left", "Moves the row to the left."),
+  "btn-group--stack": e("Buttons one under another", "Stacks them."),
+  btn: e("Looks like a button", "It is still a link. This class only changes how it looks."),
+  "btn--outline": e("Second choice", "White with a border, so the main button stands out."),
+  "button-icon": e("A button's icon", "Spaces the icon from the words."),
+};
+
+// The blocks that have their own walk-through so far.
+export const BLOCK_NOTES = {
+  page: {
+    what: "Every page has the same frame. Your blocks sit inside it.",
+    how: "The banner comes first, then the title, the contents list and the main part. The footer and the back to top button come last.",
+    try: "Find the words of your title in the code. They sit between <h1> and </h1>.",
+  },
+  section: {
+    what: "A heading with the blocks that belong under it.",
+    how: "The section has an id made from its heading. The contents list links to that id.",
+    try: "Change only the words between <h2> and </h2> and the heading changes. Leave the id alone, or links to it stop working.",
+  },
+  accordion: {
+    what: "A list of titles that open and close.",
+    how: "Each title is a button. It names the box it opens. Bootstrap's code does the opening. Every item names the same accordion, so one is open at a time.",
+    try: "Change a title between the two span tags. The ids have to match in pairs, so leave them alone.",
+  },
+  buttons: {
+    what: "One or more buttons that go somewhere.",
+    how: "Each one is really a link, styled to look like a button.",
+    try: "Change the words between the tags to rename a button. Change the href to send it somewhere else.",
+  },
+};

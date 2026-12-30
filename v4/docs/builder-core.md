@@ -104,6 +104,7 @@ Each card has **Open in a new tab** (a tick box, never worked out from the addre
 
 These are differences in the mockups, not bugs in the builder. Each stays Custom code until the page or the library changes.
 
+- **Explain this code** (Project menu): `builder/explain/words.js` holds what it says, `engine.js` lines up the code. Section, Accordion, Buttons and the page frame have walk-throughs (`BLOCK_NOTES`); every other block gets the general notes. A new tag or setting needs a note, or `test/explain.test.js` fails.
 - **Resource card search words:** `data-filter` holds hand-picked words ("first week video" for a card titled "A first week done well"), so cards have an optional Search words field. Blank means the title and kind. The builder has no field for them, because its pages have no box that searches cards; words already on an opened page are kept.
 - **Hub home:** a bare `<h2>` outside a section.
 - **`mock-new`:** a highlight that marks new blocks on the stakeholder pages. It is in the mockup CSS only and never on a live page. What it wraps (contact card, link list, course cards, events list) is a to-do list for the library.
