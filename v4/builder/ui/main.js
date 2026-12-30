@@ -12,6 +12,7 @@ import { createExport } from "./export.js";
 import { drawPicker } from "./picker.js";
 import { createTranslate } from "./translate.js";
 import { createWelshImport } from "./import-welsh.js";
+import { createUpload } from "./upload.js";
 import { welshPageHtml } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
@@ -75,7 +76,8 @@ for (const type of ["keydown", "input"]) document.addEventListener(type, (e) => 
 const typing = () => performance.now() - lastKey < 500;
 
 const welshImport = createWelshImport(store);
-const translate = createTranslate($("translate"), store, { onImportWelsh: () => welshImport.open(), onChange: () => preview.schedule(typing() ? TYPING_PAUSE : undefined) });
+const upload = createUpload(store);
+const translate = createTranslate($("translate"), store, { onImportWelsh: () => welshImport.open(), onUpload: () => upload.open(), onChange: () => preview.schedule(typing() ? TYPING_PAUSE : undefined) });
 
 function setMode(next) {
   mode = next;

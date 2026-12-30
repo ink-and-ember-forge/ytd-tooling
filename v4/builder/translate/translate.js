@@ -2,7 +2,8 @@
 // Translations belong to the page (`page.translations`), so they save with it, undo with it, and travel in the project file.
 import { BLOCKS } from "../blocks/index.js";
 import { renderPage, assetTags } from "../core/serialize.js";
-import { translateRoot } from "./segments.js";
+import { scan, translateRoot } from "./segments.js";
+import { applyLinks, linksBySentence } from "./links.js";
 import { TERMS } from "./terms.js";
 import { renderFooter, footerFor } from "../core/footer.js";
 
@@ -24,7 +25,33 @@ export function setWelsh(page, english, welsh) {
   delete memory[english]; // an older save may have kept it under the exact English
   if (clean) memory[keyOf(english)] = clean;
   else delete memory[keyOf(english)];
-  return { ...page, translations: { ...t, memory } };
+  const review = { ...t.review };
+  delete review[keyOf(english)]; // Welsh that has been written again no longer needs looking at
+  return { ...page, translations: { ...t, memory, review } };
+}
+
+// The Welsh web address for an English one. Blank means "use the English address".
+export function setLink(page, english, welsh) {
+  const t = translationsOf(page);
+  const links = { ...t.links };
+  const clean = welsh.trim();
+  if (clean && clean !== english) links[english] = clean;
+  else delete links[english];
+  return { ...page, translations: { ...t, links } };
+}
+
+// "This Welsh is right": a sentence an import was not sure about has been looked at.
+export function confirmReview(page, english) {
+  const t = translationsOf(page);
+  const review = { ...t.review };
+  delete review[keyOf(english)];
+  return { ...page, translations: { ...t, review } };
+}
+
+// Welsh that came back with no English to go with it, taken off the list.
+export function dismissUnplaced(page, welsh) {
+  const t = translationsOf(page);
+  return { ...page, translations: { ...t, unplaced: (t.unplaced ?? []).filter((w) => w !== welsh) } };
 }
 
 // "Keep this paragraph as one piece": for when the automatic split into sentences is wrong. Keyed by the paragraph's English.
@@ -44,10 +71,12 @@ export const lookupFor = (page) => {
 function welshRoot(page, parse, registry) {
   const holder = parse(renderPage(page, registry)); // no preview markers: this is the real page
   const root = holder.querySelector("#page-container");
+  const links = linksBySentence(root, scan(root, { whole: translationsOf(page).whole }), keyOf); // before the words change
   const rows = translateRoot(root, lookupFor(page), { whole: translationsOf(page).whole });
+  applyLinks(root, translationsOf(page).links);
   const slot = root.querySelector("[data-ytd-footer]");
   if (slot) slot.innerHTML = renderFooter(footerFor(page.theme), "cy");
-  return { root, rows };
+  return { root, rows, links };
 }
 
 // One row per different English phrase (ignoring capitals). It is listed in the first titled section it appears in (so a section's heading
@@ -89,8 +118,9 @@ export function bySection(rows) {
 }
 
 export function analyse(page, { parse, registry = BLOCKS }) {
-  const { rows } = welshRoot(page, parse, registry);
-  const list = unique(rows);
+  const { rows, links } = welshRoot(page, parse, registry);
+  const review = translationsOf(page).review ?? {};
+  const list = unique(rows).map((r) => ({ ...r, links: links.get(keyOf(r.source)) ?? [], review: r.state === "done" ? review[keyOf(r.source)] : undefined }));
   return {
     rows: list,
     total: list.length,
