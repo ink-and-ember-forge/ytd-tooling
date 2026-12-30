@@ -37,7 +37,11 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
   let groups = [];
   let reviewEl = null;
   const rowEls = new Map(); // lower-case English -> { li, area, badge, problem }
-  const groupEls = []; // { group, el, count }
+  const groupEls = []; // { group, el, count, list, toggle }
+  // "All sentences" only: which sections are open (all start closed), and what is filtered out
+  const openGroups = new Set();
+  const hide = { standard: false, welsh: false };
+  let filtered = new Set(); // worked out when a filter changes, so a row does not vanish while its Welsh is being typed
 
   const run = () => analyse(store.page, { parse: parseHtml });
   const keyOf = (r) => r.source.toLowerCase().replace(/\s+/g, " ");
@@ -64,16 +68,23 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
     e.confirm.hidden = !r.review;
     e.area.setAttribute("aria-invalid", r.state === "problem" ? "true" : "false");
   };
-  const shows = (r) => view === "all" || (hasWelsh() && attention.has(keyOf(r)));
+  const shows = (r) => (view === "all" ? !filtered.has(keyOf(r)) : hasWelsh() && attention.has(keyOf(r)));
+  const refilter = () => { filtered = new Set(analysis.rows.filter((r) => (hide.standard && r.standard) || (hide.welsh && r.welsh.trim())).map(keyOf)); };
   const applyFilter = () => {
     if (hasWelsh()) for (const r of analysis.rows) if (needsAttention(r)) attention.add(keyOf(r));
     for (const r of analysis.rows) rowEls.get(keyOf(r)).li.hidden = !shows(r);
     for (const g of groupEls) {
       const mine = analysis.rows.filter((r) => g.group.rows.some((x) => keyOf(x) === keyOf(r)));
       g.el.hidden = !mine.some(shows);
+      const open = view === "check" || openGroups.has(g.group.id);
+      g.list.hidden = !open;
+      g.toggle.setAttribute("aria-expanded", String(open));
+      g.toggle.disabled = view === "check";
       g.count.textContent = `${mine.filter((r) => r.state === "done").length} of ${mine.length} done`;
     }
     root.querySelector(".tr-body").hidden = view === "check" && !analysis.rows.some(shows);
+    root.querySelector(".tr-filters").hidden = view !== "all";
+    root.querySelector(".tr-allfiltered").hidden = view !== "all" || !analysis.total || analysis.rows.some(shows);
     const note = root.querySelector(".tr-empty");
     const nothingWaiting = !analysis.rows.some(needsAttention) && reviewEl.hidden;
     note.hidden = view === "all" || !analysis.total || (hasWelsh() && !nothingWaiting);
@@ -189,9 +200,11 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
       const list = h("ol", { className: "tr-rows" });
       const count = h("span", { className: "tr-groupcount" });
       const headingId = `tr-group-${group.id}`;
+      const toggle = h("button", { type: "button", className: "tr-grouptoggle", textContent: group.label });
+      toggle.onclick = () => { openGroups.has(group.id) ? openGroups.delete(group.id) : openGroups.add(group.id); applyFilter(); };
       const el = h("section", { className: "tr-group", "aria-labelledby": headingId },
-        h("h3", { id: headingId, className: "tr-grouphead" }, group.label, count), list);
-      groupEls.push({ group, el, count });
+        h("h3", { id: headingId, className: "tr-grouphead" }, toggle, count), list);
+      groupEls.push({ group, el, count, list, toggle });
 
       for (const r of group.rows) {
         const i = n++;
@@ -238,6 +251,12 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
     const menu = (label, id, ...items) => h("details", { className: "menu", id }, h("summary", { textContent: label }), h("div", { className: "menu-panel" }, ...items));
     const item = (textContent, onclick, extra = {}) => h("button", { type: "button", className: "menu-item", textContent, onclick: (e) => { e.target.closest("details").open = false; onclick(); }, ...extra });
     const unplaced = translationsOf(store.page).unplaced ?? [];
+    const filter = (id, key, text) => h("label", { className: "check" }, h("input", { type: "checkbox", id, checked: hide[key], onchange: (e) => { hide[key] = e.target.checked; refilter(); applyFilter(); } }), text);
+    const every = (textContent, open) => h("button", { type: "button", className: "mini", textContent, onclick: () => { for (const g of groups) open ? openGroups.add(g.id) : openGroups.delete(g.id); applyFilter(); } });
+    const filters = h("div", { className: "tr-filters", role: "group", "aria-label": "Filter the sentences" },
+      filter("tr-hide-standard", "standard", "Hide standard wording"),
+      filter("tr-hide-welsh", "welsh", "Hide sentences that have Welsh"),
+      every("Open all sections", true), every("Close all sections", false));
 
     root.append(...[
       h("div", { className: "pane-head" },
@@ -254,6 +273,7 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
           menu("More", "tr-more",
             item("Mark all Welsh as up to date", () => store.apply((p) => syncBaseline(p, { parse: parseHtml }, { all: true }), { source: "translate-split" }), { id: "tr-uptodate", title: "Take the Welsh as it is to be right for the English as it is. Nothing is pointed out until the English is edited again." }))),
         h("div", { className: "tr-views mode-switch", role: "group", "aria-label": "Which sentences to show" }, checkTab, allTab),
+        filters,
         Object.keys(baselineOf(store.page)).length ? null : h("p", { className: "help tr-nowelsh", textContent: "No Welsh has been imported for this page. If you have its Welsh version, use Bring back the Welsh: the builder can then point out Welsh that needs checking when you edit the English." })),
       (reviewEl = h("section", { className: "tr-review", "aria-labelledby": "tr-review-title", hidden: true })),
       unplaced.length
@@ -262,12 +282,14 @@ export function createTranslate(root, store, { onChange, onImportWelsh = () => {
             ...unplaced.map((w) => h("div", { className: "tr-change" }, h("p", { className: "tr-line", lang: "cy", textContent: w }), h("button", { type: "button", className: "mini", textContent: "Take off the list", onclick: () => store.apply((p) => dismissUnplaced(p, w), { source: "translate-split" }) }))))
         : null,
       h("p", { className: "tr-empty", role: "status", hidden: true }),
+      h("p", { className: "tr-allfiltered", role: "status", hidden: true, textContent: "Every sentence is filtered out. Untick a filter to see them." }),
       body].filter(Boolean));
     checkTab.setAttribute("aria-pressed", String(view === "check"));
     allTab.setAttribute("aria-pressed", String(view === "all"));
     paintReview();
     analysis.rows.forEach(paintRow);
     paintSummary();
+    refilter();
     applyFilter();
   };
 
