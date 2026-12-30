@@ -27,7 +27,6 @@ export default {
         { type: "text", id: "kind", label: "Kind", help: "For example PDF, Article or Video." },
         { type: "text", id: "fileSize", label: "File size (optional)", help: "For a file people download. For example PDF, 584KB. It shows in brackets under the title." },
         { type: "text", id: "detail", label: "Detail (optional)", help: "Shown after the kind. For example 4 minutes." },
-        { type: "text", id: "keywords", label: "Search words (optional)", help: "Words people can type to find this card. Leave blank to use the title and kind." },
       ],
     },
   ],
@@ -35,6 +34,7 @@ export default {
   generateHTML: (v) => {
     const cards = v.cards
       .map((c) => {
+        // The words the page script's filter matches. The builder asks for none, but keeps any that an opened page already has.
         const filter = esc((c.keywords || `${c.title} ${c.kind}`).trim().toLowerCase());
         const tab = c.newTab ? newTabAttrs(c.url) : "";
         const tail = c.newTab ? NEW_TAB_TAIL : "";

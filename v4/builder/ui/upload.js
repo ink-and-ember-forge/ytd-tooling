@@ -30,8 +30,11 @@ export function createUpload(store, { onApplied = () => {} } = {}) {
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const list = (summary, items, show, open) => (items.length ? el("details", { open: !!open }, el("summary", { textContent: summary }), el("ul", { className: "import-list" }, ...items.map((x) => el("li", {}, ...[show(x)].flat())))) : null);
 
-  const report = (found) => {
+  // `restore` is the tick box: put back numbered tags the translator deleted, using their bold and blue text
+  const report = (read, restore = true) => {
     const opts = { parse: parseHtml };
+    const found = compareDocument(store.page, read, opts, { restore });
+    const could = restore ? found.restored.length : compareDocument(store.page, read, opts).restored.length;
     const ticks = found.differs.map((d) => [d.english, el("input", { type: "checkbox", checked: true })]);
     const tick = new Map(ticks);
     const nothing = !found.filled.length && !found.differs.length && !found.links.length && !found.gone.length;
@@ -42,6 +45,8 @@ export function createUpload(store, { onApplied = () => {} } = {}) {
         el("li", { textContent: `${count(found.links.length, "Welsh web address", "Welsh web addresses")}` }),
         el("li", { textContent: `${count(found.empty, "row", "rows")} left empty (any Welsh already there is kept)` })),
       ...[
+        could ? el("label", { className: "check" }, el("input", { type: "checkbox", id: "upload-restore", checked: restore, onchange: (e) => { report(read, e.target.checked); review.querySelector("#upload-restore")?.focus(); } }), `Put back missing numbered tags using the bold and blue text (${count(could, "sentence", "sentences")})`) : null,
+        list(`${count(found.restored.length, "sentence has", "sentences have")} had tags put back (they will show as “Please check”)`, found.restored, (p) => `${p.english} / ${p.welsh}`),
         list(`Welsh that is different from what you have (${found.differs.length}). Untick to keep yours.`, found.differs, (d) => el("label", { className: "check" }, tick.get(d.english), el("span", {}, el("span", { lang: "en", textContent: d.english }), el("br"), "Now: ", el("span", { lang: "cy", textContent: d.now }), el("br"), "Document: ", el("span", { lang: "cy", textContent: d.welsh }))), true),
         list(`${count(found.problems.length, "sentence has", "sentences have")} tags that do not match (they will show as “Needs checking”)`, found.problems, (p) => [`${p.english} `, el("strong", { textContent: p.problem })]),
         list(`${count(found.gone.length, "row", "rows")} with English that is not on the page (the Welsh is kept in a list for you)`, found.gone, (g) => `${g.english} / ${g.welsh}`),
@@ -73,7 +78,7 @@ export function createUpload(store, { onApplied = () => {} } = {}) {
     } catch {
       return fail("I could not read that file. It needs to be a Word document ending in .docx. If it ends in .doc, open it in Word and use Save As to make a .docx.");
     }
-    report(compareDocument(store.page, read, { parse: parseHtml }));
+    report(read);
   });
 
   return {

@@ -8,9 +8,9 @@ Progress, three menus (**Download for translation**, **Bring back the Welsh**, *
 
 ## The round trip with the translation team
 
-`translate/document.js` writes a landscape Word document: No., English, Welsh, grouped under the section headings, with standard wording and repeats left out, then a second table of web addresses. It holds what is missing or changed, or the whole page.
+`translate/document.js` writes a landscape Word document laid out like those the team has used: English and Cymraeg side by side, one sentence to a row, under an orange band for each section, then a table of web addresses. Orange marks what is not for translating (the labels such as PARAGRAPH:, and the numbered tags); link words are blue and bold words bold. Standard wording and repeats are left out. It holds what is missing or changed, or the whole page.
 
-Uploading what comes back does not rely on the layout being unchanged. In each table, the English column is the one whose cells are sentences of the page (spacing, capitals, curly quotes and spaces inside tags are ignored); the Welsh column is the one headed Welsh or Cymraeg, or else the other one with words in it. With no usable table, English and Welsh paragraphs that follow each other are paired. Tracked changes are read as accepted. Nothing is applied until the summary has been seen; existing Welsh is never replaced by an empty cell; applying is one undo step. Welsh with no matching English is kept in `page.translations.unplaced` for copying by hand. `.doc` files are not read.
+Uploading what comes back does not rely on the layout being unchanged. In each table, the English column is the one whose cells are sentences of the page (labels, spacing, capitals, curly quotes and spaces inside tags are ignored; a box holding a whole paragraph or list is paired line by line and sentence by sentence where both languages have the same number); the Welsh column is the one headed Welsh or Cymraeg, or else the other one with words in it. With no usable table, English and Welsh paragraphs that follow each other are paired. Tracked changes are read as accepted. Nothing is applied until the summary has been seen; existing Welsh is never replaced by an empty cell; applying is one undo step. Welsh with no matching English is kept in `page.translations.unplaced` for copying by hand. If a translator has deleted the numbered tags, a tick box on the upload summary (on by default) puts them back from the formatting: blue or hyperlinked words for links, bold and italic for bold and italic. It does so only when every tag has its own formatted words, and marks each one **Please check**. `.doc` files are not read.
 
 ## Welsh web addresses
 
@@ -22,7 +22,7 @@ Everything a reader or a screen reader meets, in page order:
 
 - the words on the page, split into sentences;
 - text only screen readers get (such as "(opens in a new tab)");
-- picture descriptions, screen reader labels, tooltips, hints, button words that change, and the search words that find a card;
+- picture descriptions, screen reader labels, tooltips, hints, button words that change, and the search words that find a profession group (not those on resource cards, which nothing on a built page searches);
 - the date after "Webpage last updated on" (give the date in Welsh form).
 
 Links, bold text and similar inside a sentence appear as numbered tags, `<1>policy</1>`, so the Welsh can put them where Welsh word order needs them. Each Welsh sentence must keep the same tags, closed in order; a sentence that doesn't is flagged "Needs checking" and stays in English until fixed.

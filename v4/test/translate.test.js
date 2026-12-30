@@ -88,6 +88,7 @@ test("every piece of text on every template and every test page is found", () =>
   }
   for (const [name, c] of pages) {
     c.querySelector("[data-ytd-footer]")?.remove(); // the shared footer brings its own Welsh
+    c.querySelectorAll(".card[data-filter]").forEach((card) => card.removeAttribute("data-filter")); // left out on purpose: no built page searches cards
     translateRoot(c, toX);
     assert.deepEqual(lettersOutsideX(c), [], `${name}: text that was not found`);
   }

@@ -999,8 +999,8 @@ const server = http.createServer((req, res) => {
     const filled = await tr.evaluate(async (input) => {
       const { readDocx, docx, table, paragraph } = await import("./translate/docx.js");
       const read = await readDocx(new Uint8Array(input));
-      const rows = read.tables[0].filter((r) => r.length === 3);
-      return [...docx(table([700, 7000, 7000], rows.map((r, i) => ({ cells: [r[0], r[1], i ? `CY ${r[1].split("\n")[0]}` : r[2]].map((t) => paragraph(t)) }))))];
+      const rows = read.tables[0].filter((r) => r.length === 2);
+      return [...docx(table([7500, 7500], rows.map((r, i) => ({ cells: [r[0], i ? `CY ${r[0].split("\n").pop()}` : r[1]].map((t) => paragraph(t)) }))))];
     }, bytes);
     await tr.locator("#tr-bring summary").click();
     await tr.locator("#tr-upload").click();
