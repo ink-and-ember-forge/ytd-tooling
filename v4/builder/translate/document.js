@@ -9,7 +9,7 @@ import { looksBroken } from "./links.js";
 
 // The labels over the English, in orange: what kind of text follows. They are not for translating.
 const labelFor = (r) => (r.kind !== "Words on the page" ? r.kind : r.context).toUpperCase() + ":";
-const LABEL = /^(PARAGRAPH|HEADING|LIST ITEM|BUTTON|LINK|LABEL|CAPTION|TABLE CELL|TABLE HEADING|CHOICE IN A LIST|TEXT|SUMMARY|KEY FACT|DATE|HIDDEN TEXT|PICTURE DESCRIPTION|READ OUT BY SCREEN READERS|ONLY READ OUT BY SCREEN READERS|TOOLTIP|HINT INSIDE A BOX|BUTTON TEXT \(WHEN CLOSED\)|BUTTON TEXT \(WHEN OPEN\)|SEARCH WORDS \(NOT SHOWN ON THE PAGE\))\s*:$/i;
+const LABEL = /^(PARAGRAPH|HEADING|LIST ITEM|BUTTON|LINK|LABEL|CAPTION|TABLE CELL|TABLE HEADING|CHOICE IN A LIST|TEXT|SUMMARY|KEY FACT|DATE|HIDDEN TEXT|PICTURE DESCRIPTION|READ OUT BY SCREEN READERS|ONLY READ OUT BY SCREEN READERS|TOOLTIP|HINT INSIDE A BOX|BUTTON TEXT \(WHEN CLOSED\)|BUTTON TEXT \(WHEN OPEN\)|SEARCH WORDS \(NOT SHOWN ON THE PAGE\))\s*:$/; // capitals only: a page's own "Date:" is not a label
 
 // A sentence as the translator sees it: numbered tags in orange, and the words inside them looking as they do on the page.
 function coloured(source, tags = {}) {
@@ -85,13 +85,16 @@ const inSentences = (line) => {
 };
 
 // A cell's lines without our orange labels, which translators often copy into the Welsh column too.
+// A box with a label and then the same words in capitals ("DATE:") keeps the words.
 const linesOf = (cell, spans = []) => {
   let at = 0;
-  return cell.split("\n").map((raw) => {
+  const lines = cell.split("\n").map((raw) => {
     const start = at + raw.length - raw.trimStart().length;
     at += raw.length + 1;
     return cut({ text: cell, spans }, start, start + raw.trim().length);
-  }).filter((l) => l.text && !LABEL.test(l.text));
+  }).filter((l) => l.text);
+  const words = lines.filter((l) => !LABEL.test(l.text));
+  return words.length || lines.length < 2 ? words : lines.slice(-1);
 };
 
 const KIND = { a: "link", strong: "bold", b: "bold", em: "italic", i: "italic" };
@@ -129,8 +132,8 @@ export function restoreTags(english, tags, welsh) {
 
 const TAGS = /<\/?\s*\d+\s*\/?>/g;
 
-// The same words however Word has typed them: spacing, capitals, curly quotes, long dashes and spaces inside tags.
-const match = (s) => keyOf(String(s).normalize("NFC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/[\u200b\u00ad]/g, "").replace(/<\s*(\/?)\s*(\d+)\s*(\/?)\s*>/g, "<$1$2$3>"));
+// The same words however Word has typed them: spacing, capitals, curly quotes, any hyphen or dash, and spaces inside tags.
+const match = (s) => keyOf(String(s).normalize("NFC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u2026/g, "...").replace(/[\u200b\u00ad]/g, "").replace(/<\s*(\/?)\s*(\d+)\s*(\/?)\s*>/g, "<$1$2$3>"));
 const tidy = (s) => String(s).replace(/<\s*(\/?)\s*(\d+)\s*(\/?)\s*>/g, "<$1$2$3>").replace(/\s+/g, " ").trim();
 
 // Reads what came back against the page. Nothing is changed here: applyDocument does that. With `restore`, Welsh that has lost its
