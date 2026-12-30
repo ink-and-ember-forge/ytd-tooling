@@ -983,6 +983,7 @@ const server = http.createServer((req, res) => {
     assert.match(await dialog.locator(".explain-note").innerText(), /Every page has the same frame/);
     await dialog.locator("button.code-tag", { hasText: /^h1$/ }).first().click();
     assert.match(await dialog.locator(".explain-note").innerText(), /The page title/);
+    assert.doesNotMatch(await dialog.locator(".explain-note").innerText(), /\bnull\b/);
     await x.frameLocator("#explain iframe").locator("h1.ytd-explain").waitFor({ state: "attached" });
     await dialog.locator("button.code-block").first().click();
     assert.ok(Number(await dialog.locator("#explain-target").inputValue()));

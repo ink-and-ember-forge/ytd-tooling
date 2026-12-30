@@ -44,13 +44,14 @@ export function createExplain(store) {
   const point = (index) => frame?.contentWindow?.postMessage({ ytd: "explain", el: index }, "*");
 
   const say = (title, entry, extra) => {
-    note.replaceChildren(
+    // filtered: replaceChildren would write a missing part as the word "null"
+    note.replaceChildren(...[
       el("h3", { textContent: title }),
       el("p", { className: "explain-name", textContent: entry.name }),
       el("p", { textContent: entry.what }),
       ...[["How it works", entry.how], ["Without it", entry.without]].filter(([, t]) => t).flatMap(([h, t]) => [el("h4", { textContent: h }), el("p", { textContent: t })]),
       extra ? el("p", { className: "help", textContent: extra }) : null,
-    );
+    ].filter(Boolean));
     note.scrollTop = 0;
   };
 
