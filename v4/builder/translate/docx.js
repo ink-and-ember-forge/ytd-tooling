@@ -51,17 +51,24 @@ export async function unzipFile(bytes, wanted) {
 // ---- writing ---------------------------------------------------------------------------------------------------------------
 
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-export const paragraph = (text, { bold, small, style } = {}) =>
-  `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}<w:r>${bold || small ? `<w:rPr>${bold ? "<w:b/>" : ""}${small ? '<w:i/><w:color w:val="595959"/><w:sz w:val="16"/>' : ""}</w:rPr>` : ""}<w:t xml:space="preserve">${xml(text)}</w:t></w:r></w:p>`;
+export const ORANGE = "C55A11";
+export const BLUE = "0070C0";
+const run = ({ text, bold, italic, underline, color, size }) => {
+  const look = `${bold ? "<w:b/>" : ""}${italic ? "<w:i/>" : ""}${color ? `<w:color w:val="${color}"/>` : ""}${size ? `<w:sz w:val="${size}"/>` : ""}${underline ? '<w:u w:val="single"/>' : ""}`;
+  return `<w:r>${look ? `<w:rPr>${look}</w:rPr>` : ""}<w:t xml:space="preserve">${xml(text)}</w:t></w:r>`;
+};
+// content is a string, or a list of runs { text, bold, italic, underline, color, size }
+export const paragraph = (content, { style, ...look } = {}) =>
+  `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}${[content].flat().map((c) => run(typeof c === "string" ? { text: c, ...look } : c)).join("")}</w:p>`;
 
-// widths are in twentieths of a point. rows: [{ cells: [xml of paragraphs], header?, group? }]; a group row spans the table.
+// widths are in twentieths of a point. rows: [{ cells: [xml of paragraphs], header?, group? }]; a group row is an orange band across the table.
 export function table(widths, rows) {
   const total = widths.reduce((a, b) => a + b, 0);
   const cell = (body, width, extra = "") => `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${extra}</w:tcPr>${body || "<w:p/>"}</w:tc>`;
   const shade = '<w:shd w:val="clear" w:color="auto" w:fill="E7E9EE"/>';
   const border = ["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="single" w:sz="4" w:color="808080"/>`).join("");
   const body = rows.map((r) => {
-    if (r.group) return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(paragraph(r.group, { bold: true }), total, `<w:gridSpan w:val="${widths.length}"/>${shade}`)}</w:tr>`;
+    if (r.group) return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(paragraph(r.group, { bold: true, color: "FFFFFF" }), total, `<w:gridSpan w:val="${widths.length}"/><w:shd w:val="clear" w:color="auto" w:fill="${ORANGE}"/>`)}</w:tr>`;
     return `<w:tr><w:trPr><w:cantSplit/>${r.header ? "<w:tblHeader/>" : ""}</w:trPr>${r.cells.map((c, i) => cell(c, widths[i], r.header ? shade : "")).join("")}</w:tr>`;
   }).join("");
   return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders>${border}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${body}</w:tbl>`;

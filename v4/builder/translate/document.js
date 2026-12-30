@@ -1,28 +1,54 @@
 // The round trip with the translation team: the Word document they are sent, and reading the one that comes back.
 // The returned document may not be laid out as it was sent, so nothing depends on row numbers or column order: a table's
 // English column is the one whose cells are sentences of the page.
-import { docx, paragraph, table } from "./docx.js";
+import { BLUE, ORANGE, docx, paragraph, table } from "./docx.js";
 import { analyse, bySection, keyOf, setLink, setWelsh, translationsOf } from "./translate.js";
-import { checkTags } from "./segments.js";
+import { checkTags, sentences } from "./segments.js";
 import { syncBaseline } from "./diff.js";
 import { looksBroken } from "./links.js";
 
-const noteFor = (r) => (r.kind !== "Words on the page" ? r.kind : ["Button", "Heading", "Link"].includes(r.context) ? r.context : "");
+// The labels over the English, in orange: what kind of text follows. They are not for translating.
+const labelFor = (r) => (r.kind !== "Words on the page" ? r.kind : r.context).toUpperCase() + ":";
+const LABEL = /^(PARAGRAPH|HEADING|LIST ITEM|BUTTON|LINK|LABEL|CAPTION|TABLE CELL|TABLE HEADING|CHOICE IN A LIST|TEXT|SUMMARY|KEY FACT|DATE|HIDDEN TEXT|PICTURE DESCRIPTION|READ OUT BY SCREEN READERS|ONLY READ OUT BY SCREEN READERS|TOOLTIP|HINT INSIDE A BOX|BUTTON TEXT \(WHEN CLOSED\)|BUTTON TEXT \(WHEN OPEN\)|SEARCH WORDS \(NOT SHOWN ON THE PAGE\))\s*:$/i;
+
+// A sentence as the translator sees it: numbered tags in orange, and the words inside them looking as they do on the page.
+function coloured(source, tags = {}) {
+  const open = [];
+  const is = (...names) => open.some((n) => names.includes(tags[n]));
+  return source.split(/(<\/?\d+\/?>)/).filter(Boolean).map((text) => {
+    const tag = /^<(\/?)(\d+)(\/?)>$/.exec(text);
+    if (!tag) return { text, bold: is("strong", "b"), italic: is("em", "i"), ...(is("a") && { color: BLUE, underline: true }) };
+    if (!tag[3]) tag[1] ? open.pop() : open.push(Number(tag[2]));
+    return { text, color: ORANGE, bold: true };
+  });
+}
+
+const heading = (text) => paragraph(text, { bold: true });
 
 export function translationDocument(page, opts, { everything = false, date = new Date() } = {}) {
   const { rows } = analyse(page, opts);
   const mine = rows.filter((r) => !r.standard && (everything || r.state !== "done"));
   const name = page.meta?.title?.replace(/<[^>]*>/g, "").trim() || "Untitled page";
+  const orange = (text) => ({ text, color: ORANGE, bold: true });
+  let paragraphBefore; // a label goes over the first sentence of a paragraph, not over each one
+  const cells = (r) => {
+    const own = `${r.context}|${r.runSource ?? r.source}`;
+    const label = own === paragraphBefore ? "" : paragraph([orange(labelFor(r))]);
+    paragraphBefore = own;
+    return [label + paragraph(coloured(r.source, r.tags)), r.state === "missing" ? "" : (label ? paragraph([orange(labelFor(r))]) : "") + paragraph(coloured(r.welsh, r.tags))];
+  };
   const body = [
     paragraph("Welsh translation", { style: "Title" }),
     paragraph(`${name} · ${date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`),
-    paragraph("Fill in the Welsh column only. Keep every numbered tag, such as <1>…</1>, around the Welsh words that match. Please do not change the English column."),
-    table([700, 7100, 7100], [
-      { header: true, cells: ["No.", "English", "Welsh"].map((t) => paragraph(t, { bold: true })) },
-      ...(() => {
-        let n = 0;
-        return bySection(mine).flatMap((g) => [{ group: g.label }, ...g.rows.map((r) => ({ cells: [paragraph(String(++n)), paragraph(r.source) + (noteFor(r) ? paragraph(noteFor(r), { small: true }) : ""), paragraph(r.state === "missing" ? "" : r.welsh)] }))]);
-      })(),
+    paragraph("Please write the Welsh in the Cymraeg column, one box for each box of English. Please do not change the English."),
+    paragraph([orange("ORANGE"), { text: " is our guidance, such as labels and numbered tags. Do not translate it." }]),
+    paragraph([orange("<1> … </1>"), { text: " Keep each numbered tag, around the Welsh words that match the English words inside it." }]),
+    paragraph([{ text: "BLUE", color: BLUE, bold: true, underline: true }, { text: " words are a link." }]),
+    paragraph([{ text: "BOLD", bold: true }, { text: " words are bold on the page." }]),
+    paragraph(""),
+    table([7550, 7550], [
+      { header: true, cells: [heading("English"), heading("Cymraeg")] },
+      ...bySection(mine).flatMap((g) => [{ group: `SECTION: ${g.label}` }, ...g.rows.map((r) => ({ cells: cells(r) }))]),
     ]),
   ];
   const links = translationsOf(page).links ?? {};
@@ -31,14 +57,17 @@ export function translationDocument(page, opts, { everything = false, date = new
     body.push(
       paragraph("Links that may have a Welsh version", { style: "Heading1" }),
       paragraph("Optional. Add an address only where there is a Welsh version of the document or website."),
-      table([3700, 5600, 5600], [
-        { header: true, cells: ["Link text", "English address", "Welsh address"].map((t) => paragraph(t, { bold: true })) },
-        ...addresses.map((l) => ({ cells: [paragraph(l.text), paragraph(l.english), paragraph(links[l.english] ?? "")] })),
+      table([3900, 5600, 5600], [
+        { header: true, cells: ["Link text", "English address", "Welsh address"].map(heading) },
+        ...addresses.map((l) => ({ cells: [paragraph(l.text), paragraph(l.english, { color: BLUE }), paragraph(links[l.english] ?? "", { color: BLUE })] })),
       ]),
     );
   }
   return { bytes: docx(body.join("")), count: mine.length, fileName: `${name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")}-for-translation.docx` };
 }
+
+// A cell's lines without our orange labels, which translators often copy into the Welsh column too.
+const lines = (cell) => cell.split("\n").map((l) => l.trim()).filter((l) => l && !LABEL.test(l));
 
 // The same words however Word has typed them: spacing, capitals, curly quotes, long dashes and spaces inside tags.
 const match = (s) => keyOf(String(s).normalize("NFC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/[\u200b\u00ad]/g, "").replace(/<\s*(\/?)\s*(\d+)\s*(\/?)\s*>/g, "<$1$2$3>"));
@@ -51,9 +80,20 @@ export function compareDocument(page, { tables, paragraphs }, opts) {
   for (const r of rows) for (const v of [r.source, ...r.variants]) bySentence.set(match(v), r);
   const addresses = new Set(rows.flatMap((r) => r.links.map((l) => l.english)));
   const links = translationsOf(page).links ?? {};
-  // a cell may have a note under its sentence ("Button"), which is not part of it
-  const find = (cell) => bySentence.get(match(cell)) ?? (cell.includes("\n") ? bySentence.get(match(cell.slice(0, cell.lastIndexOf("\n")))) : undefined);
-
+  const find = (cell) => bySentence.get(match(lines(cell).join(" ")));
+  // A cell may also hold a whole paragraph, or a list, as the team has laid out documents before. Then the lines, and the sentences
+  // in each line, are paired in order, but only where both languages have the same number of them.
+  const split = (en, cy) => {
+    const e = lines(en);
+    const w = lines(cy);
+    return e.flatMap((line, i) => {
+      const welsh = e.length === w.length ? w[i] : "";
+      const parts = sentences(line);
+      const theirs = sentences(welsh);
+      return parts.map((part, k) => [find(part), parts.length === theirs.length ? theirs[k] : parts.length === 1 ? welsh : ""]).filter(([r]) => r);
+    });
+  };
+  const known = (cell) => !!find(cell) || split(cell, "").length > 0;
   const out = { filled: [], unchanged: 0, differs: [], problems: [], gone: [], empty: 0, links: [], badLinks: [], matched: 0 };
   const seen = new Set();
   const take = (r, welsh) => {
@@ -88,16 +128,19 @@ export function compareDocument(page, { tables, paragraphs }, opts) {
       continue;
     }
 
-    const [english, found] = best((i) => column(i).filter((c) => find(c)).length);
+    const [english, found] = best((i) => column(i).filter(known).length);
     if (!found) continue;
     const heading = rowsOfTable[0].findIndex((c, i) => i !== english && /welsh|cymraeg/i.test(c));
-    const welsh = heading >= 0 ? heading : best((i) => (i === english ? -1 : column(i).filter((c) => /\p{L}/u.test(c) && !find(c)).length))[0];
+    const welsh = heading >= 0 ? heading : best((i) => (i === english ? -1 : column(i).filter((c) => /\p{L}/u.test(c) && !known(c)).length))[0];
     for (const row of rowsOfTable) {
       if (row.length < 2) continue; // a section heading across the table
       const en = row[english] ?? "";
+      const cy = lines(row[welsh] ?? "").join(" ");
       const r = find(en);
-      if (r) take(r, row[welsh] ?? "");
-      else if (en.trim() && (row[welsh] ?? "").trim() && !/^(english|saesneg)$/i.test(en.trim())) out.gone.push({ english: en, welsh: tidy(row[welsh]) });
+      const inside = r ? [] : split(en, row[welsh] ?? "");
+      if (r) take(r, cy);
+      else if (inside.length) inside.forEach(([row_, welsh_]) => take(row_, welsh_));
+      else if (lines(en).length && cy && !/^(english|saesneg)$/i.test(en.trim())) out.gone.push({ english: lines(en).join(" "), welsh: tidy(cy) });
     }
   }
   // no table matched: a document written as paragraphs, each English one followed by its Welsh

@@ -52,8 +52,9 @@ test("the document for translation can be read back, filled in and applied", asy
   assert.match(made.fileName, /-for-translation\.docx$/);
   const read = await readDocx(made.bytes);
   assert.equal(read.tables.length, 2, "the sentences, then the links");
-  assert.deepEqual(read.tables[0][0], ["No.", "English", "Welsh"]);
-  for (const row of read.tables[0]) if (row.length === 3 && row[0] !== "No.") row[2] = row[1].split("\n")[0].replace("Read", "Darllenwch");
+  assert.deepEqual(read.tables[0][0], ["English", "Cymraeg"]);
+  // the translator copies the orange label across, as they have before
+  for (const row of read.tables[0]) if (row.length === 2 && row[0] !== "English") row[1] = row[0].replace("Read", "Darllenwch");
   read.tables[1][1][2] = CY;
   const found = compareDocument(page, read, opts);
   assert.equal(found.filled.length, made.count);
@@ -97,4 +98,14 @@ test("a compressed document with tracked changes reads as if they were accepted"
   const zipped = new Uint8Array(Buffer.concat([local, name, data, central, name, end]));
   assert.deepEqual((await readDocx(zipped)).paragraphs, ["Cyn newydd & da"]);
   assert.ok(docx(paragraph("a") + table([100], [{ cells: [paragraph("b")] }])).length > 0);
+});
+
+test("a document laid out as the team has done before, a paragraph or a list in each box, is read", () => {
+  const page = samplePage();
+  const tables = [[
+    ["English", "Cymraeg"],
+    ["PARAGRAPH:\n\nRead the <1>guide</1> today. It is <2>short</2>.", "PARAGRAPH:\n\nDarllenwch y <1>canllaw</1> heddiw. Mae'n <2>fyr</2>."],
+  ]];
+  const found = compareDocument(page, { tables, paragraphs: [] }, opts);
+  assert.deepEqual(found.filled.map((f) => f.welsh), ["Darllenwch y <1>canllaw</1> heddiw.", "Mae'n <2>fyr</2>."]);
 });

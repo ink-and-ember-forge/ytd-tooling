@@ -315,7 +315,9 @@ export function translateRoot(root, lookup, { whole = {}, lang = "cy" } = {}) {
     for (const part of u.parts) {
       const welsh = lookup(part);
       const problem = welsh ? checkTags(part, welsh) : null;
-      const row = { source: part, welsh: welsh ?? "", state: !welsh ? "missing" : problem ? "problem" : "done", problem, kind: u.kind, context: u.context, section: u.section, whole: u.parts.length === 1 && sentences(u.source).length > 1 ? u.source : undefined, runSource: u.source, runParts: u.parts.length };
+      // what each numbered tag stands for (a, strong, …), for showing it in the document for translation
+      const tags = Object.fromEntries(u.toOld.slice(1).map((old, i) => [i + 1, tag(u.tokens[old])]));
+      const row = { source: part, tags, welsh: welsh ?? "", state: !welsh ? "missing" : problem ? "problem" : "done", problem, kind: u.kind, context: u.context, section: u.section, whole: u.parts.length === 1 && sentences(u.source).length > 1 ? u.source : undefined, runSource: u.source, runParts: u.parts.length };
       rows.push({ unit: u, row });
       if (row.state === "done") { pieces.push(welsh); anyDone = true; } else pieces.push(part); // untranslated stays English, so the page never has a hole
     }
