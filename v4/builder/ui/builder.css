@@ -312,3 +312,29 @@ dialog.import { width: min(860px, 94vw); }
 .feedback-dialog .guide-body p { margin: 0 0 .9rem; }
 .feedback-fallback { font-size: .85rem; color: var(--muted); }
 .feedback-frame iframe { display: block; width: 100%; min-height: 560px; border-radius: 6px; }
+
+/* Explain this code */
+#explain { width: 96vw; max-width: 96vw; height: 92vh; max-height: 92vh; }
+#explain[open] { display: flex; flex-direction: column; }
+#explain .explain-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .75rem 1.25rem; border-bottom: 1px solid var(--line); }
+#explain .explain-head h2 { margin: 0; }
+#explain .explain-head button { margin-left: auto; }
+#explain .explain-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); padding: 0; }
+#explain .explain-code { overflow: auto; padding: .75rem .5rem; font: 14px/1.9 ui-monospace, Menlo, Consolas, monospace; background: var(--soft); }
+#explain .code-line { overflow-wrap: anywhere; }
+#explain .code-line button { font: inherit; background: none; border: 0; border-radius: 3px; padding: 0 1px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+#explain .code-line button:hover, #explain .code-line button.is-chosen { background: #fde68a; }
+#explain .code-tag { color: #8a1c7c; font-weight: 600; }
+#explain .code-attr { color: #0b5394; }
+#explain .code-class { color: #0a6b4f; }
+#explain .code-val { color: #7a4a00; }
+#explain .code-text { font-weight: 600; }
+#explain .code-line button.code-block { font-family: system-ui, sans-serif; border: 1px dashed currentColor; padding: 0 .5rem; text-decoration: none; }
+#explain .explain-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); padding: 0; }
+#explain .explain-note { flex: 1; min-height: 0; overflow: auto; padding: 1rem 1.25rem; }
+#explain .explain-note h3 { margin-top: 0; font-family: ui-monospace, Menlo, Consolas, monospace; }
+#explain .explain-note h4 { margin: .8rem 0 .2rem; }
+#explain .explain-note p { margin: .3rem 0; }
+#explain .explain-name { font-weight: 700; }
+#explain .explain-preview { height: 38%; width: 100%; border: 0; border-top: 1px solid var(--line); background: #fff; }
+@media (max-width: 800px) { #explain .explain-body { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } #explain .explain-side { border-left: 0; } #explain .explain-preview { display: none; } }

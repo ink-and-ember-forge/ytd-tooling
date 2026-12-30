@@ -962,6 +962,37 @@ const server = http.createServer((req, res) => {
     assert.equal(await cy.locator("#content-container").isVisible(), true);
     await cy.close();
   });
+  await step("Explain this code: pick a block, choose a tag and a class, and the page is not changed", async () => {
+    const context = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+    const x = await context.newPage();
+    x.on("pageerror", (e) => errors.push(e.message));
+    await x.goto(base);
+    await x.route(/(cdnjs|youtube|heiw|jsdelivr)/, (r) => r.abort());
+    await x.evaluate(async () => {
+      const { newPage, addNode } = await import("./core/page.js");
+      let page = newPage("information");
+      page.meta.title = "A title";
+      for (const type of ["section", "accordion"]) page = addNode(page, null, type).page;
+      const { createStore } = await import("./ui/store.js");
+      createStore().open(page);
+    });
+    await x.reload();
+    await x.locator("#menu-project summary").click();
+    await x.locator("#explain-open").click();
+    const dialog = x.locator("#explain");
+    assert.match(await dialog.locator(".explain-note").innerText(), /Every page has the same frame/);
+    await dialog.locator("button.code-tag", { hasText: /^h1$/ }).first().click();
+    assert.match(await dialog.locator(".explain-note").innerText(), /The page title/);
+    await x.frameLocator("#explain iframe").locator("h1.ytd-explain").waitFor({ state: "attached" });
+    await dialog.locator("button.code-block").first().click();
+    assert.ok(Number(await dialog.locator("#explain-target").inputValue()));
+    await dialog.locator("button.code-class, button.code-attr").first().click();
+    assert.ok(!(await dialog.locator(".explain-note").innerText()).includes("no note"));
+    await x.screenshot({ path: process.env.EXPLAIN_SHOT ?? "/dev/null", type: "png" });
+    await dialog.locator("#explain-close").click();
+    assert.ok(await x.locator("#undo").isDisabled());
+    await context.close();
+  });
   await step("the Welsh round trip: set a Welsh link, download the document, upload it filled in, and undo in one step", async () => {
     const context = await browser.newContext({ viewport: { width: 1400, height: 850 }, acceptDownloads: true });
     const tr = await context.newPage();

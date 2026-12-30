@@ -13,6 +13,7 @@ import { drawPicker } from "./picker.js";
 import { createTranslate } from "./translate.js";
 import { createWelshImport } from "./import-welsh.js";
 import { createUpload } from "./upload.js";
+import { createExplain } from "./explain.js";
 import { welshPageHtml } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
@@ -77,6 +78,7 @@ const typing = () => performance.now() - lastKey < 500;
 
 const welshImport = createWelshImport(store);
 const upload = createUpload(store);
+const explain = createExplain(store);
 const translate = createTranslate($("translate"), store, { onImportWelsh: () => welshImport.open(), onUpload: () => upload.open(), onChange: () => preview.schedule(typing() ? TYPING_PAUSE : undefined) });
 
 function setMode(next) {
@@ -217,6 +219,7 @@ document.querySelectorAll("[data-theme-choice]").forEach((b) =>
 $("undo").addEventListener("click", () => store.undo());
 $("redo").addEventListener("click", () => store.redo());
 $("get-code").addEventListener("click", () => exporter.open());
+$("explain-open").addEventListener("click", () => { $("menu-project").open = false; explain.open(); });
 document.addEventListener("keydown", (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || !store.page) return;
   if (e.target.closest("input, textarea, select, [contenteditable]")) return; // those have their own undo
