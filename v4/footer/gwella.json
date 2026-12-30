@@ -16,7 +16,7 @@
         {
           "label": "Compassionate Leadership Self-Assessment",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/compassionate-leadership/what-is/self-assessment/",
           "urlCy": "",
           "newTab": false
         }
@@ -29,14 +29,14 @@
         {
           "label": "Management and Leadership Framework",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "https://heiw.nhs.wales/nhs-leadership-and-management-framework/",
           "urlCy": "",
           "newTab": false
         },
         {
           "label": "Compassionate Leadership",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/compassionate-leadership/",
           "urlCy": "",
           "newTab": false
         }
@@ -49,14 +49,14 @@
         {
           "label": "Management and Leadership Programmes",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/programmes/",
           "urlCy": "",
           "newTab": false
         },
         {
           "label": "Employer-specific Opportunities",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/organisations/",
           "urlCy": "",
           "newTab": false
         },
@@ -70,7 +70,7 @@
         {
           "label": "Institute of Health and Social Care Leadership",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/organisations/ihscm/",
           "urlCy": "",
           "newTab": false
         }
@@ -83,21 +83,21 @@
         {
           "label": "Improving Retention Together",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/retention/",
           "urlCy": "",
           "newTab": false
         },
         {
           "label": "Supervisors",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/supervision/",
           "urlCy": "",
           "newTab": false
         },
         {
           "label": "Ward Managers",
           "labelCy": "",
-          "url": "#placeholder",
+          "url": "/gwella/ward-managers/",
           "urlCy": "",
           "newTab": false
         }
@@ -110,7 +110,7 @@
     {
       "label": "About",
       "labelCy": "",
-      "url": "#placeholder",
+      "url": "/gwella/about/",
       "urlCy": "",
       "newTab": false
     },
@@ -124,7 +124,7 @@
     {
       "label": "Terms and privacy",
       "labelCy": "",
-      "url": "#placeholder",
+      "url": "/gwella/policies/terms-and-conditions/",
       "urlCy": "",
       "newTab": false
     },
