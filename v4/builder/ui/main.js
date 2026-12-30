@@ -17,6 +17,7 @@ import { createExplain } from "./explain.js";
 import { welshPageHtml } from "../translate/translate.js";
 import { parseHtml } from "./html.js";
 import { toast } from "./toast.js";
+import { askToContinue, isNewDay } from "./welcome.js";
 import { createImport } from "./import.js";
 import { createProgrammeWindow } from "./programme-window.js";
 import { missingFromProgramme } from "../core/checks.js";
@@ -228,14 +229,15 @@ document.addEventListener("keydown", (e) => {
 });
 
 // ---- project files ------------------------------------------------------------------------------------------------------
-$("save-file").addEventListener("click", () => {
-  const name = (store.page.meta.title || "page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([store.toFile()], { type: "application/json" })), download: `${name}.page.json` });
+function saveToFile(page = store.page) {
+  const name = (page.meta.title || "page").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([store.toFile(page)], { type: "application/json" })), download: `${name}.page.json` });
   a.click();
   URL.revokeObjectURL(a.href);
   $("menu-project").open = false;
   toast("Saved. The file is in your downloads.");
-});
+}
+$("save-file").addEventListener("click", () => saveToFile());
 $("import-code-open").addEventListener("click", () => { $("menu-project").open = false; pageImport.open(); });
 $("open-file").addEventListener("click", () => { $("menu-project").open = false; $("file-input").click(); });
 $("file-input").addEventListener("change", async (e) => {
@@ -255,8 +257,18 @@ $("new-page").addEventListener("click", () => { $("menu-project").open = false; 
 
 // ---- start --------------------------------------------------------------------------------------------------------------
 const saved = store.saved();
-if (saved) {
-  store.open(saved);
-  showWorkbench();
+const resume = () => { store.open(saved); showWorkbench(); };
+if (!saved) showPicker();
+else if (isNewDay(store.savedAt())) {
+  // the page is not opened until they answer, so that reloading asks again
+  askToContinue({
+    title: saved.meta?.title?.replace(/<[^>]*>/g, "").trim(),
+    savedAt: store.savedAt(),
+    onContinue: resume,
+    onNew: () => { resume(); showPicker({ canCancel: true }); },
+    onSave: () => saveToFile(saved), // without opening it, so the question is still unanswered
+  });
+} else {
+  resume();
   toast("Welcome back. Your page was saved in this browser.", { actionLabel: "Start a new page", onAction: () => showPicker({ canCancel: true }), timeout: 8000 });
-} else showPicker();
+}

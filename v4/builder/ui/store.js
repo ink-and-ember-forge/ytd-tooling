@@ -25,7 +25,7 @@ export function createStore(storage = globalThis.localStorage) {
 
   const persist = () => {
     try {
-      page ? storage?.setItem(STORAGE_KEY, JSON.stringify({ app: "ytd-v4-builder", schema: SCHEMA, page })) : storage?.removeItem(STORAGE_KEY);
+      page ? storage?.setItem(STORAGE_KEY, JSON.stringify({ app: "ytd-v4-builder", schema: SCHEMA, savedAt: Date.now(), page })) : storage?.removeItem(STORAGE_KEY);
     } catch { /* storage full or blocked: the work is still in the page */ }
   };
   const keepSelectionValid = () => {
@@ -81,7 +81,11 @@ export function createStore(storage = globalThis.localStorage) {
         return data?.app === "ytd-v4-builder" && data.page ? data.page : null;
       } catch { return null; }
     },
-    toFile() { return JSON.stringify({ app: "ytd-v4-builder", schema: SCHEMA, page }, null, 2); },
+    // When that was (a time in milliseconds), or null if it was saved before the time was kept.
+    savedAt() {
+      try { return JSON.parse(storage?.getItem(STORAGE_KEY) ?? "null")?.savedAt ?? null; } catch { return null; }
+    },
+    toFile(of = page) { return JSON.stringify({ app: "ytd-v4-builder", schema: SCHEMA, page: of }, null, 2); },
   };
   return store;
 }
