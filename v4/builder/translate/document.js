@@ -66,51 +66,129 @@ export function translationDocument(page, opts, { everything = false, date = new
   return { bytes: docx(body.join("")), count: mine.length, fileName: `${name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "")}-for-translation.docx` };
 }
 
+// A stretch of a document's text with how it looks: { text, spans }. `cut` takes part of it.
+const cut = ({ text, spans }, start, end) => ({ text: text.slice(start, end), spans: spans.map((s) => ({ ...s, start: Math.max(s.start, start) - start, end: Math.min(s.end, end) - start })).filter((s) => s.end > s.start) });
+const together = (list) => {
+  let text = "";
+  const spans = [];
+  for (const part of list) {
+    if (text) text += " ";
+    for (const s of part.spans) spans.push({ ...s, start: s.start + text.length, end: s.end + text.length });
+    text += part.text;
+  }
+  return { text, spans };
+};
+// Cuts a line into the pieces that `sentences` finds in it.
+const inSentences = (line) => {
+  let from = 0;
+  return sentences(line.text).map((s) => { const at = line.text.indexOf(s, from); from = at + s.length; return cut(line, at, from); });
+};
+
 // A cell's lines without our orange labels, which translators often copy into the Welsh column too.
-const lines = (cell) => cell.split("\n").map((l) => l.trim()).filter((l) => l && !LABEL.test(l));
+const linesOf = (cell, spans = []) => {
+  let at = 0;
+  return cell.split("\n").map((raw) => {
+    const start = at + raw.length - raw.trimStart().length;
+    at += raw.length + 1;
+    return cut({ text: cell, spans }, start, start + raw.trim().length);
+  }).filter((l) => l.text && !LABEL.test(l.text));
+};
+
+const KIND = { a: "link", strong: "bold", b: "bold", em: "italic", i: "italic" };
+
+// The numbered tags put back from the formatting, for Welsh that has lost them: the first link tag goes round the first blue
+// stretch, the first bold tag round the first bold one, and so on. Returns null unless every tag has a stretch of its own.
+export function restoreTags(english, tags, welsh) {
+  const bare = welsh.text.replace(TAGS, "");
+  if (bare !== welsh.text) return null; // some tags are still there: leave it to be put right by hand
+  const inserts = [];
+  const numbers = [...english.matchAll(/<(\d+)>/g)].map((m) => Number(m[1]));
+  const lone = [...english.matchAll(/<(\d+)\/>/g)];
+  const end = /<(\d+)\/>\.?$/.exec(english);
+  if (lone.length > (end ? 1 : 0)) return null;
+  for (const kind of new Set(numbers.map((n) => KIND[tags?.[n]]))) {
+    const mine = numbers.filter((n) => KIND[tags?.[n]] === kind);
+    const stretches = welsh.spans.filter((s) => s.kind === kind && welsh.text.slice(s.start, s.end).trim()).sort((x, y) => x.start - y.start);
+    if (!kind || stretches.length !== mine.length) return null;
+    mine.forEach((n, i) => {
+      let { start, end: stop } = stretches[i];
+      while (/\s/.test(welsh.text[start])) start++;
+      while (/\s/.test(welsh.text[stop - 1])) stop--;
+      inserts.push({ at: start, tag: `<${n}>`, open: true, size: stop - start }, { at: stop, tag: `</${n}>`, open: false, size: stop - start });
+    });
+  }
+  // closing before opening; the longer stretch opens first and closes last
+  inserts.sort((x, y) => x.at - y.at || x.open - y.open || (x.open ? y.size - x.size : x.size - y.size));
+  let out = "";
+  let from = 0;
+  for (const i of inserts) { out += welsh.text.slice(from, i.at) + i.tag; from = i.at; }
+  out += welsh.text.slice(from);
+  if (end) out = `${out} ${end[0]}`;
+  return checkTags(english, tidy(out)) ? null : tidy(out);
+}
+
+const TAGS = /<\/?\s*\d+\s*\/?>/g;
 
 // The same words however Word has typed them: spacing, capitals, curly quotes, long dashes and spaces inside tags.
 const match = (s) => keyOf(String(s).normalize("NFC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/[\u200b\u00ad]/g, "").replace(/<\s*(\/?)\s*(\d+)\s*(\/?)\s*>/g, "<$1$2$3>"));
 const tidy = (s) => String(s).replace(/<\s*(\/?)\s*(\d+)\s*(\/?)\s*>/g, "<$1$2$3>").replace(/\s+/g, " ").trim();
 
-// Reads what came back against the page. Nothing is changed here: applyDocument does that.
-export function compareDocument(page, { tables, paragraphs }, opts) {
+// Reads what came back against the page. Nothing is changed here: applyDocument does that. With `restore`, Welsh that has lost its
+// numbered tags gets them back from the bold, italic and blue text, and is listed in `restored` to be checked.
+export function compareDocument(page, { tables, paragraphs, looks = [], paragraphLooks = [] }, opts, { restore = true } = {}) {
   const { rows } = analyse(page, opts);
   const bySentence = new Map();
   for (const r of rows) for (const v of [r.source, ...r.variants]) bySentence.set(match(v), r);
+  // for documents whose English has no numbered tags
+  const byWords = new Map(rows.map((r) => [match(r.source.replace(TAGS, "")), r]));
   const addresses = new Set(rows.flatMap((r) => r.links.map((l) => l.english)));
   const links = translationsOf(page).links ?? {};
-  const find = (cell) => bySentence.get(match(lines(cell).join(" ")));
+  const find = (text) => bySentence.get(match(text)) ?? (text.search(TAGS) < 0 ? byWords.get(match(text)) : undefined);
+  const findCell = (cell) => find(together(linesOf(cell)).text);
   // A cell may also hold a whole paragraph, or a list, as the team has laid out documents before. Then the lines, and the sentences
   // in each line, are paired in order, but only where both languages have the same number of them.
   const split = (en, cy) => {
-    const e = lines(en);
-    const w = lines(cy);
-    return e.flatMap((line, i) => {
-      const welsh = e.length === w.length ? w[i] : "";
-      const parts = sentences(line);
-      const theirs = sentences(welsh);
-      return parts.map((part, k) => [find(part), parts.length === theirs.length ? theirs[k] : parts.length === 1 ? welsh : ""]).filter(([r]) => r);
+    const e = linesOf(en.text, en.spans);
+    const w = linesOf(cy.text, cy.spans);
+    const found = [];
+    e.forEach((line, i) => {
+      const welsh = e.length === w.length ? w[i] : { text: "", spans: [] };
+      const parts = inSentences(line);
+      const theirs = inSentences(welsh);
+      const same = parts.length === theirs.length;
+      for (let from = 0; from < parts.length; ) {
+        // a sentence of the page may be two here (a bold sentence and the next are one row), so try the longest run first
+        let to = parts.length;
+        while (to > from && !find(together(parts.slice(from, to)).text)) to--;
+        if (to === from) { from++; continue; }
+        const whole = from === 0 && to === parts.length;
+        found.push([find(together(parts.slice(from, to)).text), same ? together(theirs.slice(from, to)) : whole ? welsh : { text: "", spans: [] }]);
+        from = to;
+      }
     });
+    return found;
   };
-  const known = (cell) => !!find(cell) || split(cell, "").length > 0;
-  const out = { filled: [], unchanged: 0, differs: [], problems: [], gone: [], empty: 0, links: [], badLinks: [], matched: 0 };
+  const known = (cell) => !!findCell(cell) || split({ text: cell, spans: [] }, { text: "", spans: [] }).length > 0;
+
+  const out = { filled: [], unchanged: 0, differs: [], problems: [], restored: [], gone: [], empty: 0, links: [], badLinks: [], matched: 0 };
   const seen = new Set();
   const take = (r, welsh) => {
     if (seen.has(r.source)) return;
     out.matched++;
-    const cy = tidy(welsh);
+    let cy = tidy(welsh.text);
     if (!cy) { out.empty++; return; }
     seen.add(r.source);
+    let problem = checkTags(r.source, cy);
+    const back = problem && restore ? restoreTags(r.source, r.tags, welsh) : null;
+    if (back) { cy = back; problem = null; out.restored.push({ english: r.source, welsh: cy }); }
     const item = { english: r.source, welsh: cy, now: r.welsh };
-    const problem = checkTags(r.source, cy);
     if (problem) out.problems.push({ ...item, problem });
     if (r.state !== "missing" && match(r.welsh) === match(cy)) out.unchanged++;
     else if (r.state !== "missing") out.differs.push(item);
     else out.filled.push(item);
   };
 
-  for (const rowsOfTable of tables) {
+  tables.forEach((rowsOfTable, t) => {
     const width = Math.max(0, ...rowsOfTable.map((r) => r.length));
     const column = (i) => rowsOfTable.map((r) => r[i] ?? "");
     const best = (score) => [...Array(width).keys()].map((i) => [i, score(i)]).sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
@@ -125,29 +203,30 @@ export function compareDocument(page, { tables, paragraphs }, opts) {
         if (/^(https?:\/\/|\/|mailto:)/i.test(welsh) && !/\s/.test(welsh)) out.links.push({ english, welsh, broken: looksBroken(welsh) });
         else out.badLinks.push({ english, welsh });
       }
-      continue;
+      return;
     }
 
     const [english, found] = best((i) => column(i).filter(known).length);
-    if (!found) continue;
+    if (!found) return;
     const heading = rowsOfTable[0].findIndex((c, i) => i !== english && /welsh|cymraeg/i.test(c));
     const welsh = heading >= 0 ? heading : best((i) => (i === english ? -1 : column(i).filter((c) => /\p{L}/u.test(c) && !known(c)).length))[0];
-    for (const row of rowsOfTable) {
-      if (row.length < 2) continue; // a section heading across the table
-      const en = row[english] ?? "";
-      const cy = lines(row[welsh] ?? "").join(" ");
-      const r = find(en);
-      const inside = r ? [] : split(en, row[welsh] ?? "");
+    rowsOfTable.forEach((row, n) => {
+      if (row.length < 2) return; // a section heading across the table
+      const cellAt = (i) => ({ text: row[i] ?? "", spans: looks[t]?.[n]?.[i] ?? [] });
+      const en = cellAt(english);
+      const cy = together(linesOf(cellAt(welsh).text, cellAt(welsh).spans));
+      const r = findCell(en.text);
+      const inside = r ? [] : split(en, cellAt(welsh));
       if (r) take(r, cy);
-      else if (inside.length) inside.forEach(([row_, welsh_]) => take(row_, welsh_));
-      else if (lines(en).length && cy && !/^(english|saesneg)$/i.test(en.trim())) out.gone.push({ english: lines(en).join(" "), welsh: tidy(cy) });
-    }
-  }
+      else if (inside.length) inside.forEach(([theirRow, theirWelsh]) => take(theirRow, theirWelsh));
+      else if (linesOf(en.text).length && cy.text && !/^(english|saesneg)$/i.test(en.text.trim())) out.gone.push({ english: together(linesOf(en.text)).text, welsh: tidy(cy.text) });
+    });
+  });
   // no table matched: a document written as paragraphs, each English one followed by its Welsh
   if (!out.matched) {
     for (let i = 0; i + 1 < paragraphs.length; i++) {
       const r = find(paragraphs[i]);
-      if (r && !find(paragraphs[i + 1])) take(r, paragraphs[++i]);
+      if (r && !find(paragraphs[i + 1])) { take(r, { text: paragraphs[i + 1], spans: paragraphLooks[i + 1] ?? [] }); i++; }
     }
   }
   return out;
@@ -160,5 +239,9 @@ export function applyDocument(page, found, opts, { replace = new Set(found.diffe
   for (const item of found.differs) if (replace.has(item.english)) next = setWelsh(next, item.english, item.welsh);
   for (const l of found.links) next = setLink(next, l.english, l.welsh);
   if (found.gone.length) next = { ...next, translations: { ...translationsOf(next), unplaced: [...new Set([...(translationsOf(next).unplaced ?? []), ...found.gone.map((g) => g.welsh)])] } };
+  // tags put back from formatting are a good guess, so they are marked to be looked at
+  const review = { ...translationsOf(next).review };
+  for (const item of found.restored) if (translationsOf(next).memory[keyOf(item.english)] === item.welsh) review[keyOf(item.english)] = "The numbered tags were put back from the bold and blue text. Check they are round the right words.";
+  next = { ...next, translations: { ...translationsOf(next), review } };
   return syncBaseline(next, opts);
 }

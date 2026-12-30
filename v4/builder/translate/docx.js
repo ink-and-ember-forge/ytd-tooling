@@ -91,34 +91,76 @@ export function docx(body) {
 
 const unescape = (s) => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (all, e) => (e[0] === "#" ? String.fromCodePoint(e[1] === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" })[e] ?? all));
 
+// How a run of text looks, from its properties: what a translator's formatting tells us when the numbered tags are gone.
+const isBlue = (hex) => {
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return b > 90 && b > r + 40 && b >= g;
+};
+
 // What the document holds: { tables: [rows of cells], paragraphs: [text outside tables] }. A cell's paragraphs are joined with "\n".
-// Tracked changes are read as accepted: added text is kept, deleted and moved-away text is not.
+// `looks` and `paragraphLooks` hold, in the same shape, the stretches of each that are bold, italic or a link:
+// [{ start, end, kind: "bold" | "italic" | "link" }]. Tracked changes are read as accepted: deleted and moved-away text is not kept.
 export function readDocumentXml(source) {
   const tables = [];
+  const looks = [];
   const paragraphs = [];
+  const paragraphLooks = [];
   const open = []; // tables being read, innermost last
-  let text = null;
+  let p = null; // the paragraph being read: { text, spans }
+  let properties = false; // inside a run's properties
+  let look = {};
+  let hyperlink = 0;
   let inText = false;
   let skip = 0;
+  const on = (attrs) => !/w:val="(0|false|none|off)"/.test(attrs);
+  // joins paragraphs with "\n", trimmed, keeping the stretches in place
+  const join = (list) => {
+    let text = "";
+    const spans = [];
+    list.forEach((x, i) => {
+      if (i) text += "\n";
+      for (const s of x.spans) spans.push({ ...s, start: s.start + text.length, end: s.end + text.length });
+      text += x.text;
+    });
+    const lead = text.length - text.trimStart().length;
+    return { text: text.trim(), spans: spans.map((s) => ({ ...s, start: s.start - lead, end: s.end - lead })) };
+  };
+  const add = (value) => {
+    const start = p.text.length;
+    p.text += value;
+    for (const kind of ["bold", "italic", "link"]) {
+      if (!(look[kind] || (kind === "link" && hyperlink))) continue;
+      const before = p.spans.findLast((s) => s.kind === kind);
+      if (before?.end === start) before.end = p.text.length;
+      else p.spans.push({ start, end: p.text.length, kind });
+    }
+  };
   for (const m of source.matchAll(/<(\/?)([\w:]+)([^>]*?)(\/?)>|([^<]+)/g)) {
-    if (m[5] !== undefined) { if (inText && !skip && text !== null) text += unescape(m[5]); continue; }
-    const [, closing, name, , selfClosing] = m;
+    if (m[5] !== undefined) { if (inText && !skip && p) add(unescape(m[5])); continue; }
+    const [, closing, name, attrs, selfClosing] = m;
     if (name === "w:del" || name === "w:moveFrom" || name === "mc:Fallback") { if (!selfClosing) skip += closing ? -1 : 1; continue; }
     if (skip) continue;
     const table = open[open.length - 1];
-    if (name === "w:tbl") { if (closing) { const done = open.pop(); tables.push(done.rows); } else if (!selfClosing) open.push({ rows: [], row: null, cell: null }); }
-    else if (name === "w:tr") { if (closing) table.rows.push(table.row); else if (!selfClosing) table.row = []; }
-    else if (name === "w:tc") { if (closing) table.row.push(table.cell.join("\n").trim()); else if (!selfClosing) table.cell = []; }
+    if (name === "w:tbl") { if (closing) { const done = open.pop(); tables.push(done.rows); looks.push(done.looks); } else if (!selfClosing) open.push({ rows: [], looks: [], row: null, rowLooks: null, cell: null }); }
+    else if (name === "w:tr") { if (closing) { table.rows.push(table.row); table.looks.push(table.rowLooks); } else if (!selfClosing) { table.row = []; table.rowLooks = []; } }
+    else if (name === "w:tc") { if (closing) { const c = join(table.cell); table.row.push(c.text); table.rowLooks.push(c.spans); } else if (!selfClosing) table.cell = []; }
     else if (name === "w:p") {
       if (selfClosing) continue;
-      if (!closing) text = "";
-      else { if (table?.cell) table.cell.push(text ?? ""); else if (text?.trim()) paragraphs.push(text.trim()); text = null; }
+      if (!closing) p = { text: "", spans: [] };
+      else { if (table?.cell) table.cell.push(p); else if (p.text.trim()) { const c = join([p]); paragraphs.push(c.text); paragraphLooks.push(c.spans); } p = null; }
     }
+    else if (name === "w:r") { if (!closing) look = {}; }
+    else if (name === "w:rPr") properties = !closing && !selfClosing;
+    else if (name === "w:hyperlink") { if (!selfClosing) hyperlink += closing ? -1 : 1; }
+    else if (properties && name === "w:b") look.bold = on(attrs);
+    else if (properties && name === "w:i") look.italic = on(attrs);
+    else if (properties && name === "w:color") look.link ||= isBlue(/w:val="([0-9a-fA-F]{6})"/.exec(attrs)?.[1] ?? "000000");
+    else if (properties && name === "w:rStyle") { if (/w:val="Hyperlink"/i.test(attrs)) look.link = true; if (/w:val="Strong"/i.test(attrs)) look.bold = true; }
     else if (name === "w:t") inText = !closing && !selfClosing;
-    else if ((name === "w:br" || name === "w:tab" || name === "w:cr") && !closing && text !== null) text += " ";
-    else if (name === "w:noBreakHyphen" && text !== null) text += "-";
+    else if ((name === "w:br" || name === "w:tab" || name === "w:cr") && !closing && !properties && p) add(" ");
+    else if (name === "w:noBreakHyphen" && p) add("-");
   }
-  return { tables, paragraphs };
+  return { tables, paragraphs, looks, paragraphLooks };
 }
 
 export const readDocx = async (bytes) => readDocumentXml(await unzipFile(bytes, "word/document.xml"));

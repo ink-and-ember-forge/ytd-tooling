@@ -8,7 +8,7 @@ import { renderPage } from "../builder/core/serialize.js";
 import { analyse, setLink, setWelsh, translationsOf, welshPageHtml } from "../builder/translate/translate.js";
 import { importWelsh } from "../builder/translate/diff.js";
 import { docx, paragraph, table, readDocx, readDocumentXml } from "../builder/translate/docx.js";
-import { applyDocument, compareDocument, translationDocument } from "../builder/translate/document.js";
+import { applyDocument, compareDocument, restoreTags, translationDocument } from "../builder/translate/document.js";
 
 const parse = (html) => parseHTML(`<!doctype html><html><body><div id="r">${html}</div></body></html>`).document.getElementById("r");
 const opts = { parse };
@@ -108,4 +108,27 @@ test("a document laid out as the team has done before, a paragraph or a list in 
   ]];
   const found = compareDocument(page, { tables, paragraphs: [] }, opts);
   assert.deepEqual(found.filled.map((f) => f.welsh), ["Darllenwch y <1>canllaw</1> heddiw.", "Mae'n <2>fyr</2>."]);
+});
+
+test("tags a translator deleted are put back from the bold and blue text, and marked to be checked", () => {
+  const page = samplePage();
+  const cell = (text) => `<w:tc><w:p>${text}</w:p></w:tc>`;
+  const r = (text, look = "") => `<w:r><w:rPr>${look}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`;
+  const xml = `<w:tbl><w:tr>${cell(r("Read the guide today. It is short."))}${cell(r("Darllenwch y ") + r("canllaw ", '<w:color w:val="0070C0"/>') + r("heddiw. Mae'n ") + r("fyr", "<w:b/>") + r("."))}</w:tr></w:tbl>`;
+  const read = readDocumentXml(xml);
+  const found = compareDocument(page, read, opts);
+  assert.deepEqual(found.restored.map((f) => f.welsh), ["Darllenwch y <1>canllaw</1> heddiw.", "Mae'n <2>fyr</2>."]);
+  const next = applyDocument(page, found, opts);
+  assert.equal(analyse(next, opts).rows.filter((x) => x.review).length, 2);
+  const off = compareDocument(page, read, opts, { restore: false });
+  assert.equal(off.restored.length, 0);
+  assert.equal(off.problems.length, 2);
+});
+
+test("tags are only put back when every one has its own formatted words", () => {
+  const tags = { 1: "a", 2: "a" };
+  const span = (start, end, kind = "link") => ({ start, end, kind });
+  assert.equal(restoreTags("<1>a</1> and <2>b</2>.", tags, { text: "x a y.", spans: [span(0, 1)] }), null);
+  assert.equal(restoreTags("<1>a</1> and <2>b</2>.", tags, { text: "x a y.", spans: [span(0, 1), span(4, 5)] }), "<1>x</1> a <2>y</2>.");
+  assert.equal(restoreTags("Press <1/> now.", { 1: "img" }, { text: "Pwyswch nawr.", spans: [] }), null);
 });
